@@ -6,6 +6,7 @@
  * come from `@codemirror/merge` as named in the spec; there is no role or label for a marked line or a gap.
  */
 import { installFakeVersioningHost, type FakeVersionEntry } from "./support/host";
+import { storedSettings } from "./support/storage";
 import { expect, test } from "./fixtures";
 import type { ViewerPage } from "./pages/ViewerPage";
 import type { Locator, Page } from "@playwright/test";
@@ -163,6 +164,12 @@ test.describe("Show differences inside the text panes (DV1, DV2)", () => {
     viewer,
     page,
   }) => {
+    // The default theme is Light; "Match system" lets the emulated OS scheme switch it below. The
+    // setting is stored, so it survives the reload in compareWithDifferences.
+    await viewer.topBarButton("Settings").click();
+    await viewer.dialog("Settings").getByRole("radio", { name: "Match system" }).click();
+    await viewer.dialog("Settings").getByRole("button", { name: "Done" }).click();
+    await expect.poll(() => storedSettings(page)).toMatchObject({ theme: "system" });
     await compareWithDifferences(viewer, page, CHANGED);
     const removed = line(left(page), "line 3");
     const added = line(right(page), "changed line");

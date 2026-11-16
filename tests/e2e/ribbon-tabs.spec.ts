@@ -5,11 +5,12 @@ import { ViewerPage } from "./pages/ViewerPage";
 
 const DESKTOP = { width: 1280, height: 800 };
 // Re-measured on chromium (titlebar=0) with six tabs (spec AP4.1): the tab row is the
-// viewport minus 196 px of head buttons. Six icon-only tabs need 254 px, English labels ~416-488 px,
-// German labels ~724 px.
-// Row 284 px: icons fit, English labels do not.
-const NARROW = { width: 480, height: 800 };
-// Row 524 px: English labels fit, German labels do not. Up to 768 px (mobile layout) the left rail,
+// viewport minus 232 px of head buttons. Six icon-only tabs need 260 px, English labels 416 px (up
+// to a 768 px viewport; 488 px on desktop), German labels ~724 px. Below 260 px the tabs become one
+// dropdown.
+// Row 288 px: icons fit, English labels do not.
+const NARROW = { width: 520, height: 800 };
+// Row 488 px: English labels fit, German labels do not. Up to 768 px (mobile layout) the left rail,
 // a second tablist, is hidden.
 const EN_FITS_DE_DOES_NOT = { width: 720, height: 800 };
 
