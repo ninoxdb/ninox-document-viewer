@@ -7,7 +7,13 @@
 import { describe, expect, it } from "vitest";
 import { makeModel, makePage, makeWidget } from "../../../tests/fixtures/factories";
 import { createWidget } from "../annotations/create";
-import { addRadioGroup, addWithCaption, captionRect, resizeWidget } from "./formDesign";
+import {
+  addRadioGroup,
+  addWithCaption,
+  captionRect,
+  resizeWidget,
+  setFontSize,
+} from "./formDesign";
 import type { DocumentModel, FormWidget, PdfRect } from "./types";
 
 type Caption = FormWidget & { text?: string };
@@ -207,5 +213,33 @@ describe("resizeWidget", () => {
       ]);
       expect(find(next, box.id).rect).toEqual(box.rect);
     });
+  });
+});
+
+describe("setFontSize", () => {
+  it("sets the size of a plain field and leaves other fields and the rectangle alone", () => {
+    const text = makeWidget({ id: "w-text", rect: [10, 10, 110, 30] });
+    const other = makeWidget({ id: "w-other" });
+    const doc = makeModel({ pages: [makePage({ id: "page-1" })], fields: [text, other] });
+
+    const next = setFontSize(doc, "w-text", 18);
+
+    expect(find(next, "w-text")).toMatchObject({ fontSize: 18, rect: [10, 10, 110, 30] });
+    expect(find(next, "w-other")).toBe(other);
+  });
+
+  it("only sets the size of a check box when it is 0 (auto) and keeps its square", () => {
+    const box = checkbox();
+    const doc = addWithCaption(doc2(), box, "Ja");
+
+    const next = setFontSize(doc, box.id, 0);
+
+    expect(find(next, box.id)).toMatchObject({ fontSize: 0, rect: BOX });
+  });
+
+  it("returns the same document for an unknown id", () => {
+    const doc = doc2([checkbox()]);
+
+    expect(setFontSize(doc, "missing", 12)).toBe(doc);
   });
 });

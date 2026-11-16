@@ -314,6 +314,24 @@ describe("callout and caret geometry (spec AP2.3, AP3.3)", () => {
     expect(moved.callout?.knee).toEqual({ x: 190, y: 220 });
   });
 
+  it("translateAnnotation moves the struck-out text of a replace mark, and a plain caret only its box", () => {
+    const caret = makeAnnotation<CaretAnnotation>({
+      type: "caret",
+      rect: [200, 400, 208, 412],
+      symbol: "None",
+      rd: [0, 0, 0, 0],
+      replaced: { quadPoints: [100, 412, 200, 412, 100, 400, 200, 400] },
+    });
+
+    const replace = translateAnnotation(caret, 10, -5) as CaretAnnotation;
+    expect(replace.rect).toEqual([210, 395, 218, 407]);
+    expect(replace.replaced?.quadPoints).toEqual([110, 407, 210, 407, 110, 395, 210, 395]);
+
+    const plain = translateAnnotation({ ...caret, replaced: undefined }, 10, -5) as CaretAnnotation;
+    expect(plain.rect).toEqual([210, 395, 218, 407]);
+    expect(plain.replaced).toBeUndefined();
+  });
+
   it("hits a callout on its leader line and a replace mark on its struck-out text", () => {
     expect(hitTest(callout, { x: 140, y: 157 }, 1)).toBe(true);
     const caret = makeAnnotation<CaretAnnotation>({

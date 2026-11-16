@@ -146,6 +146,24 @@ describe("LC9 mixed export (burn stamps and signatures)", { timeout: 60000 }, ()
     expect(burnedIds(included)).toBeUndefined();
   });
 
+  it("keeps the ids of earlier saves after the new ones", async () => {
+    const first = await exportWith(
+      makeModel({ pages: [page], annotations: [inkStamp("stamp-old", false)] }),
+      BURN_STAMPS,
+    );
+    const { bytes } = await buildPdf(
+      makeModel({ pages: [page], annotations: [inkStamp("stamp-new", false)] }),
+      new Map([["main", makeSource(await first.save())]]),
+      makeExportOptions({ annotations: BURN_STAMPS }),
+      nodeFontProvider(),
+    );
+
+    expect(burnedIds(await PDFDocument.load(bytes, { updateMetadata: false }))).toEqual([
+      "stamp-new",
+      "stamp-old",
+    ]);
+  });
+
   it("caps /NxBurned at 1 000 ids", async () => {
     const stamps = Array.from({ length: 1001 }, (_, i) => inkStamp(`stamp-${i}`, false, 10));
     const burned = await exportWith(makeModel({ pages: [page], annotations: stamps }), BURN_STAMPS);
