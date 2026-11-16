@@ -68,6 +68,9 @@ test.describe("box selection", () => {
 
   test("a drag that starts on text selects text and draws no box (guard)", async ({ viewer }) => {
     const words = viewer.pageRegion(1).getByText("Highlight this sentence please");
+    // Firefox scrolls the page while the rectangles are drawn, which can leave the first line
+    // under the ribbon; the drag must start on the text, not on whatever covers it.
+    await words.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await words.boundingBox())!;
     const page = viewer.page;
     await page.mouse.move(box.x + 2, box.y + box.height / 2);

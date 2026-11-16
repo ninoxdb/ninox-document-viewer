@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expectNoSeriousA11yViolations } from "./support/a11y";
 import { files } from "./support/files";
 import { expect, test } from "./fixtures";
@@ -31,23 +32,30 @@ async function contrastOnTooltip(tooltip: Locator, text: Locator): Promise<numbe
 test.describe("tooltips", () => {
   test("shows the label and shortcut of a toolbar button on hover", async ({ viewer, page }) => {
     const button = viewer.openFileButton;
+    const tooltip = page.locator(".nxdv-tooltip");
+    // Firefox crashes the page when a tooltip popover opens on a page that axe has scanned as a
+    // whole (in either order), so the page is scanned first and reloaded; the open tooltip is
+    // scanned on its own below.
+    await expectNoSeriousA11yViolations(page);
+    await page.reload();
+    await expect(viewer.emptyStateHeading).toBeVisible();
     await button.hover();
-    await expect(viewer.tooltip).toHaveText("Open fileCtrl+O");
-    await expect(viewer.tooltip.locator("kbd")).toHaveText("Ctrl+O");
+    await expect(tooltip).toHaveText("Open fileCtrl+O");
+    await expect(tooltip.locator("kbd")).toHaveText("Ctrl+O");
     const buttonBox = (await button.boundingBox())!;
-    const tipBox = (await viewer.tooltip.boundingBox())!;
+    const tipBox = (await tooltip.boundingBox())!;
     expect(tipBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
     await expect(button).toHaveAccessibleDescription("Open fileCtrl+O");
-    await expectNoSeriousA11yViolations(page);
-    expect(await contrastOnTooltip(viewer.tooltip, viewer.tooltip.locator("span"))).toBeGreaterThan(
-      4.5,
-    );
-    expect(await contrastOnTooltip(viewer.tooltip, viewer.tooltip.locator("kbd"))).toBeGreaterThan(
-      4.5,
-    );
+    // Contrast is excluded: axe measures the text against the page behind the top-layer tooltip.
+    const tooltipScan = new AxeBuilder({ page: page as never })
+      .include(".nxdv-tooltip")
+      .disableRules(["color-contrast"]);
+    expect((await tooltipScan.analyze()).violations).toEqual([]);
+    expect(await contrastOnTooltip(tooltip, tooltip.locator("span"))).toBeGreaterThan(4.5);
+    expect(await contrastOnTooltip(tooltip, tooltip.locator("kbd"))).toBeGreaterThan(4.5);
 
     await viewer.emptyStateHeading.hover();
-    await expect(viewer.tooltip).toBeHidden();
+    await expect(tooltip).toBeHidden();
     await expect(button).not.toHaveAttribute("aria-describedby");
   });
 
