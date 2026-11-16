@@ -1045,8 +1045,13 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
       ],
     );
 
+    // Holding Shift (or dropping on the page panel) inserts instead of replacing.
+    const dropKind = (e: React.DragEvent): "open" | "insert" | null =>
+      hasDoc && e.shiftKey ? (readOnly ? null : "insert") : hostFile ? null : "open";
+
     const onDrop = async (e: React.DragEvent) => {
-      const kind = dropping;
+      // From the event, not from `dropping`: a drop right after the dragover may precede its render.
+      const kind = dropKind(e);
       setDropping(null);
       // A nested drop target (the page panel inserts pages) already handled this drop.
       if (e.defaultPrevented || !e.dataTransfer.files.length) return;
@@ -1083,9 +1088,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
             if (!e.dataTransfer.types.includes("Files")) return;
             // Also taken when ignored, so the browser does not open the file instead of the host.
             e.preventDefault();
-            // Holding Shift (or dropping on the page panel) inserts instead of replacing.
-            const insert = hasDoc && e.shiftKey;
-            setDropping(insert ? (readOnly ? null : "insert") : hostFile ? null : "open");
+            setDropping(dropKind(e));
           }}
           onDragLeave={(e) => {
             if (e.currentTarget === e.target) setDropping(null);

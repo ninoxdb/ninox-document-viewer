@@ -122,6 +122,9 @@ test.describe("tooltips", () => {
     await expect(viewer.tooltip).toHaveText(longName);
 
     await viewer.openDocument(files.text, 3);
+    // The first document also shows page 1 of 3, so wait for the swap: the top bar re-lays out
+    // when the short name replaces the long one and would move the buttons under the pointer.
+    await expect(viewer.topBar.getByText("text.pdf", { exact: true })).toBeVisible();
     await viewer.topBarButton("Settings").hover();
     await expect(viewer.tooltip).toHaveText("Settings");
     await page.getByText("text.pdf", { exact: true }).hover();
