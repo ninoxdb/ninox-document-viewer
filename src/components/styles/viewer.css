@@ -1,0 +1,3674 @@
+/* NxDocViewer styles. Everything is scoped under .nxdv so the viewer can be embedded in host apps. */
+
+/* ------------------------------------------------------------------ design tokens */
+
+.nxdv {
+  /* Classic, light (default) */
+  --nx-font: "Noto Sans", "Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --nx-brand: #1d4ed8;
+  --nx-brand-2: #2f6bf6;
+  --nx-on-brand: #ffffff;
+  --nx-accent: #2f6bf6;
+  /* Text on accent-coloured buttons; dark themes use a lighter accent, so dark text. */
+  --nx-on-accent: #ffffff;
+  --nx-accent-hover: #1d4ed8;
+  --nx-accent-soft: rgb(47 107 246 / 0.1);
+  --nx-bg: #ffffff;
+  --nx-surface: #f3f5fb;
+  --nx-surface-2: #e9edf7;
+  --nx-border: #e1e5ee;
+  --nx-text: #1f2433;
+  --nx-muted: #5c6477;
+  --nx-pill: #262a33;
+  --nx-on-pill: #ffffff;
+  --nx-canvas: #e7eaf2;
+  --nx-input: #f6f7fb;
+  --nx-input-border: #dfe3ec;
+  --nx-danger: #d93025;
+  --nx-success: #16a34a;
+  --nx-radius: 6px;
+  --nx-radius-lg: 10px;
+  --nx-shadow: 0 1px 3px rgb(20 30 60 / 0.12), 0 4px 16px rgb(20 30 60 / 0.06);
+  --nx-page-shadow: 0 1px 3px rgb(0 0 0 / 0.16), 0 6px 20px rgb(0 0 0 / 0.08);
+  --nx-topbar-h: 52px;
+  --nx-rail-w: 0px;
+  --nx-left-w: 264px;
+  --nx-right-w: 312px;
+  --nx-focus: 0 0 0 2px var(--nx-bg), 0 0 0 4px var(--nx-accent);
+  /* Syntax highlighting; every colour keeps WCAG AA contrast on --nx-bg and --nx-code-bg. */
+  --nx-code-bg: #f6f8fa;
+  --nx-code-comment: #57606a;
+  --nx-code-keyword: #cf222e;
+  --nx-code-string: #0a3069;
+  --nx-code-number: #0550ae;
+  --nx-code-title: #8250df;
+  --nx-code-type: #953800;
+  --nx-code-tag: #116329;
+  --nx-code-added-bg: #dafbe1;
+  --nx-code-deleted: #82071e;
+  --nx-code-deleted-bg: #ffebe9;
+}
+
+.nxdv[data-theme="dark"] {
+  --nx-on-accent: #0b1020;
+  --nx-brand: #172449;
+  --nx-brand-2: #1f3366;
+  --nx-accent: #5b8cff;
+  --nx-accent-hover: #7aa2ff;
+  --nx-accent-soft: rgb(91 140 255 / 0.16);
+  --nx-bg: #171a21;
+  --nx-surface: #1e222b;
+  --nx-surface-2: #262b36;
+  --nx-border: #2d3340;
+  --nx-text: #e6e9f1;
+  --nx-muted: #9aa3b5;
+  --nx-pill: #e6e9f1;
+  --nx-on-pill: #171a21;
+  --nx-canvas: #0f1218;
+  --nx-input: #232833;
+  --nx-input-border: #343b4a;
+  --nx-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.3);
+  --nx-code-bg: var(--nx-surface);
+  --nx-code-comment: #8b949e;
+  --nx-code-keyword: #ff7b72;
+  --nx-code-string: #a5d6ff;
+  --nx-code-number: #79c0ff;
+  --nx-code-title: #d2a8ff;
+  --nx-code-type: #ffa657;
+  --nx-code-tag: #7ee787;
+  --nx-code-added-bg: #033a16;
+  --nx-code-deleted: #ffdcd7;
+  --nx-code-deleted-bg: #67060c;
+  color-scheme: dark;
+}
+
+.nxdv[data-design="modern"] {
+  --nx-font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --nx-brand: #ffffff;
+  --nx-brand-2: #ffffff;
+  --nx-on-brand: #1c1d22;
+  --nx-accent: #1a66ff;
+  --nx-accent-hover: #0e55e6;
+  --nx-accent-soft: rgb(26 102 255 / 0.1);
+  --nx-bg: #ffffff;
+  --nx-surface: #f3f3f5;
+  --nx-surface-2: #e7e7eb;
+  --nx-border: #e4e4e8;
+  --nx-text: #1c1d22;
+  --nx-muted: #62646d;
+  --nx-pill: #1c1d22;
+  --nx-canvas: #ececf0;
+  --nx-input: #e9e9ed;
+  --nx-input-border: transparent;
+  --nx-rail: linear-gradient(180deg, #b7c6f8 0%, #a3b6f5 100%);
+  --nx-rail-active: rgb(255 255 255 / 0.55);
+  --nx-rail-w: 56px;
+  --nx-radius: 8px;
+  --nx-radius-lg: 12px;
+  --nx-topbar-h: 56px;
+}
+
+.nxdv[data-design="modern"][data-theme="dark"] {
+  --nx-brand: #17181c;
+  --nx-brand-2: #17181c;
+  --nx-on-brand: #ececf1;
+  --nx-accent: #4d86ff;
+  --nx-accent-hover: #6d9bff;
+  --nx-bg: #17181c;
+  --nx-surface: #1f2025;
+  --nx-surface-2: #2a2b31;
+  --nx-border: #2e3036;
+  --nx-text: #ececf1;
+  --nx-muted: #9c9ea8;
+  --nx-pill: #ececf1;
+  --nx-canvas: #0f1013;
+  --nx-input: #2a2b31;
+  --nx-rail: linear-gradient(180deg, #2b3766 0%, #232d55 100%);
+  --nx-rail-active: rgb(255 255 255 / 0.14);
+}
+
+/* ------------------------------------------------------------------ base */
+
+.nxdv {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--nx-font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--nx-text);
+  background: var(--nx-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nxdv *,
+.nxdv *::before,
+.nxdv *::after {
+  box-sizing: border-box;
+}
+
+.nxdv :focus-visible {
+  outline: none;
+  box-shadow: var(--nx-focus);
+}
+
+.nxdv button {
+  font: inherit;
+  color: inherit;
+}
+
+.nxdv input,
+.nxdv select,
+.nxdv textarea {
+  font: inherit;
+  color: var(--nx-text);
+  background: var(--nx-input);
+  border: 1px solid var(--nx-input-border);
+  border-radius: var(--nx-radius);
+  padding: 6px 9px;
+  min-width: 0;
+}
+
+.nxdv input[type="checkbox"],
+.nxdv input[type="radio"] {
+  accent-color: var(--nx-accent);
+  width: 16px;
+  height: 16px;
+  padding: 0;
+}
+
+.nxdv input[type="range"] {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  accent-color: var(--nx-accent);
+}
+
+.nxdv input[type="color"] {
+  width: 30px;
+  height: 26px;
+  padding: 2px;
+}
+
+.nxdv-spin {
+  animation: nxdv-spin 0.9s linear infinite;
+}
+
+@keyframes nxdv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.nxdv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--nx-radius);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nxdv-btn:hover:not(:disabled) {
+  background: var(--nx-accent-soft);
+}
+
+.nxdv-btn[aria-pressed="true"] {
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nx-accent) 35%, transparent);
+}
+
+.nxdv-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.nxdv-btn-text {
+  padding: 0 11px;
+}
+
+.nxdv-btn-primary,
+.nxdv-button-primary {
+  background: var(--nx-accent) !important;
+  color: var(--nx-on-accent) !important;
+}
+
+.nxdv-btn-primary:hover:not(:disabled),
+.nxdv-button-primary:hover:not(:disabled) {
+  background: var(--nx-accent-hover) !important;
+}
+
+.nxdv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--nx-radius);
+  border: 1px solid var(--nx-border);
+  background: var(--nx-bg);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.nxdv-button:hover:not(:disabled) {
+  background: var(--nx-surface);
+}
+
+.nxdv-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Text toggles (Sync scrolling, Show differences) look pressed like the icon toggles (LC5). */
+.nxdv-button[aria-pressed="true"] {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent);
+}
+
+.nxdv-button-primary {
+  border-color: transparent;
+}
+
+/* ------------------------------------------------------------------ top bar */
+
+.nxdv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--nx-topbar-h);
+  padding: 0 10px;
+  background: var(--nx-brand);
+  color: var(--nx-on-brand);
+  flex-shrink: 0;
+}
+
+.nxdv[data-design="modern"] .nxdv-topbar {
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv-topbar-start,
+.nxdv-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nxdv-topbar .nxdv-btn:hover:not(:disabled),
+.nxdv-topbar .nxdv-btn[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+  box-shadow: none;
+}
+
+.nxdv[data-design="modern"] .nxdv-topbar .nxdv-btn:hover:not(:disabled),
+.nxdv[data-design="modern"] .nxdv-topbar .nxdv-btn[aria-pressed="true"] {
+  background: var(--nx-surface-2);
+}
+
+.nxdv-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin: 0 4px;
+  padding: 5px;
+}
+
+.nxdv-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.nxdv-app-name {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.nxdv-file-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nxdv-dirty {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ ribbon */
+
+.nxdv-ribbon {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.nxdv-ribbon-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--nx-brand-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nxdv-ribbon-tab {
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Hidden measuring copy of the tab row: zero-size and clipped so it never adds overflow. */
+.nxdv-ribbon-measure {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nxdv-ribbon-measure > .nxdv-ribbon-tabs {
+  width: max-content;
+}
+
+/* Needs the extra class so it beats the `.nxdv button { color: inherit }` reset. */
+.nxdv .nxdv-ribbon-tab {
+  color: var(--nx-on-brand);
+}
+
+.nxdv-ribbon-tab:hover {
+  background: color-mix(in srgb, var(--nx-on-brand) 16%, transparent);
+}
+
+.nxdv-ribbon-tab[aria-selected="true"] {
+  background: var(--nx-bg);
+  color: var(--nx-text);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tabs {
+  height: 44px;
+  gap: 18px;
+  padding: 0 16px;
+  background: var(--nx-bg);
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tab {
+  height: 44px;
+  padding: 0 2px;
+  border-radius: 0;
+  color: var(--nx-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tab:hover {
+  background: transparent;
+  color: var(--nx-text);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tab[aria-selected="true"] {
+  background: transparent;
+  color: var(--nx-text);
+  border-bottom-color: var(--nx-text);
+}
+
+/* Tab row with the title bar's controls when the host hides the title bar. */
+.nxdv-ribbon-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  background: var(--nx-brand-2);
+  color: var(--nx-on-brand);
+}
+
+.nxdv-ribbon-head .nxdv-ribbon-tabs {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.nxdv-ribbon-head-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.nxdv-ribbon-head .nxdv-btn:hover:not(:disabled),
+.nxdv-ribbon-head .nxdv-btn[aria-pressed="true"],
+.nxdv-ribbon-head .nxdv-btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--nx-on-brand) 16%, transparent);
+  color: inherit;
+  box-shadow: none;
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-head {
+  padding: 0 10px;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-head .nxdv-ribbon-tabs {
+  border-bottom: 0;
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-head .nxdv-btn:hover:not(:disabled),
+.nxdv[data-design="modern"] .nxdv-ribbon-head .nxdv-btn[aria-pressed="true"],
+.nxdv[data-design="modern"] .nxdv-ribbon-head .nxdv-btn[aria-expanded="true"] {
+  background: var(--nx-surface-2);
+}
+
+/* ------------------------------------------------------------------ menu */
+
+.nxdv-menu-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.nxdv-menu-button > .nxdv-btn[aria-expanded="true"] {
+  background: var(--nx-accent-soft);
+}
+
+.nxdv-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: 4px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  box-shadow: var(--nx-shadow);
+}
+
+.nxdv-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--nx-radius) - 2px);
+  background: transparent;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nxdv-menu-item span {
+  flex: 1;
+}
+
+/* Plain hint text instead of the key caps of the shortcuts dialog (.nxdv kbd). */
+.nxdv .nxdv-menu-item kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-menu-item:hover:not(:disabled),
+.nxdv-menu-item:focus-visible {
+  background: var(--nx-accent-soft);
+  outline: none;
+}
+
+/* Same dimming as disabled toolbar buttons; the tooltip names the reason. */
+.nxdv-menu-item:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* L2-9, L2-12: checkbox popover of a filter button; opens to the left, inside the sidebar. */
+.nxdv-filter-menu {
+  left: auto;
+  right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.nxdv-filter-section + .nxdv-filter-section {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--nx-border);
+}
+
+.nxdv-filter-section .nxdv-panel-subtitle {
+  padding: 0 10px;
+}
+
+.nxdv-filter-actions {
+  display: flex;
+  gap: 6px;
+  padding: 2px 10px 4px;
+}
+
+.nxdv-filter-actions .nxdv-button {
+  height: 28px;
+  padding: 0 10px;
+}
+
+.nxdv-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--nx-border);
+}
+
+/* Start screen without a title bar: the menu sits in the top left corner. */
+.nxdv-floating-menu {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+}
+
+.nxdv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 50px;
+  padding: 6px 10px;
+  background: var(--nx-bg);
+  border-bottom: 1px solid var(--nx-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.nxdv-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  margin-right: 4px;
+  border-right: 1px solid var(--nx-border);
+}
+
+.nxdv-toolbar-group:last-child,
+.nxdv-toolbar-end {
+  border-right: 0;
+}
+
+.nxdv-toolbar-end {
+  margin-left: auto;
+}
+
+.nxdv-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--nx-pill);
+  color: var(--nx-on-pill);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--nx-shadow);
+}
+
+/* ------------------------------------------------------------------ main layout */
+
+.nxdv-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.nxdv-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: var(--nx-canvas);
+}
+
+/* Version view and compare (spec V8): wrappers are layout-neutral until a version is shown. */
+.nxdv-split,
+.nxdv-current,
+.nxdv-version-host {
+  display: contents;
+}
+
+.nxdv-current[hidden],
+.nxdv-version-host[hidden] {
+  display: none;
+}
+
+.nxdv-version-host > .nxdv,
+.nxdv-version-loading {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.nxdv-version-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nx-muted);
+  background: var(--nx-canvas);
+}
+
+.nxdv-split[data-compare] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.nxdv-split[data-compare] > * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The rule above would override [hidden]: a pane replaced by the differences stays hidden (DV1). */
+.nxdv-split[data-compare] > [hidden] {
+  display: none;
+}
+
+.nxdv-split[data-compare] > .nxdv-current {
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-version-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--nx-border);
+  background: var(--nx-surface);
+}
+
+.nxdv-version-bar-count {
+  color: var(--nx-muted);
+  font-size: 12px;
+}
+
+.nxdv-version-bar-label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* Compare pane header (U4c); outside the scroller, so it stays visible. */
+.nxdv-pane-label {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--nx-border);
+  background: var(--nx-surface);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nxdv-version-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Scoped to the list: the version viewer's root also has the class `nxdv-version` (LC4). */
+.nxdv-version-list > .nxdv-version {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg);
+}
+
+.nxdv-version-meta {
+  color: var(--nx-muted);
+  font-size: 12px;
+}
+
+.nxdv-version-list > .nxdv-version > :not(.nxdv-version-thumb) {
+  grid-column: 2;
+}
+
+/* Page-1 thumbnail (LC8), or the file-type icon without one. */
+.nxdv-version-thumb {
+  grid-row: 1 / span 4;
+  width: 40px;
+  max-height: 56px;
+  object-fit: contain;
+  border: 1px solid var(--nx-border);
+  background: #ffffff;
+}
+
+.nxdv-version-thumb-icon {
+  height: 40px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--nx-muted);
+}
+
+.nxdv-version-badge,
+.nxdv-library-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--nx-accent-soft);
+  font-size: 12px;
+}
+
+/* LC6: Current blue, Manual violet, "Restored from" teal, Locked red; solid in every look so they stay
+   visible in dark mode; white text at least 5.4:1 on the fixed colours. */
+.nxdv-version-badge--current {
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+}
+
+.nxdv-version-badge--manual {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.nxdv-version-badge--restored {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.nxdv-version-badge--locked {
+  background: var(--nx-danger);
+  color: #ffffff;
+}
+
+/* LC12 permission lines of Document information. */
+.nxdv-permission-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-permission-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nxdv-permission-list li[data-allowed="false"] svg {
+  color: var(--nx-danger);
+}
+
+.nxdv-version-comment {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nxdv-version-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nxdv-info-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.nxdv-info-list > div {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: 12px;
+}
+
+.nxdv-info-list dt {
+  color: var(--nx-muted);
+}
+
+.nxdv-info-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nxdv-hash {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nxdv-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgb(0 0 0 / 0.32);
+}
+
+/* ------------------------------------------------------------------ left sidebar */
+
+.nxdv-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background: var(--nx-surface);
+  border-right: 1px solid var(--nx-border);
+}
+
+.nxdv-left:not([data-open]) {
+  display: none;
+}
+
+.nxdv-rail {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv-rail-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: var(--nx-radius);
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+}
+
+.nxdv-rail-tab:hover {
+  background: var(--nx-surface-2);
+  color: var(--nx-text);
+}
+
+.nxdv-rail-tab[aria-selected="true"] {
+  background: var(--nx-pill);
+  color: var(--nx-on-pill);
+}
+
+.nxdv[data-design="modern"] .nxdv-left {
+  flex-direction: row;
+  background: transparent;
+  border-right: 0;
+}
+
+.nxdv[data-design="modern"] .nxdv-left:not([data-open]) {
+  display: flex;
+}
+
+.nxdv[data-design="modern"] .nxdv-rail {
+  flex-direction: column;
+  width: var(--nx-rail-w);
+  padding: 10px 8px;
+  gap: 8px;
+  background: var(--nx-rail);
+  border-bottom: 0;
+}
+
+.nxdv[data-design="modern"] .nxdv-rail-tab {
+  flex: 0 0 40px;
+  height: 40px;
+  color: #26304f;
+}
+
+.nxdv[data-design="modern"][data-theme="dark"] .nxdv-rail-tab {
+  color: #dfe5ff;
+}
+
+.nxdv[data-design="modern"] .nxdv-rail-tab:hover {
+  background: var(--nx-rail-active);
+}
+
+.nxdv[data-design="modern"] .nxdv-rail-tab[aria-selected="true"] {
+  background: var(--nx-rail-active);
+  color: #10162e;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+}
+
+.nxdv[data-design="modern"][data-theme="dark"] .nxdv-rail-tab[aria-selected="true"] {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+}
+
+.nxdv-left-panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--nx-left-w);
+  min-height: 0;
+  flex: 1;
+  background: var(--nx-surface);
+}
+
+.nxdv[data-design="modern"] .nxdv-left-panel {
+  border-right: 1px solid var(--nx-border);
+}
+
+.nxdv-left[data-expanded] .nxdv-left-panel {
+  width: min(58vw, 760px);
+}
+
+.nxdv-panel-title {
+  margin: 0;
+  padding: 12px 14px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nx-muted);
+}
+
+.nxdv-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 10px 16px;
+}
+
+.nxdv-panel-toolbar {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 0;
+  background: var(--nx-surface);
+}
+
+.nxdv-panel-heading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nxdv-panel-subtitle {
+  margin: 4px 0;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.nxdv-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nx-muted);
+  padding: 12px 4px;
+  margin: 0;
+}
+
+.nxdv-note {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+/* thumbnails */
+
+.nxdv-thumb-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 4px;
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-thumb-size label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.nxdv-thumb-size input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.nxdv-thumbs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-pages-panel[data-expanded] .nxdv-thumbs {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.nxdv-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nxdv-thumb[data-drop]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  right: -6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nx-accent);
+}
+
+.nxdv-pages-panel[data-expanded] .nxdv-thumb[data-drop]::before {
+  top: 0;
+  bottom: 20px;
+  left: -9px;
+  right: auto;
+  width: 3px;
+  height: auto;
+}
+
+.nxdv-thumb-button {
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: var(--nx-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.nxdv-thumb[data-current] .nxdv-thumb-button {
+  border-color: color-mix(in srgb, var(--nx-accent) 45%, transparent);
+}
+
+.nxdv-thumb[data-selected] .nxdv-thumb-button {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+}
+
+.nxdv-thumb-canvas {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--nx-page-shadow);
+}
+
+.nxdv-thumb-annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nxdv-thumb-footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-thumb-bookmark {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+.nxdv-thumb:hover .nxdv-thumb-bookmark,
+.nxdv-thumb-bookmark[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.nxdv-thumb-bookmark[aria-pressed="true"] {
+  color: var(--nx-accent);
+}
+
+.nxdv-thumb-bookmark[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* lists, trees */
+
+.nxdv-list,
+.nxdv-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 8px;
+  border-radius: var(--nx-radius);
+}
+
+.nxdv-list-item:hover {
+  background: var(--nx-surface-2);
+}
+
+.nxdv-list-label {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.nxdv-list-label small {
+  color: var(--nx-muted);
+  font-size: 12px;
+}
+
+.nxdv-list-item input {
+  flex: 1;
+}
+
+.nxdv-signature-item[data-signed] svg {
+  color: var(--nx-success);
+}
+
+.nxdv-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--nx-radius);
+}
+
+.nxdv-tree-row:hover {
+  background: var(--nx-surface-2);
+}
+
+.nxdv-tree-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.nxdv-tree-toggle[data-open] {
+  transform: rotate(90deg);
+}
+
+.nxdv-layer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  border-radius: var(--nx-radius);
+  cursor: pointer;
+}
+
+.nxdv-layer:hover {
+  background: var(--nx-surface-2);
+}
+
+.nxdv-layer-label {
+  padding: 8px 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-muted);
+}
+
+.nxdv-tree-spacer {
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.nxdv-tree-label {
+  flex: 1;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ right sidebar */
+
+/* Sidebar resize handle (U2) on the inner edge, centred on the border. */
+.nxdv-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.nxdv-resize[data-side="left"] {
+  right: -4px;
+}
+
+.nxdv-resize[data-side="right"] {
+  left: -4px;
+}
+
+.nxdv-resize:hover,
+.nxdv-resize:focus-visible {
+  outline: none;
+  background: linear-gradient(var(--nx-accent), var(--nx-accent)) center / 2px 100% no-repeat;
+}
+
+.nxdv-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--nx-right-w);
+  flex-shrink: 0;
+  background: var(--nx-bg);
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-right-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv-pill-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.nxdv-pill-tabs button {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--nx-radius);
+  background: transparent;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nxdv-pill-tabs button:hover {
+  background: var(--nx-surface);
+}
+
+.nxdv-pill-tabs button[aria-selected="true"] {
+  background: var(--nx-pill);
+  color: var(--nx-on-pill);
+}
+
+.nxdv[data-design="modern"] .nxdv-pill-tabs button {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.nxdv[data-design="modern"] .nxdv-pill-tabs button[aria-selected="true"] {
+  background: transparent;
+  color: var(--nx-text);
+  border-bottom-color: var(--nx-text);
+}
+
+.nxdv-right .nxdv-panel-scroll {
+  padding: 12px 14px 24px;
+}
+
+.nxdv-style-editor,
+.nxdv-form-props,
+.nxdv-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+fieldset.nxdv-form-props {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.nxdv-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nx-border);
+}
+
+.nxdv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nxdv-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nx-muted);
+}
+
+.nxdv-field-hint {
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nxdv-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nxdv-checks label,
+.nxdv-inline-check,
+.nxdv-switch,
+.nxdv-fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.nxdv-switch {
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.nxdv-inline-check {
+  margin-right: auto;
+}
+
+.nxdv-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+}
+
+.nxdv-fieldset legend {
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-muted);
+}
+
+.nxdv-fieldset:disabled {
+  opacity: 0.55;
+}
+
+.nxdv-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nxdv-slider-row input {
+  flex: 1;
+}
+
+.nxdv-slider-row output {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.nxdv-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface-2);
+}
+
+.nxdv-segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--nx-radius) - 2px);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nxdv-segmented button[aria-checked="true"] {
+  background: var(--nx-bg);
+  box-shadow: var(--nx-shadow);
+  font-weight: 600;
+}
+
+.nxdv-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.nxdv-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nxdv-swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--nx-bg),
+    0 0 0 4px var(--nx-accent);
+}
+
+.nxdv-swatch-none {
+  background: linear-gradient(135deg, #fff 45%, #e44234 45%, #e44234 55%, #fff 55%);
+}
+
+/* comments */
+
+.nxdv-comments-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nxdv-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg);
+  cursor: pointer;
+}
+
+.nxdv-comment[data-selected] {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 1px var(--nx-accent);
+}
+
+.nxdv-comment[data-done] {
+  opacity: 0.65;
+}
+
+.nxdv-comment-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nxdv-comment-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.nxdv-comment-author {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nxdv-comment-meta {
+  flex: 1;
+  font-size: 11px;
+  color: var(--nx-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* L2-8: search box and type filter above the Forms panel's field list. */
+.nxdv-list-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.nxdv-list-filter > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.nxdv-comments-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Header text of a card; a click selects the card. */
+.nxdv-comment-summary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The selected card stays expanded, so its chevron does nothing. */
+.nxdv-comment-chevron[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.nxdv-comment-type {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--nx-muted);
+}
+
+/* Collapsed card: one line; author, meta and the marked-text excerpt share the width. */
+.nxdv-comment[data-collapsed] .nxdv-comment-meta {
+  flex: 0 1 auto;
+}
+
+.nxdv-comment-excerpt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--nx-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nxdv-comment-body {
+  display: contents;
+}
+
+.nxdv-comment .nxdv-btn {
+  min-width: 28px;
+  height: 28px;
+}
+
+.nxdv-comment-quote {
+  margin: 0;
+  padding: 2px 8px;
+  border-left: 3px solid var(--nx-border);
+  font-size: 12px;
+  color: var(--nx-muted);
+}
+
+.nxdv-comment-text {
+  width: 100%;
+  resize: vertical;
+}
+
+.nxdv-replies {
+  margin: 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+  border-left: 2px solid var(--nx-border);
+}
+
+.nxdv-replies li {
+  padding: 4px 0;
+}
+
+.nxdv-replies p {
+  margin: 2px 0 0;
+}
+
+.nxdv-replies small {
+  color: var(--nx-muted);
+}
+
+.nxdv-reply-form {
+  display: flex;
+  gap: 4px;
+}
+
+.nxdv-reply-form input {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ document view */
+
+.nxdv-scroller {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.nxdv-pages {
+  position: relative;
+  margin: 0 auto;
+}
+
+.nxdv-page-slot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nxdv-page {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--nx-page-shadow);
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nxdv-page[data-markup] {
+  touch-action: none;
+}
+
+.nxdv-page-placeholder {
+  background: #fff;
+}
+
+.nxdv-page-space {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.nxdv-page-canvas,
+.nxdv-page-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nxdv-annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.nxdv-annotations-multiply {
+  z-index: auto;
+  mix-blend-mode: multiply;
+}
+
+.nxdv-annotations text {
+  white-space: pre;
+}
+
+.nxdv-draft-rect {
+  fill: rgb(47 107 246 / 0.12);
+  stroke: var(--nx-accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 4 3;
+}
+
+.nxdv-ghost {
+  fill: rgb(47 107 246 / 0.08);
+  stroke: var(--nx-accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 6 4;
+}
+
+.nxdv-eraser {
+  fill: rgb(255 255 255 / 0.5);
+  stroke: #333;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.nxdv-tool-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  touch-action: none;
+}
+
+.nxdv-selection {
+  position: absolute;
+  z-index: 15;
+  outline: 1.5px dashed var(--nx-accent);
+  outline-offset: 2px;
+  pointer-events: none;
+}
+
+.nxdv-selection-group {
+  position: absolute;
+  z-index: 14;
+  outline: 1px dashed var(--nx-accent);
+  outline-offset: 6px;
+  pointer-events: none;
+}
+
+.nxdv-quickbar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  transform: translateX(-50%);
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  box-shadow: var(--nx-shadow);
+  pointer-events: auto;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.nxdv-quickbar .nxdv-swatch {
+  width: 18px;
+  height: 18px;
+}
+
+.nxdv-quickbar .nxdv-btn {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.nxdv-selection[data-locked] {
+  outline-color: var(--nx-muted);
+}
+
+.nxdv-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid var(--nx-accent);
+  border-radius: 3px;
+  background: #fff;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.nxdv[data-mobile] .nxdv-handle {
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+}
+
+.nxdv-handle[data-handle="nw"] {
+  left: -2px;
+  top: -2px;
+  cursor: nwse-resize;
+}
+.nxdv-handle[data-handle="n"] {
+  left: 50%;
+  top: -2px;
+  cursor: ns-resize;
+}
+.nxdv-handle[data-handle="ne"] {
+  left: calc(100% + 2px);
+  top: -2px;
+  cursor: nesw-resize;
+}
+.nxdv-handle[data-handle="e"] {
+  left: calc(100% + 2px);
+  top: 50%;
+  cursor: ew-resize;
+}
+.nxdv-handle[data-handle="se"] {
+  left: calc(100% + 2px);
+  top: calc(100% + 2px);
+  cursor: nwse-resize;
+}
+.nxdv-handle[data-handle="s"] {
+  left: 50%;
+  top: calc(100% + 2px);
+  cursor: ns-resize;
+}
+.nxdv-handle[data-handle="sw"] {
+  left: -2px;
+  top: calc(100% + 2px);
+  cursor: nesw-resize;
+}
+.nxdv-handle[data-handle="w"] {
+  left: -2px;
+  top: 50%;
+  cursor: ew-resize;
+}
+.nxdv-handle[data-handle="start"],
+.nxdv-handle[data-handle="end"] {
+  border-radius: 50%;
+  cursor: move;
+}
+
+.nxdv-editor {
+  position: absolute;
+  z-index: 16;
+  border: 1.5px solid var(--nx-accent) !important;
+  border-radius: 0 !important;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  line-height: 1.2;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.nxdv-search-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.nxdv-search-layer span {
+  position: absolute;
+  border-radius: 2px;
+  background: rgb(255 196 0 / 0.38);
+  mix-blend-mode: multiply;
+}
+
+.nxdv-search-layer span[data-active] {
+  background: rgb(255 120 0 / 0.55);
+  outline: 2px solid rgb(255 120 0 / 0.9);
+}
+
+.nxdv-link-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.nxdv-link-layer a {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.nxdv-link-layer a:hover {
+  background: rgb(47 107 246 / 0.12);
+}
+
+/* form fields */
+
+.nxdv-form-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.nxdv-widget {
+  position: absolute;
+  margin: 0;
+  padding: 0 3px !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  background: rgb(221 228 255 / 0.55) !important;
+  color: #000 !important;
+  pointer-events: auto;
+  line-height: 1.1;
+}
+
+.nxdv-widget[style*="background"] {
+  background-color: inherit;
+}
+
+.nxdv-widget:hover:not([aria-disabled]) {
+  border-color: var(--nx-accent) !important;
+}
+
+.nxdv-widget:focus {
+  border-color: var(--nx-accent) !important;
+  background: rgb(221 228 255 / 0.8) !important;
+}
+
+.nxdv-widget[data-type="checkbox"],
+.nxdv-widget[data-type="radio"] {
+  padding: 0 !important;
+  accent-color: #1d4ed8;
+}
+
+.nxdv-widget[data-type="listbox"] {
+  padding: 0 !important;
+}
+
+/* FD1: the open option list keeps the UI's text size; the field's own text scales with the page. */
+.nxdv-widget:not([multiple]) option {
+  font-size: 13px;
+}
+
+.nxdv-widget[aria-disabled] {
+  cursor: default;
+}
+
+/* L2-6: editable combo box with its own option list. */
+.nxdv-combo {
+  position: absolute;
+}
+
+.nxdv-combo > .nxdv-widget {
+  padding-right: 16px !important;
+}
+
+.nxdv-combo-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #000;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.nxdv-combo-toggle:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.nxdv-combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  min-width: 100%;
+  margin: 2px 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--nx-border);
+  border-radius: 4px;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  box-shadow: var(--nx-shadow);
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.nxdv-combo-list[data-above] {
+  top: auto;
+  bottom: 100%;
+}
+
+.nxdv-combo-list > li {
+  padding: 3px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nxdv-combo-list > li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.nxdv-combo-list > li[data-active],
+.nxdv-combo-list > li:hover {
+  background: var(--nx-accent-soft);
+}
+
+/* FD3: a label is plain page text in fill mode. */
+.nxdv-label-field {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.nxdv-sign-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed #5b7bd5 !important;
+  color: #1d4ed8 !important;
+  cursor: pointer;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.nxdv-widget-design {
+  border: 1.5px dashed #5b7bd5 !important;
+  background: rgb(91 123 213 / 0.14) !important;
+  cursor: move;
+  touch-action: none;
+}
+
+.nxdv-widget-design[data-selected] {
+  border-style: solid !important;
+  border-color: var(--nx-accent) !important;
+  background: rgb(47 107 246 / 0.2) !important;
+}
+
+.nxdv-widget-label {
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(100% - 4px);
+  overflow: hidden;
+  font: 600 10px/1 var(--nx-font);
+  color: #1e3a8a;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.nxdv-widget-resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--nx-accent);
+  border-radius: 3px;
+  background: #fff;
+  cursor: nwse-resize;
+}
+
+/* pdf.js text layer (subset of pdf_viewer.css) */
+
+.nxdv .textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 1;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.nxdv .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.nxdv .textLayer > :not(.markedContent),
+.nxdv .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.nxdv .textLayer .markedContent {
+  display: contents;
+}
+
+.nxdv .textLayer ::selection {
+  background: rgb(0 90 255 / 0.28);
+  color: transparent;
+}
+
+.nxdv .textLayer br::selection {
+  background: transparent;
+}
+
+.nxdv .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.nxdv .textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+.nxdv-page[data-tool="highlight"] .textLayer span,
+.nxdv-page[data-tool="underline"] .textLayer span,
+.nxdv-page[data-tool="strikeout"] .textLayer span,
+.nxdv-page[data-tool="squiggly"] .textLayer span {
+  cursor: text;
+}
+
+/* ------------------------------------------------------------------ search bar & status bar */
+
+.nxdv-searchbar {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg);
+  box-shadow: var(--nx-shadow);
+  max-width: calc(100% - 24px);
+}
+
+.nxdv-searchbar input {
+  width: 220px;
+  border: 0;
+  background: transparent;
+}
+
+.nxdv-search-count {
+  min-width: 60px;
+  font-size: 12px;
+  color: var(--nx-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nxdv-statusbar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--nx-shadow);
+  white-space: nowrap;
+}
+
+.nxdv-statusbar-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.nxdv-statusbar-group + .nxdv-statusbar-group {
+  padding-left: 8px;
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-statusbar .nxdv-btn {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 999px;
+}
+
+.nxdv-page-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nxdv-page-input input {
+  width: 44px;
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.nxdv-zoom-select {
+  padding: 3px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ empty state */
+
+.nxdv-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* "safe" keeps the top reachable when the format list makes the content taller than the view. */
+  justify-content: safe center;
+  gap: 18px;
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+  text-align: center;
+  color: var(--nx-muted);
+}
+
+.nxdv-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(520px, 100%);
+  padding: 36px 24px;
+  border: 2px dashed color-mix(in srgb, var(--nx-accent) 40%, var(--nx-border));
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg);
+}
+
+.nxdv-dropzone h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--nx-text);
+}
+
+.nxdv-dropzone p {
+  margin: 0 0 6px;
+}
+
+.nxdv-samples h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nxdv-samples ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-formats {
+  width: min(720px, 100%);
+  font-size: 12px;
+}
+
+.nxdv-formats h3,
+.nxdv-formats summary {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Upload mode: the formats are a collapsed <details>; the summary toggles it. */
+.nxdv-formats summary {
+  cursor: pointer;
+}
+
+.nxdv-formats:not([open]) summary {
+  margin-bottom: 0;
+}
+
+.nxdv-formats h4 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-text);
+}
+
+.nxdv-formats dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 12px;
+  margin: 0;
+  text-align: left;
+}
+
+.nxdv-formats .nxdv-formats-text {
+  grid-template-columns: repeat(2, max-content 1fr);
+}
+
+.nxdv-formats dl > div {
+  display: contents;
+}
+
+.nxdv-formats dt {
+  font-weight: 600;
+  color: var(--nx-text);
+}
+
+.nxdv-formats dd {
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .nxdv-formats .nxdv-formats-text {
+    grid-template-columns: max-content 1fr;
+  }
+}
+
+/* Small host box (function field) or phone: one-line drop zone so Open file stays in view. */
+.nxdv-empty-state[data-compact] {
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+/* The floating main menu (no title bar) sits in the top-left corner: keep the drop zone below it. */
+.nxdv-floating-menu + .nxdv-empty-state[data-compact] {
+  padding-top: 46px;
+}
+
+.nxdv-empty-state[data-compact] .nxdv-dropzone {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+}
+
+.nxdv-empty-state[data-compact] .nxdv-dropzone > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nxdv-empty-state[data-compact] .nxdv-dropzone h2 {
+  font-size: 14px;
+}
+
+.nxdv-empty-state[data-compact] .nxdv-dropzone p {
+  display: none;
+}
+
+/* Touch: no drag and drop, so the Open button is the whole zone (only when the button exists). */
+@media (pointer: coarse) {
+  .nxdv-dropzone:has(.nxdv-button) p {
+    display: none;
+  }
+
+  /* The title stays for screen readers (it is the page's only heading), but takes no space. */
+  .nxdv-dropzone:has(.nxdv-button) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nxdv-dropzone .nxdv-button {
+    justify-content: center;
+    width: min(320px, 100%);
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
+
+.nxdv-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-bg);
+  cursor: pointer;
+}
+
+.nxdv-sample:hover {
+  border-color: var(--nx-accent);
+  color: var(--nx-accent);
+}
+
+.nxdv-error-box {
+  display: flex;
+  gap: 10px;
+  max-width: 520px;
+  padding: 12px 14px;
+  border-radius: var(--nx-radius);
+  background: color-mix(in srgb, var(--nx-danger) 10%, var(--nx-bg));
+  color: var(--nx-text);
+  text-align: left;
+}
+
+.nxdv-error-box p {
+  margin: 4px 0 0;
+}
+
+.nxdv-error {
+  color: var(--nx-danger);
+  margin: 10px 0 0;
+}
+
+.nxdv-warnings {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--nx-radius);
+  background: color-mix(in srgb, #f59e0b 14%, var(--nx-bg));
+  font-size: 13px;
+}
+
+.nxdv-warnings p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.nxdv-warnings ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.nxdv-drop-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed var(--nx-accent);
+  border-radius: var(--nx-radius-lg);
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  color: var(--nx-accent);
+  font-size: 20px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ dialogs */
+
+.nxdv-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(90vh, 900px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.3);
+  font-family: var(--nx-font);
+}
+
+.nxdv-dialog-wide {
+  width: min(760px, calc(100vw - 24px));
+}
+
+.nxdv-dialog::backdrop {
+  background: rgb(15 20 35 / 0.45);
+}
+
+.nxdv-dialog-body {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 900px);
+}
+
+.nxdv-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px 20px;
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nxdv-dialog-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.nxdv-dialog-header .nxdv-btn {
+  font-size: 22px;
+}
+
+.nxdv-dialog-content {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 20px;
+}
+
+.nxdv-dialog-content > .nxdv-segmented {
+  margin-bottom: 14px;
+}
+
+.nxdv-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--nx-border);
+}
+
+.nxdv-form-grid > .nxdv-dialog-footer {
+  padding: 12px 0 0;
+}
+
+.nxdv-shortcuts {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.nxdv-shortcuts th,
+.nxdv-shortcuts td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--nx-border);
+  text-align: left;
+}
+
+.nxdv kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--nx-border);
+  border-radius: 4px;
+  background: var(--nx-surface);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.nxdv-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.nxdv-library-grid li {
+  position: relative;
+}
+
+.nxdv-library-grid li > .nxdv-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 26px;
+  height: 26px;
+  background: var(--nx-bg);
+}
+
+.nxdv-library-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+
+.nxdv-library-item:hover {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 1px var(--nx-accent);
+}
+
+.nxdv-library-item span {
+  font-size: 12px;
+}
+
+.nxdv-preview {
+  max-width: 100%;
+  max-height: 64px;
+  overflow: visible;
+}
+
+.nxdv-library-transfer {
+  display: flex;
+  gap: 6px;
+}
+
+.nxdv-library-grid li > .nxdv-library-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  pointer-events: none;
+}
+
+.nxdv-library-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nxdv-stamp-create {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.nxdv-stamp-create .nxdv-preview {
+  align-self: flex-start;
+  background: #fff;
+  border-radius: var(--nx-radius);
+  padding: 4px;
+}
+
+.nxdv-signature-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nxdv-drawpad {
+  position: relative;
+  height: 200px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: #fff;
+}
+
+.nxdv-drawpad canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.nxdv-drawpad-line {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 44px;
+  padding-top: 4px;
+  border-top: 1px solid #c7ccd6;
+  font-size: 11px;
+  color: #9aa1af;
+  pointer-events: none;
+}
+
+.nxdv-drawpad-clear {
+  position: absolute !important;
+  top: 6px;
+  right: 6px;
+  color: #333;
+}
+
+.nxdv-typed-input {
+  font-size: 18px !important;
+}
+
+.nxdv-typed-options {
+  display: grid;
+  gap: 8px;
+}
+
+.nxdv-typed-options button {
+  padding: 10px 14px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: #fff;
+  font-size: 30px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nxdv-typed-options button[aria-checked="true"] {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 1px var(--nx-accent);
+}
+
+.nxdv-image-pick img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  margin-top: 10px;
+  background: #fff;
+}
+
+/* ------------------------------------------------------------------ docx */
+
+.nxdv-docx,
+.nxdv-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.nxdv-docx-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--nx-bg);
+  border-bottom: 1px solid var(--nx-border);
+  flex-wrap: wrap;
+}
+
+.nxdv-docx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--nx-muted);
+}
+
+.nxdv-docx-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.nxdv-docx-scroller {
+  flex: 1;
+  overflow: auto;
+}
+
+.nxdv-docx-container {
+  /* Room below the last page for the floating status bar. */
+  padding: 16px 0 64px;
+  color: #000;
+}
+
+/* ------------------------------------------------------------------ dxf */
+
+.nxdv-dxf-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.nxdv-dxf-stage {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+}
+
+/* dxf-viewer sets position: relative on its container, so the size comes from width and height. */
+.nxdv-dxf-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.nxdv-dxf-layers {
+  width: 240px;
+  flex-shrink: 0;
+  overflow: auto;
+  padding: 0 10px 16px;
+  background: var(--nx-surface);
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-layer-swatch {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .nxdv-dxf-body {
+    flex-direction: column;
+  }
+
+  .nxdv-dxf-layers {
+    width: auto;
+    max-height: 35%;
+    border-left: 0;
+    border-top: 1px solid var(--nx-border);
+  }
+}
+
+/* Slide sections; the PDF rasteriser reads their size from the inline style. */
+.nxdv-pptx-container section {
+  margin: 0 auto 24px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+/* Worksheet pages; their size, margins and cell styles come from the generated page stylesheet. */
+.nxdv-xlsx-container section {
+  margin: 0 auto 24px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+/* Gridlines on screen only: PDF snapshots and the print document hold the pages without this
+   container. :where() keeps the cells' own borders stronger. */
+:where(.nxdv-xlsx-container .nxdv-xlsx-view-grid) td {
+  border: 0.5pt solid #e1e1e1;
+}
+
+/* ------------------------------------------------------------------ text */
+
+.nxdv-text-panes {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.nxdv-text-scroller,
+.nxdv-text-frame,
+.nxdv-text-source {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--nx-bg);
+}
+
+.nxdv-text-scroller {
+  overflow: auto;
+}
+
+/* The HTML preview frame fills its pane, also stacked, and scrolls itself. */
+.nxdv-text-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.nxdv-text-frame > iframe {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The CodeMirror editor fills this pane and scrolls itself. */
+.nxdv-text-source {
+  display: flex;
+  flex-direction: column;
+}
+
+.nxdv-text-source[hidden] {
+  display: none;
+}
+
+.nxdv-text-notice {
+  margin: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--nx-border);
+  background: var(--nx-surface);
+  color: var(--nx-muted);
+  font-size: 13px;
+}
+
+/* "Show differences" in compare (DV1): one merge view in place of both panes, scrolled as one. The
+   merge package's own tints are replaced by the viewer tokens, so light, dark and both designs fit. */
+.nxdv-text-merge-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.nxdv-text-merge-labels > * + * {
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-text-merge-host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--nx-bg);
+}
+
+.nxdv .nxdv-text-merge-host .cm-mergeView {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--nxdv-text-size, 13px);
+}
+
+.nxdv .nxdv-text-merge-host .cm-mergeViewEditor + .cm-mergeViewEditor {
+  border-left: 1px solid var(--nx-border);
+}
+
+/* One class more than the merge base theme, which is injected later. */
+.nxdv .nxdv-text-merge-host .cm-editor.cm-merge-a .cm-changedLine {
+  background: var(--nx-code-deleted-bg);
+}
+
+.nxdv .nxdv-text-merge-host .cm-editor.cm-merge-b .cm-changedLine {
+  background: var(--nx-code-added-bg);
+}
+
+.nxdv .nxdv-text-merge-host .cm-editor.cm-merge-a .cm-changedText {
+  background: linear-gradient(var(--nx-code-deleted), var(--nx-code-deleted)) bottom / 100% 2px
+    no-repeat;
+}
+
+.nxdv .nxdv-text-merge-host .cm-editor.cm-merge-b .cm-changedText {
+  background: linear-gradient(var(--nx-code-tag), var(--nx-code-tag)) bottom / 100% 2px no-repeat;
+}
+
+/* Two syntax colours stay below 4.5:1 on the marked backgrounds; marked lines use a stronger shade. */
+.nxdv[data-theme="light"] .nxdv-text-merge-host .cm-changedLine {
+  --nx-code-title: #7a48d6;
+}
+
+.nxdv[data-theme="dark"] .nxdv-text-merge-host .cm-changedLine {
+  --nx-code-comment: var(--nx-muted);
+}
+
+.nxdv .nxdv-text-merge-host .cm-mergeSpacer {
+  background: var(--nx-surface);
+}
+
+.nxdv .nxdv-text-source .cm-editor {
+  flex: 1;
+  min-height: 0;
+  font-size: var(--nxdv-text-size, 13px);
+}
+
+.nxdv-text-split > * + * {
+  border-left: 1px solid var(--nx-border);
+}
+
+.nxdv-text-scroller:focus-visible,
+.nxdv-text-source:has(.cm-content:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nx-accent);
+}
+
+@media (max-width: 768px) {
+  /* Side by side is too narrow on phones: source on top, preview below. */
+  .nxdv-text-split {
+    flex-direction: column;
+  }
+
+  .nxdv-text-split > * + * {
+    border-top: 1px solid var(--nx-border);
+    border-left: 0;
+  }
+
+  /* iOS zooms into editable text smaller than 16px. */
+  .nxdv .nxdv-text-source .cm-editor {
+    font-size: max(16px, var(--nxdv-text-size, 13px));
+  }
+}
+
+.nxdv-markdown {
+  box-sizing: border-box;
+  max-width: 860px;
+  margin: 0 auto;
+  /* The bottom padding keeps the end clear of the floating status bar. */
+  padding: 24px 28px 64px;
+  color: var(--nx-text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.nxdv-markdown > :first-child {
+  margin-top: 0;
+}
+
+.nxdv-markdown h1,
+.nxdv-markdown h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--nx-border);
+  line-height: 1.25;
+}
+
+.nxdv-markdown a {
+  color: var(--nx-accent);
+}
+
+.nxdv-markdown code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--nx-surface-2);
+  font-family: "Noto Sans Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.nxdv-markdown pre {
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: var(--nx-radius);
+  background: var(--nx-code-bg);
+  line-height: 1.45;
+}
+
+.nxdv-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.nxdv-markdown blockquote {
+  margin-left: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--nx-border);
+  color: var(--nx-muted);
+}
+
+.nxdv-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+
+.nxdv-markdown th,
+.nxdv-markdown td {
+  padding: 6px 12px;
+  border: 1px solid var(--nx-border);
+}
+
+.nxdv-markdown th {
+  background: var(--nx-surface);
+}
+
+.nxdv-markdown img {
+  max-width: 100%;
+}
+
+/* Foldable heading sections: a chevron button in the left margin of each heading. */
+.nxdv-markdown .nxdv-md-heading {
+  position: relative;
+}
+
+.nxdv-markdown .nxdv-fold {
+  position: absolute;
+  top: 50%;
+  left: -26px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+}
+
+.nxdv-markdown .nxdv-fold::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.12s;
+}
+
+.nxdv-markdown .nxdv-fold[aria-expanded="false"]::before {
+  top: 8px;
+  left: 5px;
+  transform: rotate(-45deg);
+}
+
+.nxdv-markdown .nxdv-fold:hover {
+  background: var(--nx-surface-2);
+  color: var(--nx-text);
+}
+
+.nxdv-markdown .nxdv-md-section[data-collapsed] > :not(:first-child) {
+  display: none;
+}
+
+.nxdv-markdown .nxdv-md-section[data-collapsed] > .nxdv-md-heading > :last-child::after {
+  content: " …";
+  color: var(--nx-muted);
+}
+
+.nxdv-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--nx-border);
+}
+
+/* Colours only, no weight or style changes: those would shift the editor overlay's glyphs. */
+.nxdv .hljs-comment,
+.nxdv .hljs-quote {
+  color: var(--nx-code-comment);
+}
+
+.nxdv .hljs-keyword,
+.nxdv .hljs-selector-tag,
+.nxdv .hljs-doctag {
+  color: var(--nx-code-keyword);
+}
+
+.nxdv .hljs-string,
+.nxdv .hljs-regexp {
+  color: var(--nx-code-string);
+}
+
+.nxdv .hljs-number,
+.nxdv .hljs-literal,
+.nxdv .hljs-attr,
+.nxdv .hljs-attribute,
+.nxdv .hljs-variable,
+.nxdv .hljs-property,
+.nxdv .hljs-meta {
+  color: var(--nx-code-number);
+}
+
+.nxdv .hljs-title,
+.nxdv .hljs-section,
+.nxdv .hljs-selector-id,
+.nxdv .hljs-selector-class {
+  color: var(--nx-code-title);
+}
+
+.nxdv .hljs-built_in,
+.nxdv .hljs-type,
+.nxdv .hljs-symbol,
+.nxdv .hljs-params {
+  color: var(--nx-code-type);
+}
+
+.nxdv .hljs-tag,
+.nxdv .hljs-name,
+.nxdv .hljs-bullet {
+  color: var(--nx-code-tag);
+}
+
+.nxdv .hljs-addition {
+  color: var(--nx-code-tag);
+  background: var(--nx-code-added-bg);
+}
+
+.nxdv .hljs-deletion {
+  color: var(--nx-code-deleted);
+  background: var(--nx-code-deleted-bg);
+}
+
+/* ------------------------------------------------------------------ toasts */
+
+.nxdv-toasts {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Text for assistive technology only. */
+.nxdv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One shared tooltip per viewer (TooltipLayer). It opens as a popover in the top layer, so the
+   UA popover box (inset, margin, border, padding) is reset and the position set from script. */
+.nxdv-tooltip {
+  position: fixed;
+  inset: auto;
+  z-index: 70;
+  max-width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 4px 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--nx-radius);
+  background: var(--nx-pill);
+  color: var(--nx-on-pill);
+  box-shadow: var(--nx-shadow);
+  font: 500 12px/1.4 var(--nx-font);
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: nxdv-tooltip-in 0.12s ease-out;
+}
+
+.nxdv-tooltip[hidden] {
+  display: none;
+}
+
+/* Overrides the light key caps of the shortcuts dialog (.nxdv kbd): an outlined chip in the
+   tooltip's colours. The text keeps full colour, so the hint has the label's contrast. */
+.nxdv-tooltip kbd {
+  margin-inline-start: 8px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--nx-on-pill) 35%, transparent);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: 400 11px/1.5 var(--nx-font);
+  letter-spacing: 0.02em;
+}
+
+@keyframes nxdv-tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.nxdv-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, 92vw);
+  padding: 9px 10px 9px 14px;
+  border-radius: var(--nx-radius);
+  background: var(--nx-pill);
+  color: var(--nx-on-pill);
+  box-shadow: var(--nx-shadow);
+  pointer-events: auto;
+  animation:
+    nxdv-toast-in 0.18s ease-out,
+    nxdv-toast-out 0.3s ease-in 4.5s forwards;
+}
+
+.nxdv-toast[data-kind="error"] {
+  background: var(--nx-danger);
+  color: #fff;
+  animation:
+    nxdv-toast-in 0.18s ease-out,
+    nxdv-toast-out 0.3s ease-in 9s forwards;
+}
+
+.nxdv-toast[data-kind="success"]::before {
+  content: "✓";
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.nxdv-toast button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+@keyframes nxdv-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes nxdv-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ------------------------------------------------------------------ small screens */
+
+@media (max-width: 768px) {
+  .nxdv {
+    --nx-topbar-h: 48px;
+    --nx-rail-w: 48px;
+  }
+
+  .nxdv-app-name {
+    display: none;
+  }
+
+  /* Hidden visually only: the text stays the button's accessible name. */
+  .nxdv-topbar .nxdv-btn-text span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nxdv-topbar-end {
+    gap: 0;
+  }
+
+  .nxdv-ribbon-tabs {
+    height: 38px;
+    padding: 0 6px;
+  }
+
+  .nxdv-ribbon-tab {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .nxdv-toolbar {
+    min-height: 46px;
+    padding: 4px 6px;
+    flex-wrap: nowrap;
+  }
+
+  .nxdv-left {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    box-shadow: var(--nx-shadow);
+  }
+
+  .nxdv[data-design="modern"] .nxdv-left:not([data-open]) {
+    position: relative;
+    box-shadow: none;
+  }
+
+  .nxdv-left-panel,
+  .nxdv-left[data-expanded] .nxdv-left-panel {
+    width: min(300px, calc(85vw - var(--nx-rail-w)));
+  }
+
+  .nxdv[data-design="modern"] .nxdv-rail {
+    padding: 8px 4px;
+  }
+
+  .nxdv[data-design="modern"] .nxdv-rail-tab {
+    flex-basis: 40px;
+  }
+
+  .nxdv-right {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: auto;
+    max-height: 62%;
+    border-left: 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.25);
+  }
+
+  .nxdv-right-header::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--nx-border);
+  }
+
+  .nxdv-statusbar {
+    bottom: 10px;
+    gap: 2px;
+    padding: 2px 4px;
+  }
+
+  .nxdv-hide-mobile {
+    display: none !important;
+  }
+
+  .nxdv-zoom-select {
+    max-width: 92px;
+  }
+
+  .nxdv-searchbar {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+  }
+
+  .nxdv-searchbar input {
+    width: auto;
+    flex: 1;
+  }
+
+  .nxdv-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nxdv *,
+  .nxdv *::before,
+  .nxdv *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+  }
+
+  .nxdv-toast {
+    animation: nxdv-toast-out 0.01ms linear 5s forwards !important;
+  }
+}
+
+.nxdv-print-denied {
+  display: none;
+}
+
+@media print {
+  .nxdv-toasts,
+  .nxdv-statusbar,
+  .nxdv-searchbar {
+    display: none;
+  }
+
+  /* PR2: a PDF that does not allow printing prints only the notice, not its pages. */
+  .nxdv[data-print-denied] > :not(.nxdv-print-denied) {
+    display: none !important;
+  }
+
+  .nxdv[data-print-denied] > .nxdv-print-denied {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------------ mentions */
+
+.nxdv-comment-text-readonly {
+  box-sizing: border-box;
+  min-height: 2em;
+  padding: 6px 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nxdv-comment mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--nx-accent) 22%, transparent);
+  border-radius: 3px;
+}
+
+.nxdv-mention-list {
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--nx-input);
+  border: 1px solid var(--nx-input-border);
+  border-radius: var(--nx-radius);
+}
+
+.nxdv-mention-list li {
+  padding: 4px 8px;
+  border-radius: var(--nx-radius);
+  cursor: pointer;
+}
+
+.nxdv-mention-list li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--nx-accent) 18%, transparent);
+}
+
+/* Tabs as one dropdown (the row is too narrow even for icons): the menu must not be clipped. */
+.nxdv-ribbon-tabs.nxdv-ribbon-tabs-menu {
+  align-items: center;
+  overflow: visible;
+}
+
+.nxdv-ribbon-tabs-menu .nxdv-menu-button {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nxdv-ribbon-tabs-menu .nxdv-menu-button > .nxdv-btn {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nxdv-ribbon-tabs-menu .nxdv-menu-button > .nxdv-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nxdv .nxdv-ribbon-tabs-menu .nxdv-btn {
+  color: var(--nx-on-brand);
+  font-weight: 500;
+}
+
+.nxdv .nxdv-ribbon-tabs-menu .nxdv-btn:hover:not(:disabled),
+.nxdv .nxdv-ribbon-tabs-menu .nxdv-btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--nx-on-brand) 16%, transparent);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tabs-menu .nxdv-btn {
+  color: var(--nx-text);
+}
+
+.nxdv[data-design="modern"] .nxdv-ribbon-tabs-menu .nxdv-btn:hover:not(:disabled),
+.nxdv[data-design="modern"] .nxdv-ribbon-tabs-menu .nxdv-btn[aria-expanded="true"] {
+  background: var(--nx-surface-2);
+}
+
+.nxdv-menu-end {
+  left: auto;
+  right: 0;
+}
+
+.nxdv-menu-item[aria-checked="true"] {
+  font-weight: 600;
+}

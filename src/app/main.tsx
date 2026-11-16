@@ -1,0 +1,65 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { NxDocViewer, type VersioningHost } from "../components/NxDocViewer/NxDocViewer";
+
+const base = import.meta.env.BASE_URL;
+const samples = [
+  { name: "text.pdf", url: `${base}samples/text.pdf` },
+  { name: "form.pdf", url: `${base}samples/form.pdf` },
+  { name: "annotated.pdf", url: `${base}samples/annotated.pdf` },
+  { name: "encrypted.pdf", url: `${base}samples/encrypted.pdf` },
+  { name: "sample.docx", url: `${base}samples/sample.docx` },
+  { name: "sample.pptx", url: `${base}samples/sample.pptx` },
+  { name: "sample.xlsx", url: `${base}samples/sample.xlsx` },
+];
+
+const params = new URLSearchParams(window.location.search);
+// `?titlebar=0` shows the viewer as embedded in a host with its own title bar.
+const titleBar = params.get("titlebar") !== "0";
+
+/** `?users=[{"id":"u1","name":"Anna"}]` lists the people who can be mentioned. */
+function parseUsers(raw: string | null): { id: string; name: string }[] | undefined {
+  if (!raw) return undefined;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return undefined;
+    return value.filter(
+      (u): u is { id: string; name: string } =>
+        typeof u?.id === "string" && typeof u?.name === "string",
+    );
+  } catch (error) {
+    console.warn("NxDocViewer demo: ignoring invalid users parameter", error);
+    return undefined;
+  }
+}
+
+// Every full-screen change is recorded for the end-to-end tests, like a host would react to it.
+const fullscreenChanges: boolean[] = [];
+(window as { __fullscreenChanges?: boolean[] }).__fullscreenChanges = fullscreenChanges;
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <NxDocViewer
+      samples={samples}
+      titleBar={titleBar}
+      pdfjsAssetsUrl={`${base}pdfjs/`}
+      author={params.get("author") ?? undefined}
+      authorId={params.get("authorId") ?? undefined}
+      users={parseUsers(params.get("users"))}
+      // `?structuralSave=1` turns on the structural save confirms (D-6), as a host may do.
+      structuralSave={params.get("structuralSave") === "1"}
+      onFullscreenChange={(on) => fullscreenChanges.push(on)}
+      // `?pick=1` is upload mode: the demo "host" only logs the picked file.
+      onPickFile={
+        params.get("pick") === "1"
+          ? async (f) => {
+              // eslint-disable-next-line no-console
+              console.log("NxDocViewer demo: picked", f.name, f.bytes.length);
+            }
+          : undefined
+      }
+      // End-to-end tests install a fake versioning host here before the app loads.
+      versioning={(window as { __nxdvVersioning?: VersioningHost }).__nxdvVersioning}
+    />
+  </StrictMode>,
+);

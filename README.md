@@ -1,0 +1,200 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
+# NxDocViewer
+
+Browser-only viewer and editor for PDF, images, Word (DOCX) documents, PowerPoint (PPTX) presentations, Excel (XLSX) workbooks, DXF drawings and text files, built as a replacement for
+commercial PDF viewer SDKs. It runs entirely on the client — no server, no cookies — and uses only open-source
+libraries with licences that allow closed-source commercial use (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
+It ships as a React component / JavaScript package and as a standalone web app.
+
+## Features
+
+| Area                | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Viewing             | PDF (incl. encrypted, PDF/A-3 with attachments), PNG, JPEG, GIF, BMP, WebP, HEIC/AVIF where the browser can decode them, DOCX, PPTX, XLSX, DXF. Virtualized rendering for large files, zoom (buttons, presets, auto/fit width/fit page, Ctrl+wheel, pinch), pan tool, text selection and copy, clickable links.                                                                                                                                                                                                                                                     |
+| Design              | Classic and Modern designs, light / dark / system theme, UI in English (US and UK), German, Spanish, French and Italian, responsive layout: on phones the sidebars become a drawer and a bottom sheet; elsewhere both sidebars can be resized (remembered). Ribbon tabs as labels, icons or both (icons when labels do not fit). Settings are kept in IndexedDB.                                                                                                                                                                                                    |
+| Left panel          | Page thumbnails with page operations (drag to reorder, move up/down, rotate, delete, insert pages from files or by dropping PDFs/images, blank pages, bookmarks, expanded grid mode, thumbnail size fit width or 80–300 px), table of contents, PDF layers (show/hide, kept in print and export), user bookmarks, attachments (download, add), digital signature fields and placed signatures.                                                                                                                                                                      |
+| Right panel         | Properties of the selected annotation or the active tool, comments (replies, done/reopen, filter, clear all), form field properties.                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Annotations         | Highlight, underline, strike-out, squiggly (text selection or area), pen, marker, highlighter, eraser, line, arrow, rectangle, ellipse, polygon, polyline, text boxes with font/size/bold/italic/colour/alignment, callouts, insert/replace text marks (carets), sticky notes, standard and custom stamps, images, handwritten signatures. Fill & Sign tab with check, cross and date. Select (also several: box, Shift/Ctrl+click, Ctrl+A), move, resize, lock, bring to front, delete, copy/cut/paste (Ctrl+C/X/V, within the browser tab), undo/redo, hide/show. |
+| Signatures & stamps | Draw, type or upload a signature, save it, place it freely or into a signature field. Custom stamps. Both libraries can be exported and imported as JSON files.                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Forms               | Fill existing AcroForm fields; design mode to place and edit text fields, check boxes and radio groups with captions, list boxes, combo boxes, signature fields and labels; select several fields to move, delete or align them; search and filter the field list.                                                                                                                                                                                                                                                                                                  |
+| XFDF                | Import and export XFDF in the format the host stores, round-trip exact.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Search              | Full-text search with all matches highlighted, case and whole-word options.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Export              | PDF 1.4–2.0, PDF/A-1b/2b/3b, PNG, JPEG (multi-page as ZIP); all pages, current page or range; annotations editable, flattened or excluded; flatten forms; password protection with permissions.                                                                                                                                                                                                                                                                                                                                                                     |
+| Print               | Through the browser print dialog; page range, annotations on/off, orientation, fit to page or actual size.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| DOCX, PPTX, XLSX    | Read-only view, export as PDF, print, or "Annotate as PDF" to use all PDF tools on it. Presentations show text, pictures, shapes, tables and charts. Workbooks are shown as printed pages per the sheet's page setup, with a worksheet picker.                                                                                                                                                                                                                                                                                                                      |
+| DXF                 | Read-only view with pan and zoom (WebGL), layer list to show and hide layers, export as PDF, print, or "Annotate as PDF"; exports place the visible layers on one A3 page. DWG is not supported; the viewer asks to save the drawing as DXF.                                                                                                                                                                                                                                                                                                                        |
+| Text                | Edit text files (TXT, Markdown, JSON, XML/HTML, YAML, CSV, logs, common code files; any other UTF-8 file as plain text) with syntax highlighting. Markdown can be shown as source, preview, or both side by side with optional synced scrolling; the choice is remembered. Optional line numbers, folding of JSON objects, Markdown sections (source and preview) and code blocks, collapse/expand all. Save keeps the line endings and byte order mark; print uses the rendered view.                                                                              |
+
+## Setup
+
+Requires Node 24 (see `.nvmrc` / `mise.toml`). Install dependencies with `npm ci` (see [Development](#development)).
+
+```sh
+npm run dev         # demo app on http://localhost:5173
+```
+
+## Commands
+
+| Purpose                | Command                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Dev server (demo app)  | `npm run dev`                                                                                                        |
+| Build app + package    | `npm run build`                                                                                                      |
+| Build package only     | `npm run build:lib` → `dist/lib`, `dist/types`                                                                       |
+| Type check             | `npm run typecheck`                                                                                                  |
+| Lint / format          | `npm run lint` / `npm run format`                                                                                    |
+| Unit tests             | `npm test` (single file: `npm test -- src/lib/geometry.test.ts`)                                                     |
+| Coverage               | `npm run test:coverage`                                                                                              |
+| E2E tests              | `npm run test:e2e` (single spec: `npm run test:e2e -- tests/e2e/forms.spec.ts`)                                      |
+| Full check (CI parity) | `npm run check`                                                                                                      |
+| PDF/A validation       | `scripts/verapdf.sh file.pdf …` (installs Java via mise and veraPDF into `.tools/` on first run)                     |
+| PDF/A regression run   | `node scripts/verapdf-exports.ts [--samples]` (exports a synthetic document in every PDF/A flavour and validates it) |
+
+No environment variables are needed.
+
+## Development
+
+The package is built with Vite; Vite, Vitest and Playwright are dev tooling only. React and React DOM are peer
+dependencies, so the bundle contains the host's single React.
+
+- Install with `npm ci`. The dev tooling needs Node 24 (`.nvmrc`, `mise.toml`), e.g. `mise exec node@24 -- npm test`.
+- `npm run build` builds the demo app and the package (`dist/lib`, `dist/types`); `npm run check` runs typecheck, lint, tests with coverage and the e2e suite.
+- `exports` points at the built files in `dist`; run `npm run build:lib` before consuming the package from a local checkout.
+
+## Using the package
+
+```tsx
+import { NxDocViewer, type NxDocViewerHandle } from "@ninox/nx-document-viewer";
+import "@ninox/nx-document-viewer/style.css";
+
+const ref = useRef<NxDocViewerHandle>(null);
+
+<div style={{ height: "100vh" }}>
+  <NxDocViewer
+    ref={ref}
+    file={{ bytes, name: "invoice.pdf" }}
+    xfdf={storedXfdf} // annotations stored next to the PDF
+    pdfjsAssetsUrl="/static/nxdv/pdfjs/"
+    onDocumentChange={() => setDirty(true)}
+  />
+</div>;
+
+// Save annotations back to the host:
+const xfdf = ref.current!.exportXfdf();
+const pdf = await ref.current!.exportPdf({ annotations: "flatten" });
+```
+
+Without React (e.g. Angular):
+
+```ts
+import { mountViewer } from "@ninox/nx-document-viewer";
+
+const viewer = mountViewer(element, { file: { bytes, name: "scan.png" }, locale: "de" });
+const api = await viewer.ready;
+viewer.destroy();
+```
+
+Props: `file`, `xfdf`, `design` (`classic` | `modern`), `theme` (a forced `design` or `theme` hides that choice in the
+settings), `titleBarColor` (`{ background, foreground }` CSS colours replacing the brand colours of the title bar and ribbon
+head in both themes), `locale` (default UI language, see below), `author`, `authorId`
+(user id stored on new annotations and replies; with `author` it decides which annotations the user may change), `users`
+(`{ id, name }[]` for `@` mentions and the "Mentions me" filter), `readOnly`, `onClose` (called without arguments),
+`saveOnClose` (the host saves on `onClose`: shows the setting "When closing with unsaved changes"), `onDiscard` (close
+without any write; with `saveOnClose` the viewer asks Save / Don't save / Cancel on a close with unsaved changes and offers
+"Close without saving…"), `languageFixed` (see below), `onDownloadOriginal`, `allowSave`,
+`onFullscreenChange` (shows the full-screen toggle and reports its state), `storage`
+(`KeyValueStore` or `"memory"`), `workspaceStamps` (`{ canManage }`: shared stamps under the storage key
+`library:workspace-stamps`; `canManage` creates, deletes, exports and imports them; a rejected write of that key shows an
+error, see ADR 0004), `libraryOnServer` (signatures and stamps are stored by the host; changes the storage hint in the
+settings), `platform` (`PlatformAdapter` for Electron/Capacitor), `pdfjsAssetsUrl`,
+`titleBar` (default `true`; `false` hides the title bar for hosts with their own, see below), `ribbon` (default `true`; `false` hides the ribbon:
+no tools, main menu or side panels, while pages, the status bar, the search shortcut and form filling keep working), `structuralSave` (default
+`false`; the host saves page, attachment and form changes by replacing the PDF: the viewer confirms invalidated signatures,
+flattening foreign annotations and deleting annotated pages, and disables those tools with the reason where the PDF cannot be
+rewritten; without it a host `file` keeps them disabled; demo app: `?structuralSave=1`), `samples`, `onDocumentChange`,
+`versioning` (`VersioningHost`: create, list, open, compare, restore and delete versions; the Versions tab is shown for every file type, Create version for PDFs and images only, Compare for PDFs, images and text files, where "Show differences" marks the changes side by side inside the text; `canDelete` offers Delete, `remove(n)` deletes archived version n, `upload(file, comment)` offers "Upload new version…" for a file of the same type; see
+`docs/adr/0016-document-versioning-host-api.md`), `onFlatten` (stores the document with all annotations drawn into the pages; offers "Flatten annotations…" for PDFs and images), `onSave` (`() => Promise<void>`: saves pending changes without closing; writable PDFs and images get a Save icon in the top row and a "Save" menu item, disabled while nothing is unsaved, and Ctrl/Cmd+S saves instead of opening Save as / Export, which moves to Ctrl/Cmd+Shift+S; text files use `onSaveText` the same way), `openAction` (`{ label, onSelect }`: an icon directly before Full screen, named and tooltipped by `label`), `onPickFile` (`({ name, bytes, type }) => void | Promise<void>`, only without `file`: upload mode; a file the user opens through the start page, a drop, Ctrl/Cmd+O with the focus in the viewer, the main menu or the title bar goes to the host instead of being opened; only kinds the viewer can display reach it, never `.dwg`, `.xfdf` or unknown files, which show the unsupported-file message; the viewer shows its loading state until the promise settles, ignores further picks meanwhile, then shows the start page again without an error of its own; no samples; the start page collapses the supported-formats list; in a box under 340 px high or 440 px wide it shrinks to a one-line drop zone, and on touch devices the drop title and hint are hidden and the Open file button is larger), `documentInfo` (async source of the "Document information" dialog; without it, PDFs show name, type, size and protection from the viewer), `signingLine` (`{ mode: "optional" | "always", userName, userId }`: the signature dialog offers a signing line `Signed with NxDocViewer | <userName> [<userId>] | <UTC time>` at the bottom of new signatures, unchecked or always on), `onProtect` (`(bytes) => Promise<void>`: offers "Protect document…" for PDFs; the bytes have signatures and stamps drawn in and are encrypted with write protection or the user's permissions password, never an open password). Handle: `open`, `importXfdf`, `exportXfdf`, `exportPdf`, `isChangedSinceOpen` (layer show/hide does not count), `hasXfdfContent`,
+`getDocument`, `store`, and for storing annotations inside the PDF instead of an `.xfdf`:
+`canEmbedAnnotations()` (async; a PDF that is not encrypted (also not with an owner password only), without signed
+signature fields, pages unchanged, no annotation with detail the writer cannot reproduce), `hasStructuralChanges()` (pages,
+attachments or form fields differ from the opened document),
+`isViewerOutput()` (the opened PDF's Info `Producer` is `NxDocViewer`), `hostXfdfImported()` (the `xfdf` prop was empty or
+imported without error or warning) and `exportAnnotatedPdf({ burnStamps? })` (the PDF with all annotations, source title/author and the
+layer state as opened; `burnStamps` draws stamps and signatures without replies into the pages; rejects on any export warning),
+`exportBurnedIn()`, `exportXfdfWithoutStamps()`, `versionThumbnail()`, `confirmStampsNotPermanent(reason, canLock)`, `markSaved()` (after a host save during the session: resets the
+baseline of `isChangedSinceOpen()`, `hasStructuralChanges()` and `hostXfdfImported()`).
+
+Hosts with their own title bar pass `titleBar={false}`. Open, save/export, print and settings then sit in a
+main menu (burger button, top left); for PDFs and images the panel toggles and search move into the ribbon's tab row. Try it
+in the demo app with `?titlebar=0`.
+
+UI languages: `en-US`, `en-GB`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `ca-ES`, `pl-PL`, `ru-RU`, `zh-CN`, `zh-TW`. The viewer
+uses the language the user picked in the settings; otherwise the `locale` prop (any BCP 47 tag, e.g. `de` or `es-MX`), then
+the browser languages in order, matched by region and then by language (`en-AU` → `en-GB`, `es-MX` → `es-ES`, `zh-HK` →
+`zh-TW`), and finally `en-US`. With `languageFixed` only the `locale` prop counts: the settings hide the language field and a
+stored choice is ignored (but kept). `hostLocaleFor(language, navigator.languages)` (exported) returns `en-GB` for a host's
+`en` when a browser language is British English, and `language` otherwise.
+
+Deploying the package: serve `dist/lib/assets/` (pdf.js worker, export fonts) next to `nxdocviewer.js`, and
+`dist/lib/pdfjs/` (CMaps, standard fonts, wasm decoders, ICC profiles) at the URL passed as `pdfjsAssetsUrl`.
+
+## Architecture
+
+```
+src/
+  app/          demo app entry
+  components/   React UI (NxDocViewer root, page layers, sidebars, dialogs, styles)
+  state/        per-instance store (zustand), runtime (file bytes, pdf.js docs), controller (open/export/print/search)
+  lib/          pure logic: model + mutations, geometry, history, search, tools, XFDF, annotation import,
+                PDF export (appearance streams, forms, page assembly, PDF/A, encryption), DOCX, PPTX, XLSX, text, storage, i18n
+  index.ts      package entry; mount.tsx for non-React hosts
+docs/adr/       architecture decisions
+tests/          fixtures and Playwright E2E specs
+```
+
+Key decisions: [pdf.js + pdf-lib stack](docs/adr/0001-pdf-rendering-and-editing-stack.md) ·
+[document model & undo](docs/adr/0002-document-model-and-undo.md) ·
+[client-side DOCX](docs/adr/0003-docx-client-side.md) ·
+[platform adapters & storage](docs/adr/0004-platform-adapters-and-storage.md) ·
+[XFDF compatibility](docs/adr/0005-xfdf-compatibility.md) ·
+[coverage scope](docs/adr/0006-test-coverage-scope.md) ·
+[PDF/A export](docs/adr/0007-pdfa-export.md) ·
+[text files and Markdown](docs/adr/0008-text-files-and-markdown.md) ·
+[CodeMirror editor](docs/adr/0009-codemirror-editor.md) ·
+[client-side PPTX](docs/adr/0010-pptx-client-side.md) ·
+[client-side XLSX](docs/adr/0011-xlsx-client-side.md) ·
+[PDF layers](docs/adr/0012-pdf-optional-content.md) ·
+[client-side DXF, no DWG](docs/adr/0013-dxf-client-side-no-dwg.md) ·
+[UI languages](docs/adr/0014-ui-languages.md) ·
+[optional title bar](docs/adr/0015-optional-title-bar.md)
+
+### Adding a UI language
+
+1. Copy `src/lib/i18n/messages/es.ts` to a new file and translate every message. Keep the `{placeholders}`, and
+   give count messages (`{ one, other }`) the plural categories the language needs
+   ([CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html)).
+2. Add the tag to `LOCALE_TAGS` and its own name to `LOCALE_LABELS` in `src/lib/i18n/locales.ts`, and add a language
+   fallback in `LANGUAGE_DEFAULTS`. Register the catalog in `CATALOGS` in `src/lib/i18n/translate.ts`.
+3. Run `npm run typecheck`; it lists the XLSX tables (`src/lib/xlsx/numberFormat.ts`, `html.ts`) that need separators,
+   month and day names, date formats and TRUE/FALSE for the new language.
+4. Run `npm test -- src/lib/i18n`; the catalog test checks every message for empty texts and placeholders.
+
+## Known limitations
+
+- Digital signatures are listed with their metadata but not cryptographically verified.
+- DOCX/PPTX → PDF produces page images (no searchable text); layout fidelity depends on `docx-preview` and
+  `@aiden0z/pptx-renderer`. Presentations: no animations, no EMF/WMF vector pictures, linked (non-embedded) media
+  is not loaded, embedded fonts are not used in the PDF export.
+- DOCX: the `@font-face` families of embedded fonts keep their document names, so they can shadow a host font of
+  the same name while the document is shown (cosmetic only).
+- XLSX shows the values Excel saved (formulas are not recalculated) and cell formatting (fonts, solid fills,
+  borders, alignment, wrapping, merged cells, number formats). Not shown: pictures, charts, comments, conditional
+  formatting, pattern and gradient fills, rich text formatting within a cell, headers/footers and repeated print
+  titles. Workbooks with more than 500,000 cells to lay out are refused. Number and date formats follow the UI
+  language, as Excel follows the system locale.
+- DXF → PDF produces one page image. Lines are one pixel wide (no line weights or line types), text uses Noto Sans,
+  paper space/layouts, leaders and non-linear dimensions are not shown; WebGL is required. DWG is refused.
+- HEIC/HEIF opens only in browsers that decode it natively (Safari). Other browsers show a hint.
+- PDF/A export makes the structure and everything the viewer adds conformant; content already in the source
+  (e.g. non-embedded fonts) can't be repaired and is reported as a warning.

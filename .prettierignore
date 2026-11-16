@@ -1,0 +1,8 @@
+dist
+coverage
+pnpm-lock.yaml
+samples
+playwright-report
+test-results
+AGENTS.md
+INSTRUCTIONS.md

@@ -1,0 +1,47 @@
+{
+  "format": "nxdocviewer-library",
+  "version": 1,
+  "kind": "signatures",
+  "items": [
+    {
+      "id": "sig-ink-1",
+      "name": "Synthetic ink signature",
+      "createdAt": "2026-01-02T09:00:00.000Z",
+      "appearance": {
+        "kind": "ink",
+        "strokes": [
+          [
+            {
+              "x": 0.05,
+              "y": 0.6
+            },
+            {
+              "x": 0.3,
+              "y": 0.2
+            },
+            {
+              "x": 0.55,
+              "y": 0.7
+            },
+            {
+              "x": 0.95,
+              "y": 0.3
+            }
+          ]
+        ],
+        "color": "#1F2A6B",
+        "strokeWidth": 1.6,
+        "aspectRatio": 3
+      }
+    },
+    {
+      "id": "sig-image-1",
+      "name": "Synthetic image signature",
+      "createdAt": "2026-01-03T10:30:00.000Z",
+      "appearance": {
+        "kind": "image",
+        "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAADklEQVR4nGNoQAIMyBwAnBoMATyCc0QAAAAASUVORK5CYII="
+      }
+    }
+  ]
+}
