@@ -150,8 +150,10 @@ test("sync scrolling moves the other pane to the same page without ping-pong (sp
 
   await left.hover();
   await page.mouse.wheel(0, 2500);
-  await expect(pageInput(left)).not.toHaveValue("1");
-  const leftPage = await pageInput(left).inputValue();
+  // The wheel scroll is animated and can rest on page 2 for a while; 2500 px is past the end of the
+  // three pages, so wait for the settled last page before checking the other pane.
+  const leftPage = "3";
+  await expect(pageInput(left)).toHaveValue(leftPage);
   await expect(pageInput(right)).toHaveValue(leftPage);
 
   // Both page inputs stay stable for ~300 ms: no feedback loop between the panes.

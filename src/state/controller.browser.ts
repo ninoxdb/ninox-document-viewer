@@ -313,7 +313,12 @@ export class ViewerController {
 
   zoomTo(zoom: number, focus?: { x: number; y: number }): void {
     const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
-    if (Math.abs(clamped - this.store.getState().zoom) < 0.001) return;
+    const { zoom: current, settings } = this.store.getState();
+    if (Math.abs(clamped - current) < 0.001) {
+      // Picking the zoom a fit mode currently shows must still leave that mode, or the next resize re-fits.
+      if (settings.zoomMode !== "custom") this.store.getState().setZoom(current, "custom");
+      return;
+    }
     this.captureAnchor(focus);
     this.store.getState().setZoom(clamped, "custom");
   }

@@ -122,8 +122,9 @@ test.describe("Show differences inside the text panes (DV1, DV2)", () => {
       await line(side, "line 5").click();
       await page.keyboard.type("zzz");
       await page.keyboard.press("Enter");
-      await page.keyboard.press("Backspace");
-      await page.keyboard.press("Backspace");
+      // Delete, not Backspace: on a non-editable page macOS WebKit treats Backspace as "back" and leaves the page.
+      await page.keyboard.press("Delete");
+      await page.keyboard.press("Delete");
     }
 
     await expect(page.getByText("zzz")).toHaveCount(0);
