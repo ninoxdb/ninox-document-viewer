@@ -7,10 +7,11 @@ const samples = [
   { name: "text.pdf", url: `${base}samples/text.pdf` },
   { name: "form.pdf", url: `${base}samples/form.pdf` },
   { name: "annotated.pdf", url: `${base}samples/annotated.pdf` },
-  { name: "encrypted.pdf", url: `${base}samples/encrypted.pdf` },
-  { name: "sample.docx", url: `${base}samples/sample.docx` },
-  { name: "sample.pptx", url: `${base}samples/sample.pptx` },
-  { name: "sample.xlsx", url: `${base}samples/sample.xlsx` },
+  // The password is shown in the name because the viewer asks for it right after opening.
+  { name: "encrypted.pdf (password: demo)", url: `${base}samples/encrypted.pdf` },
+  { name: "newsletter.docx", url: `${base}samples/newsletter.docx` },
+  { name: "season-plan.pptx", url: `${base}samples/season-plan.pptx` },
+  { name: "budget.xlsx", url: `${base}samples/budget.xlsx` },
 ];
 
 const params = new URLSearchParams(window.location.search);

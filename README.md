@@ -41,6 +41,7 @@ npm run dev         # demo app on http://localhost:5173
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Dev server (demo app)  | `npm run dev`                                                                                                        |
 | Build app + package    | `npm run build`                                                                                                      |
+| Rebuild demo samples   | `npm run samples` → `samples/documents/` (fictional files shown on the demo start page; committed)                   |
 | Build package only     | `npm run build:lib` → `dist/lib`, `dist/types`                                                                       |
 | Type check             | `npm run typecheck`                                                                                                  |
 | Lint / format          | `npm run lint` / `npm run format`                                                                                    |
