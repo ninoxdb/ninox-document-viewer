@@ -66,8 +66,8 @@ dependencies, so the bundle contains the host's single React.
 ## Using the package
 
 ```tsx
-import { NxDocViewer, type NxDocViewerHandle } from "@ninox/nx-document-viewer";
-import "@ninox/nx-document-viewer/style.css";
+import { NxDocViewer, type NxDocViewerHandle } from "@ninoxdb/nx-document-viewer";
+import "@ninoxdb/nx-document-viewer/style.css";
 
 const ref = useRef<NxDocViewerHandle>(null);
 
@@ -89,7 +89,7 @@ const pdf = await ref.current!.exportPdf({ annotations: "flatten" });
 Without React (e.g. Angular):
 
 ```ts
-import { mountViewer } from "@ninox/nx-document-viewer";
+import { mountViewer } from "@ninoxdb/nx-document-viewer";
 
 const viewer = mountViewer(element, { file: { bytes, name: "scan.png" }, locale: "de" });
 const api = await viewer.ready;
