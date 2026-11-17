@@ -2819,9 +2819,8 @@ fieldset.nxdv-form-props {
 
 .nxdv-typed-options {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  max-height: 280px;
-  overflow-y: auto;
 }
 
 .nxdv-typed-options button {
