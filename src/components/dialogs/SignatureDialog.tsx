@@ -1,3 +1,8 @@
+import "@fontsource/caveat/latin-400.css";
+import "@fontsource/dancing-script/latin-400.css";
+import "@fontsource/great-vibes/latin-400.css";
+import "@fontsource/homemade-apple/latin-400.css";
+import "@fontsource/sacramento/latin-400.css";
 import { Download, Eraser, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createStamp } from "../../lib/annotations/create";
@@ -283,6 +288,12 @@ const SCRIPT_FONTS = [
   "'Snell Roundhand', 'Segoe Script', 'Brush Script MT', cursive",
   "'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive",
   "Georgia, 'Times New Roman', serif",
+  // Bundled via @fontsource (OFL-1.1, Apache-2.0 for Homemade Apple), so they look the same on every OS.
+  "'Dancing Script', cursive",
+  "'Great Vibes', cursive",
+  "'Sacramento', cursive",
+  "'Caveat', cursive",
+  "'Homemade Apple', cursive",
 ];
 
 function typedSignature(text: string, font: string, color: string): string {
@@ -426,6 +437,8 @@ function SignatureEditor() {
         aspectRatio: normalized.aspectRatio,
       };
     } else if (mode === "type" && typed.trim()) {
+      // The canvas draws nothing for a web font that is not loaded yet.
+      await document.fonts?.load(`96px ${font}`, typed);
       appearance = { kind: "image", dataUrl: typedSignature(typed.trim(), font, color) };
     } else if (mode === "image" && image) {
       appearance = { kind: "image", dataUrl: image };
