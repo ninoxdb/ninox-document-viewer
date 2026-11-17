@@ -25,6 +25,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run test:e2e",
+    "samples": "node scripts/demo/make-pdfs.ts && node scripts/demo/make-docx.ts && node scripts/demo/make-pptx.ts && node scripts/demo/make-xlsx.ts",
     "predev": "node scripts/copy-samples.mjs",
     "prebuild": "node scripts/copy-samples.mjs"
   },
