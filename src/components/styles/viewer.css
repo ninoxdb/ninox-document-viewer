@@ -2820,6 +2820,8 @@ fieldset.nxdv-form-props {
 .nxdv-typed-options {
   display: grid;
   gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
 .nxdv-typed-options button {

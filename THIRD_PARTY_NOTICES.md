@@ -46,6 +46,11 @@ npm version, not of the version we ship. _Maintained_:
 | @codemirror/streamparser     | 6.0.0        | MIT                                                | https://github.com/codemirror/streamparser              | Yes            | 2026-10-07   |
 | @codemirror/view             | 6.43.15      | MIT                                                | https://github.com/codemirror/view                      | Yes            | 2026-10-19   |
 | @dimforge/rapier3d-compat    | 0.12.0       | Apache-2.0                                         | https://rapier.rs                                       | Yes, old major | 2026-09-25   |
+| @fontsource/caveat           | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/caveat                     | Yes            | 2026-11-17   |
+| @fontsource/dancing-script   | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/dancing-script             | Yes            | 2026-11-17   |
+| @fontsource/great-vibes      | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/great-vibes                | Yes            | 2026-11-17   |
+| @fontsource/homemade-apple   | 5.3.0        | Apache-2.0                                         | https://fontsource.org/fonts/homemade-apple             | Yes            | 2026-11-17   |
+| @fontsource/sacramento       | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/sacramento                 | Yes            | 2026-11-17   |
 | @fontsource/noto-sans        | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-sans                  | Yes            | 2026-07-19   |
 | @fontsource/noto-sans-mono   | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-sans-mono             | Yes            | 2026-07-19   |
 | @fontsource/noto-serif       | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-serif                 | Yes            | 2026-07-19   |

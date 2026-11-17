@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Signature dialog: five bundled handwriting fonts for typed signatures (Dancing Script, Great Vibes, Sacramento, Caveat, Homemade Apple; OFL-1.1/Apache-2.0).
 - `signingLine.label`: product name on the signing line (`Signed with <label> | …`), default `NxDocViewer`.
 
 - `onSave` prop: saves pending changes to the host without closing. Writable PDFs and images show a Save icon in the top row (after the left-panel toggle) and a "Save" main-menu item above Save as / Export, disabled with "No unsaved changes" while there is nothing to save and hidden for read-only viewers, opened versions and an XFDF that did not import cleanly. Text files saved through `onSaveText` get the same icon in their toolbar. While a Save is shown, Ctrl/Cmd+S saves (or does nothing when clean) instead of opening Save as / Export.
