@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs · NxDocViewer</title>
+    <meta
+      name="description"
+      content="NxDocViewer reference: component props, the viewer handle, UI languages, hosting the assets, and architecture decisions."
+    />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="./icon.svg" alt="" /><span>NxDocViewer</span></a>
+        <nav aria-label="Main">
+          <a href="./getting-started.html">getting started</a>
+          <a href="./demo.html">demo</a>
+          <a href="./docs.html" aria-current="page">docs</a>
+          <a class="opt" href="https://github.com/ninoxdb/nx-document-viewer">github</a>
+        </nav>
+        <button id="theme" type="button" aria-label="Switch colour theme">theme</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap pagehead">
+        <h1>Docs</h1>
+        <p class="lead">
+          The most used parts of the API. The
+          <a href="https://github.com/ninoxdb/nx-document-viewer#readme">README</a> lists every prop
+          and handle method.
+        </p>
+      </div>
+
+      <div class="wrap docs">
+        <nav class="toc" aria-label="On this page">
+          <a href="#props">Props</a>
+          <a href="#handle">Handle</a>
+          <a href="#embedding">Embedding</a>
+          <a href="#languages">Languages</a>
+          <a href="#hosting">Hosting assets</a>
+          <a href="#limits">Limitations</a>
+          <a href="#architecture">Architecture</a>
+        </nav>
+
+        <div>
+          <section id="props">
+            <h2>props</h2>
+            <p class="sub">
+              Set on <code>&lt;NxDocViewer&gt;</code> or passed to <code>mountViewer</code>.
+            </p>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Prop</th>
+                    <th>What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>file</code></td>
+                    <td>The document: <code>{ bytes, name }</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>xfdf</code></td>
+                    <td>Stored annotations (XFDF) to show on the document.</td>
+                  </tr>
+                  <tr>
+                    <td><code>design</code></td>
+                    <td>
+                      <code>classic</code> or <code>modern</code>. Setting it hides the choice in
+                      the settings.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>theme</code></td>
+                    <td><code>light</code>, <code>dark</code> or <code>system</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>locale</code></td>
+                    <td>Default UI language as a BCP 47 tag, for example <code>de</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>author</code>, <code>authorId</code></td>
+                    <td>
+                      Stored on new annotations and replies. They also decide which annotations the
+                      user may change.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>users</code></td>
+                    <td><code>{ id, name }[]</code> for @mentions and the "Mentions me" filter.</td>
+                  </tr>
+                  <tr>
+                    <td><code>readOnly</code></td>
+                    <td>View-only mode.</td>
+                  </tr>
+                  <tr>
+                    <td><code>onDocumentChange</code></td>
+                    <td>Called when the user changes the document, for a dirty flag.</td>
+                  </tr>
+                  <tr>
+                    <td><code>onSave</code></td>
+                    <td>
+                      <code>() =&gt; Promise&lt;void&gt;</code>. Saves without closing. Adds a Save
+                      button and Ctrl/Cmd+S.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>onClose</code>, <code>saveOnClose</code>, <code>onDiscard</code></td>
+                    <td>
+                      Close handling, with a Save / Don't save / Cancel prompt on unsaved changes.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>pdfjsAssetsUrl</code></td>
+                    <td>URL of the pdf.js assets folder, see <a href="#hosting">Hosting</a>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>titleBar</code>, <code>ribbon</code></td>
+                    <td>
+                      <code>false</code> hides the title bar or the ribbon, for hosts with their
+                      own.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>titleBarColor</code></td>
+                    <td>
+                      <code>{ background, foreground }</code> colours for the title bar and ribbon
+                      head.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>storage</code></td>
+                    <td>
+                      Where settings, signatures and stamps are kept: a
+                      <code>KeyValueStore</code> or <code>"memory"</code>. The default is IndexedDB.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>versioning</code></td>
+                    <td>
+                      A <code>VersioningHost</code> to create, list, open, compare, restore and
+                      delete versions.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>onPickFile</code></td>
+                    <td>
+                      Upload mode: files the user opens go to your code instead of being opened.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>platform</code></td>
+                    <td>A <code>PlatformAdapter</code> for Electron or Capacitor.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="handle">
+            <h2>handle</h2>
+            <p class="sub">Methods on the ref (<code>NxDocViewerHandle</code>).</p>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>open(file)</code></td>
+                    <td>Opens a document.</td>
+                  </tr>
+                  <tr>
+                    <td><code>exportXfdf()</code>, <code>importXfdf(xfdf)</code></td>
+                    <td>Annotations as XFDF, exact round trip.</td>
+                  </tr>
+                  <tr>
+                    <td><code>exportPdf(options)</code></td>
+                    <td>
+                      A new PDF. For example <code>{ annotations: "flatten" }</code> draws
+                      annotations into the pages.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>exportAnnotatedPdf()</code></td>
+                    <td>The PDF with all annotations kept editable.</td>
+                  </tr>
+                  <tr>
+                    <td><code>isChangedSinceOpen()</code></td>
+                    <td>Whether there are unsaved changes.</td>
+                  </tr>
+                  <tr>
+                    <td><code>markSaved()</code></td>
+                    <td>Call after your own save to reset the unsaved state.</td>
+                  </tr>
+                  <tr>
+                    <td><code>canEmbedAnnotations()</code></td>
+                    <td>Whether annotations can be stored inside this PDF instead of as XFDF.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="embedding">
+            <h2>embedding</h2>
+            <p>
+              Hosts that bring their own title bar pass <code>titleBar={false}</code>. Open, save,
+              print and settings then move into a main menu (burger button, top left). Hosts that
+              only need a read-only preview pass <code>ribbon={false}</code> and
+              <code>readOnly</code>.
+            </p>
+            <pre>&lt;<span class="k">NxDocViewer</span>
+  file={file}
+  titleBar={<span class="k">false</span>}
+  titleBarColor={{ background: <span class="s">"#0b5fff"</span>, foreground: <span class="s">"#fff"</span> }}
+  author=<span class="s">"Anna Meyer"</span>
+  authorId=<span class="s">"u-42"</span>
+  users={[{ id: <span class="s">"u-7"</span>, name: <span class="s">"Ben"</span> }]}
+/&gt;</pre>
+            <p class="hint">
+              Try it in the
+              <a href="./app/?design=modern&amp;titlebar=0">demo with the title bar off</a>.
+            </p>
+          </section>
+
+          <section id="languages">
+            <h2>languages</h2>
+            <p>
+              <code>en-US</code>, <code>en-GB</code>, <code>de-DE</code>, <code>es-ES</code>,
+              <code>fr-FR</code>, <code>it-IT</code>, <code>ca-ES</code>, <code>pl-PL</code>,
+              <code>ru-RU</code>, <code>zh-CN</code>, <code>zh-TW</code>.
+            </p>
+            <p>
+              The viewer uses the language the user picked in the settings, then the
+              <code>locale</code> prop, then the browser languages, then <code>en-US</code>. With
+              <code>languageFixed</code> only the <code>locale</code> prop counts. To add a
+              language, see
+              <a href="https://github.com/ninoxdb/nx-document-viewer#adding-a-ui-language"
+                >Adding a UI language</a
+              >.
+            </p>
+          </section>
+
+          <section id="hosting">
+            <h2>hosting assets</h2>
+            <p>
+              Serve <code>dist/lib/assets/</code> (pdf.js worker, export fonts) next to
+              <code>nxdocviewer.js</code>, and <code>dist/lib/pdfjs/</code> (CMaps, standard fonts,
+              wasm decoders, ICC profiles) at the URL you pass as <code>pdfjsAssetsUrl</code>.
+            </p>
+          </section>
+
+          <section id="limits">
+            <h2>limitations</h2>
+            <ul>
+              <li>
+                Digital signatures are listed with their metadata but not cryptographically
+                verified.
+              </li>
+              <li>
+                DOCX, PPTX and XLSX are read-only. Exporting them to PDF produces page images, not
+                searchable text.
+              </li>
+              <li>XLSX shows the values Excel saved. Formulas are not recalculated.</li>
+              <li>DXF is read-only and needs WebGL. DWG is not supported.</li>
+              <li>HEIC and HEIF open only in browsers that decode them, such as Safari.</li>
+            </ul>
+            <p class="hint">
+              The full list is in the
+              <a href="https://github.com/ninoxdb/nx-document-viewer#known-limitations">README</a>.
+            </p>
+          </section>
+
+          <section id="architecture">
+            <h2>architecture</h2>
+            <p>
+              Rendering uses pdf.js, editing and export use pdf-lib, state lives in a per-instance
+              store. Decisions are written down as ADRs.
+            </p>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0001-pdf-rendering-and-editing-stack.md"
+                  >PDF rendering and editing stack</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0005-xfdf-compatibility.md"
+                  >XFDF compatibility</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0007-pdfa-export.md"
+                  >PDF/A export</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0016-document-versioning-host-api.md"
+                  >Document versioning host API</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/ninoxdb/nx-document-viewer/tree/main/docs/adr"
+                  >All decision records</a
+                >
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>MIT License · Maintained by <a href="https://ninox.com">Ninox</a></span>
+        <span>
+          <a href="./getting-started.html">Getting started</a> · <a href="./demo.html">Demo</a> ·
+          <a href="./docs.html">Docs</a> ·
+          <a href="https://github.com/ninoxdb/nx-document-viewer">GitHub</a> ·
+          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/CHANGELOG.md"
+            >Changelog</a
+          >
+          ·
+          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/SECURITY.md">Security</a>
+        </span>
+      </div>
+    </footer>
+    <script src="./site.js"></script>
+  </body>
+</html>
