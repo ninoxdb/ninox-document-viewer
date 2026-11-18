@@ -6,8 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-18
+
 ### Added
 
+- `appName` prop: replaces the product name above the file name in the title bar (default: the translated `NxDocViewer`).
 - Signature dialog: five bundled handwriting fonts for typed signatures (Dancing Script, Great Vibes, Sacramento, Caveat, Homemade Apple; OFL-1.1/Apache-2.0).
 - `signingLine.label`: product name on the signing line (`Signed with <label> | …`), default `NxDocViewer`.
 
