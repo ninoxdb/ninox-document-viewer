@@ -20,6 +20,8 @@ export interface ViewerContextValue {
   locale: Locale;
   /** The viewer shows its own title bar; otherwise its actions move to the main menu. */
   titleBar: boolean;
+  /** Host prop `appName`: replaces the product name in the title bar; absent means the translated default. */
+  appName: string | undefined;
   /** Host prop: no editing UI. */
   readOnly: boolean;
   /** Host prop: save, export and download actions are offered. */

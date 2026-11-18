@@ -23,7 +23,8 @@ function Logo() {
 /** Title bar with file name and document-level actions. */
 export function TopBar() {
   const viewer = useViewer();
-  const { store, controller, t, allowSave, hostFile, onDownloadOriginal, versioning } = viewer;
+  const { store, controller, t, allowSave, hostFile, onDownloadOriginal, versioning, appName } =
+    viewer;
   const fileName = useViewerState((s) => s.fileName);
   const dirty = useViewerState(selectDirty);
   const mode = useViewerState((s) => s.mode);
@@ -50,7 +51,7 @@ export function TopBar() {
         <SaveButton />
         <Logo />
         <div className="nxdv-title">
-          <span className="nxdv-app-name">{t("appName")}</span>
+          <span className="nxdv-app-name">{appName ?? t("appName")}</span>
           {fileName && (
             <span className="nxdv-file-name" data-tooltip={fileName} data-tooltip-overflow>
               {fileName}
