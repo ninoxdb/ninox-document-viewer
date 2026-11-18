@@ -2,7 +2,7 @@ import type { Message } from "../translate";
 
 /** English (US) messages: the source catalog every other language translates. */
 export const enUS = {
-  appName: "NxDocViewer",
+  appName: "Document viewer",
   open: "Open",
   openFile: "Open file",
   save: "Save",

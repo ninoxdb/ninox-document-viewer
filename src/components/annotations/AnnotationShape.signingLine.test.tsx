@@ -12,7 +12,7 @@ import { AnnotationShape } from "./AnnotationShape";
 
 type SignedStamp = StampAnnotation & { signingLine?: string };
 
-const PARTS = ["Signed with NxDocViewer", "Anna Berg", "[u-anna]", "2026-03-04 05:06 UTC"];
+const PARTS = ["Signed with Document viewer", "Anna Berg", "[u-anna]", "2026-03-04 05:06 UTC"];
 const LINE = `${PARTS[0]} | ${PARTS[1]} ${PARTS[2]} | ${PARTS[3]}`;
 const INK: StampAppearance = {
   kind: "ink",

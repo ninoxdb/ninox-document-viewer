@@ -332,7 +332,7 @@ export interface NxDocViewerProps {
    */
   documentInfo?: () => Promise<DocumentInfo>;
   /**
-   * Offers a signing line (`Signed with NxDocViewer | <userName> [<userId>] | <UTC time>`) at the bottom
+   * Offers a signing line (`Signed with Document viewer | <userName> [<userId>] | <UTC time>`) at the bottom
    * of new signatures: "optional" adds an unchecked checkbox to the signature dialog, "always" a
    * checked, disabled one. Absent, signatures get no line.
    */
@@ -340,7 +340,7 @@ export interface NxDocViewerProps {
     mode: "optional" | "always";
     userName: string;
     userId: string;
-    /** Product name after "Signed with" (default `NxDocViewer`). */
+    /** Product name after "Signed with" (default `Document viewer`). */
     label?: string;
   };
   /**

@@ -5,7 +5,7 @@ import type { Messages } from "../translate";
  * typography before : ; ? and inside « ».
  */
 export const fr: Messages = {
-  appName: "NxDocViewer",
+  appName: "Document viewer",
   open: "Ouvrir",
   openFile: "Ouvrir un fichier",
   save: "Enregistrer",

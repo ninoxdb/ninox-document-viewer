@@ -5,7 +5,7 @@
  * - SL2: the signature dialog (create and choose from library) shows "Add signing line";
  *   optional = unchecked and not remembered, always = checked and disabled; while checked the
  *   privacy note is shown; never in the stamp dialog.
- * - SL3: `place()` builds `Signed with NxDocViewer | <userName> [<userId>] | <YYYY-MM-DD HH:mm> UTC`
+ * - SL3: `place()` builds `Signed with Document viewer | <userName> [<userId>] | <YYYY-MM-DD HH:mm> UTC`
  *   from the device clock; the pending placement carries it and both placement paths (free and
  *   signature field) put it on the stamp (`StampAnnotation.signingLine`); the name is cut to 60.
  * - SL4: the box height at placement is the signature height plus the line height; in a field
@@ -31,7 +31,7 @@ const CHECKBOX = "Add signing line";
 const NOTE = "Your name, your user ID and the time are printed under the signature.";
 const LIBRARY_KEY = "library:signatures";
 const NOW = "2026-03-04T05:06:07.000Z";
-const LINE = "Signed with NxDocViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
+const LINE = "Signed with Document viewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
 
 interface SigningLineProp {
   mode: "optional" | "always";
@@ -221,7 +221,7 @@ describe("signing line text and placement (SL3, SL4)", { timeout: 30000 }, () =>
     await chooseSaved(openSignatureDialog(viewer));
 
     expect((viewer.store.getState().pending as Pending)?.signingLine).toBe(
-      "Signed with NxDocViewer | Anna Berg [u-anna] | 2026-12-31 23:59 UTC",
+      "Signed with Document viewer | Anna Berg [u-anna] | 2026-12-31 23:59 UTC",
     );
   });
 
@@ -233,7 +233,7 @@ describe("signing line text and placement (SL3, SL4)", { timeout: 30000 }, () =>
     await chooseSaved(openSignatureDialog(viewer));
 
     expect((viewer.store.getState().pending as Pending)?.signingLine).toBe(
-      `Signed with NxDocViewer | ${"N".repeat(59)}X [u-anna] | 2026-03-04 05:06 UTC`,
+      `Signed with Document viewer | ${"N".repeat(59)}X [u-anna] | 2026-03-04 05:06 UTC`,
     );
   });
 
@@ -303,7 +303,7 @@ describe("library never stores the line (SL6)", { timeout: 30000 }, () => {
     await clickOnPage();
 
     const saved = await viewer.storage.get(LIBRARY_KEY);
-    expect(JSON.stringify(saved)).not.toContain("Signed with NxDocViewer");
+    expect(JSON.stringify(saved)).not.toContain("Signed with Document viewer");
     expect(JSON.stringify(saved)).not.toContain("signingLine");
     expect(stamps(viewer)[0]?.signingLine).toBe(LINE);
   });

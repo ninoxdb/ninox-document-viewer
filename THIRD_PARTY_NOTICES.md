@@ -1,6 +1,6 @@
 # Third-party software
 
-NxDocViewer ships the following open-source packages (production dependencies, resolved versions).
+Document viewer ships the following open-source packages (production dependencies, resolved versions).
 All licences permit use in closed-source commercial products. Apache-2.0 packages (pdf.js, docx-preview, pptx-renderer, ECharts)
 require their licence and NOTICE files to be passed on with distributions; OFL-1.1 fonts may be embedded and
 bundled but not sold on their own.
