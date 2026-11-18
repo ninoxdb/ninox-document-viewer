@@ -18,6 +18,12 @@ const params = new URLSearchParams(window.location.search);
 // `?titlebar=0` shows the viewer as embedded in a host with its own title bar.
 const titleBar = params.get("titlebar") !== "0";
 
+// `?design=modern` and `?theme=dark` force the look, e.g. for the project page's live test.
+const design = ["classic", "modern"].find((d) => d === params.get("design")) as
+  "classic" | "modern" | undefined;
+const theme = ["light", "dark", "system"].find((t) => t === params.get("theme")) as
+  "light" | "dark" | "system" | undefined;
+
 /** `?users=[{"id":"u1","name":"Anna"}]` lists the people who can be mentioned. */
 function parseUsers(raw: string | null): { id: string; name: string }[] | undefined {
   if (!raw) return undefined;
@@ -43,6 +49,8 @@ createRoot(document.getElementById("root")!).render(
     <NxDocViewer
       samples={samples}
       titleBar={titleBar}
+      design={design}
+      theme={theme}
       pdfjsAssetsUrl={`${base}pdfjs/`}
       author={params.get("author") ?? undefined}
       authorId={params.get("authorId") ?? undefined}
