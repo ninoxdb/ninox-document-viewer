@@ -98,7 +98,8 @@ viewer.destroy();
 
 Props: `file`, `xfdf`, `design` (`classic` | `modern`), `theme` (a forced `design` or `theme` hides that choice in the
 settings), `titleBarColor` (`{ background, foreground }` CSS colours replacing the brand colours of the title bar and ribbon
-head in both themes), `locale` (default UI language, see below), `author`, `authorId`
+head in both themes), `appName` (product name above the file name in the title bar; default "NxDocViewer", translated),
+`locale` (default UI language, see below), `author`, `authorId`
 (user id stored on new annotations and replies; with `author` it decides which annotations the user may change), `users`
 (`{ id, name }[]` for `@` mentions and the "Mentions me" filter), `readOnly`, `onClose` (called without arguments),
 `saveOnClose` (the host saves on `onClose`: shows the setting "When closing with unsaved changes"), `onDiscard` (close

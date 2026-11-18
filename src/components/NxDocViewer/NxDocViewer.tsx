@@ -275,6 +275,8 @@ export interface NxDocViewerProps {
    * brand colours (`--nx-brand`, `--nx-brand-2`, `--nx-on-brand`) in both themes.
    */
   titleBarColor?: { background: string; foreground: string };
+  /** Product name shown above the file name in the title bar; defaults to the translated "NxDocViewer". */
+  appName?: string;
   /** Host platform services; defaults to the browser. */
   platform?: PlatformAdapter;
   /** Base URL of the pdf.js assets (`cmaps/`, `standard_fonts/`, `wasm/`, `iccs/`). */
@@ -496,6 +498,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
       workspaceStamps,
       libraryOnServer = false,
       titleBarColor,
+      appName,
     } = props;
     const rootRef = useRef<HTMLDivElement>(null);
     const [storageReady, setStorageReady] = useState(false);
@@ -981,6 +984,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
         t,
         locale: effectiveLocale,
         titleBar,
+        appName,
         readOnly,
         allowSave,
         hostFile,
@@ -1015,6 +1019,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
         t,
         effectiveLocale,
         titleBar,
+        appName,
         readOnly,
         allowSave,
         hostFile,
