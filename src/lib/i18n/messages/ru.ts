@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Russian messages; formal address (вы), imperative for instructions. */
 export const ru: Messages = {
-  appName: "Document viewer",
+  appName: "NxDocViewer",
   open: "Открыть",
   openFile: "Открыть файл",
   save: "Сохранить",

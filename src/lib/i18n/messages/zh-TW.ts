@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Chinese (Traditional, Taiwan) messages; Taiwan terminology (檔案, 列印, 儲存), full-width punctuation, 「」 quotes. */
 export const zhTW: Messages = {
-  appName: "Document viewer",
+  appName: "NxDocViewer",
   open: "開啟",
   openFile: "開啟檔案",
   save: "儲存",

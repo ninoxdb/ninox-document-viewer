@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Catalan messages; commands in the imperative, instructions to the user with vós (Softcatalà style). */
 export const ca: Messages = {
-  appName: "Document viewer",
+  appName: "NxDocViewer",
   open: "Obre",
   openFile: "Obre un fitxer",
   save: "Desa",

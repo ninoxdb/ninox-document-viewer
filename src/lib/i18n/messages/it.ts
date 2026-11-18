@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Italian messages; impersonal infinitives for instructions, as in Italian technical writing. */
 export const it: Messages = {
-  appName: "Document viewer",
+  appName: "NxDocViewer",
   open: "Apri",
   openFile: "Apri file",
   save: "Salva",

@@ -3,7 +3,7 @@ import { wrapText } from "./paths";
 /** Longest user name on a signing line (spec sign-record SL3). */
 const MAX_NAME = 60;
 /** Product name on a signing line when the host passes none. */
-const DEFAULT_LABEL = "Document viewer";
+const DEFAULT_LABEL = "NxDocViewer";
 /** Line height as a multiple of the font size. */
 const LEADING = 1.2;
 
@@ -14,8 +14,8 @@ const LEADING = 1.2;
  * @param userName - Display name, cut to 60 characters.
  * @param userId - Host user id.
  * @param now - Signing time.
- * @param label - Product name after "Signed with", default `Document viewer`; separators and control characters are removed.
- * @returns e.g. `Signed with Document viewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC`.
+ * @param label - Product name after "Signed with", default `NxDocViewer`; separators and control characters are removed.
+ * @returns e.g. `Signed with NxDocViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC`.
  */
 export function buildSigningLine(
   userName: string,
