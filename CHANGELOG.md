@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-20
+
+### Changed
+
+- Published on npmjs.com as `@ninox/nx-document-viewer` (restricted access). No code changes. Install with `npm install @ninox/nx-document-viewer`; the GitHub Packages release `@ninoxdb/nx-document-viewer@0.1.1` is superseded.
+
 ## [0.1.1] - 2026-11-18
 
 ### Added
