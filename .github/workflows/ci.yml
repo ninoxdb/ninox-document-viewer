@@ -40,25 +40,24 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run test:e2e
 
-  # Internal release to GitHub Packages (restricted to the organisation). Runs only for a tag vX.Y.Z.
+  # Restricted release to npmjs.com (scope @ninox, access from publishConfig). Runs only for a tag vX.Y.Z.
   publish:
     needs: check
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-          registry-url: https://npm.pkg.github.com
+          registry-url: https://registry.npmjs.org
       - run: npm ci
       - name: Tag matches package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm run build:lib
       - run: npm publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

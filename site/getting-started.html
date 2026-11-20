@@ -39,7 +39,7 @@
             <li>
               <h3>Install</h3>
               <!-- TODO before launch: public package name and registry (docs/release/PUBLISHING.md). -->
-              <pre>npm install @ninoxdb/nx-document-viewer</pre>
+              <pre>npm install @ninox/nx-document-viewer</pre>
               <p>React and React DOM are peer dependencies, so the viewer uses your React.</p>
             </li>
             <li>
@@ -53,7 +53,7 @@
               </p>
               <pre><span class="c"># example: copy into your public folder</span>
 mkdir -p public/nxdv
-cp -r node_modules/@ninoxdb/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</pre>
+cp -r node_modules/@ninox/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</pre>
             </li>
             <li>
               <h3>Render the viewer</h3>
@@ -61,8 +61,8 @@ cp -r node_modules/@ninoxdb/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs<
                 Give it a container with a height. The viewer fills it. Pass the file as bytes and a
                 name; the name decides the document type.
               </p>
-              <pre><span class="k">import</span> { NxDocViewer } <span class="k">from</span> <span class="s">"@ninoxdb/nx-document-viewer"</span>;
-<span class="k">import</span> <span class="s">"@ninoxdb/nx-document-viewer/style.css"</span>;
+              <pre><span class="k">import</span> { NxDocViewer } <span class="k">from</span> <span class="s">"@ninox/nx-document-viewer"</span>;
+<span class="k">import</span> <span class="s">"@ninox/nx-document-viewer/style.css"</span>;
 
 <span class="k">export function</span> Preview({ bytes }: { bytes: Uint8Array }) {
   <span class="k">return</span> (
@@ -97,7 +97,7 @@ cp -r node_modules/@ninoxdb/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs<
             <li>
               <h3>Not using React?</h3>
               <p>Mount it into any element from Angular, Vue or plain JavaScript.</p>
-              <pre><span class="k">import</span> { mountViewer } <span class="k">from</span> <span class="s">"@ninoxdb/nx-document-viewer"</span>;
+              <pre><span class="k">import</span> { mountViewer } <span class="k">from</span> <span class="s">"@ninox/nx-document-viewer"</span>;
 
 <span class="k">const</span> viewer = mountViewer(element, {
   file: { bytes, name: <span class="s">"scan.png"</span> },

@@ -1,10 +1,10 @@
 {
-  "name": "@ninoxdb/nx-document-viewer",
+  "name": "@ninox/nx-document-viewer",
   "description": "Browser-only viewer and editor for PDF, images, DOCX, PPTX, XLSX, DXF and text files.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "UNLICENSED",
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
+    "registry": "https://registry.npmjs.org/",
     "access": "restricted"
   },
   "repository": {

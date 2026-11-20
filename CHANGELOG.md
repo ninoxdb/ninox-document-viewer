@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-20
+
+### Changed
+
+- Published on npmjs.com as `@ninox/nx-document-viewer` (restricted access). No code changes. Install with `npm install @ninox/nx-document-viewer`; the GitHub Packages release `@ninoxdb/nx-document-viewer@0.1.1` is superseded.
+
 ## [0.1.1] - 2026-11-18
 
 ### Added
@@ -52,7 +58,7 @@ All notable changes to this project are documented here. The format follows
 - `titleBar` prop (default `true`): with `false` the viewer hides its title bar for hosts that have their own, such as an application shell. Open, Save as / Export, Print and Settings move to a main menu behind a burger button at the top left; for PDFs and images the panel toggles and search move into the ribbon's tab row. The demo app shows this mode with `?titlebar=0`.
 - `ribbon` prop (default `true`): with `false` the viewer hides its ribbon, e.g. for form filling in an embedded viewer. Tools, the main menu and the side panels cannot be reached; pages, the status bar (page, zoom), the search shortcut and form fields keep working.
 - Plural forms in UI messages ("1 page inserted", "3 pages inserted").
-- `@ninoxdb/nx-document-viewer` package with React component, `mountViewer()` for non-React hosts, and platform/storage adapters.
+- `@ninox/nx-document-viewer` package with React component, `mountViewer()` for non-React hosts, and platform/storage adapters.
 - The active tool, "Keep tool active", the selected ribbon tab and the comments filter are remembered between sessions. A stored tool the tab does not offer, or one that needs a dialog first (stamp, signature, image), starts as Select; read-only viewers always start with Select on the View tab.
 - Comment ownership: new `authorId` prop. New annotations and replies store the author id, kept in XFDF and in PDFs saved with embedded annotations (private key `/NxAuthorId`, ignored by other tools). Annotations of other users (compared by id, by name when an id is missing) can be replied to and marked done, but not edited, moved, resized, restyled, locked or deleted; "Clear all comments" clears only your own. Without `author` and `authorId` everything stays editable.
 - Editing your own comment that already has replies first asks for confirmation, once per comment and session.
