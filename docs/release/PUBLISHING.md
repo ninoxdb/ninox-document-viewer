@@ -26,18 +26,18 @@ approved the release. Restricted releases to npmjs.com are described at the end.
    secret store. Never put a token in the repository, a ticket or a chat.
 3. Make the repository public in the GitHub settings.
 
-## Restricted release (npmjs.com, scope @ninoxdb)
+## Restricted release (npmjs.com, scope @ninox)
 
 `package.json` has no `"private"` flag and `publishConfig` points at `https://registry.npmjs.org/` with
-`access: restricted`, so a publish stays limited to the `ninoxdb` organisation's members and teams. Restricted
+`access: restricted`, so a publish stays limited to the `ninox` npm organisation's members and teams. Restricted
 scoped packages need a paid npm plan. Changing `access` to `public` is the public release above.
 
 Release: bump `version` in `package.json`, merge to `main`, then tag and push `vX.Y.Z` (the tag must match the
 version). The `publish` job in `.github/workflows/ci.yml` builds and runs `npm publish` with the repository secret
-`NPM_TOKEN` (an npm token with publish rights on `@ninoxdb`). Do not publish from a laptop. npm provenance is not
+`NPM_TOKEN` (an npm token with publish rights on `@ninox`). Do not publish from a laptop. npm provenance is not
 used here (it needs a public repository).
 
-Consumers need read access to the package and an npm token with read rights. The `@ninoxdb` scope resolves to
+Consumers need read access to the package and an npm token with read rights. The `@ninox` scope resolves to
 npmjs.com by default, so the `.npmrc` needs only the auth line (no token in the file):
 
 ```

@@ -40,7 +40,7 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run test:e2e
 
-  # Restricted release to npmjs.com (scope @ninoxdb, access from publishConfig). Runs only for a tag vX.Y.Z.
+  # Restricted release to npmjs.com (scope @ninox, access from publishConfig). Runs only for a tag vX.Y.Z.
   publish:
     needs: check
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
