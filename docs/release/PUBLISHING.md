@@ -2,7 +2,7 @@
 
 The repository is private and `package.json` says `"license": "UNLICENSED"`.
 Do not change the licence or make the repository public until the open items below are closed and management has
-approved the release. Internal releases to GitHub Packages are described at the end.
+approved the release. Restricted releases to npmjs.com are described at the end.
 
 ## Before going public
 
@@ -26,25 +26,25 @@ approved the release. Internal releases to GitHub Packages are described at the 
    secret store. Never put a token in the repository, a ticket or a chat.
 3. Make the repository public in the GitHub settings.
 
-## Internal release (GitHub Packages, restricted to the organisation)
+## Restricted release (npmjs.com, scope @ninoxdb)
 
-`package.json` has no `"private"` flag and `publishConfig` points at `https://npm.pkg.github.com` with
-`access: restricted`, so a publish never reaches the public npm registry. The scope must equal the owning
-GitHub organisation (`@ninoxdb`).
+`package.json` has no `"private"` flag and `publishConfig` points at `https://registry.npmjs.org/` with
+`access: restricted`, so a publish stays limited to the `ninoxdb` organisation's members and teams. Restricted
+scoped packages need a paid npm plan. Changing `access` to `public` is the public release above.
 
 Release: bump `version` in `package.json`, merge to `main`, then tag and push `vX.Y.Z` (the tag must match the
-version). The `publish` job in `.github/workflows/ci.yml` builds and runs `npm publish` with the workflow's
-`GITHUB_TOKEN`. Do not publish from a laptop. npm provenance is not used here (not supported on GitHub Packages).
+version). The `publish` job in `.github/workflows/ci.yml` builds and runs `npm publish` with the repository secret
+`NPM_TOKEN` (an npm token with publish rights on `@ninoxdb`). Do not publish from a laptop. npm provenance is not
+used here (it needs a public repository).
 
-Consumers add this line to their `.npmrc` (no token in the file):
+Consumers need read access to the package and an npm token with read rights. The `@ninoxdb` scope resolves to
+npmjs.com by default, so the `.npmrc` needs only the auth line (no token in the file):
 
 ```
-@ninoxdb:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-Locally `NODE_AUTH_TOKEN` is a personal token with `read:packages`, kept in the system keychain or password manager.
-In CI it is `GITHUB_TOKEN` (the package must grant the consuming repository read access) or a secret.
+Locally `NODE_AUTH_TOKEN` is kept in the system keychain or password manager. In CI it is a repository secret.
 
 ## Staying private
 
