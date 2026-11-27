@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `renderThumbnail`: PDFs crashed the process or failed with `not a valid enum value of type CanvasFillRule` when the package manager installed two copies of `@napi-rs/canvas`, one for this package and one for `pdfjs-dist`. PDF pages are now drawn on a canvas from pdf.js itself.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
