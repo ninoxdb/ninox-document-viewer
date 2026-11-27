@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `renderThumbnail(bytes, { maxSize, quality, maxPixels })` in the new Node.js entry `@ninox/nx-document-viewer/thumbnail`: a JPEG thumbnail of page 1 of a PDF or of an image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF), without a browser. Returns `null` for files without a thumbnail (other kinds, HEIC, CMYK TIFF, DNG raw, password-protected PDFs) and throws `ThumbnailTooLargeError` for images above `maxPixels`, checked on the header before decoding. TIFF files with directories that link in a circle or declare more tag data than the file holds are refused before decoding. New dependency `utif2` (MIT) decodes TIFF; `@napi-rs/canvas` is now an optional dependency of the package itself (it was already installed through pdf.js).
+
 ## [0.1.2] - 2026-11-20
 
 ### Changed

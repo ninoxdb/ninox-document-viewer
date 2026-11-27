@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && npm run build:lib",
-    "build:lib": "vite build --mode lib && tsc -p tsconfig.lib.json",
+    "build:lib": "vite build --mode lib && vite build --mode node && tsc -p tsconfig.lib.json",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
@@ -70,6 +70,7 @@
     "lucide-react": "^1.61.0",
     "markdown-it": "^15.0.3",
     "pdfjs-dist": "^6.4.299",
+    "utif2": "^4.1.0",
     "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
@@ -105,12 +106,19 @@
     "react": ">=18",
     "react-dom": ">=18"
   },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^1.0.13"
+  },
   "main": "./dist/lib/nxdocviewer.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
       "default": "./dist/lib/nxdocviewer.js"
+    },
+    "./thumbnail": {
+      "types": "./dist/types/thumbnail.d.ts",
+      "default": "./dist/lib/thumbnail.js"
     },
     "./style.css": "./dist/lib/nxdocviewer.css"
   },
