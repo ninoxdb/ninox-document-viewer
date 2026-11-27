@@ -4,9 +4,11 @@ import { defineConfig } from "vite";
 import { libAssets } from "./scripts/libAssets";
 import { pdfjsAssets } from "./scripts/pdfjsAssets";
 
-// `vite build` builds the demo app; `vite build --mode lib` builds the npm package.
+// `vite build` builds the demo app; `vite build --mode lib` builds the npm package and
+// `vite build --mode node` adds its Node.js entry.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), pdfjsAssets(), ...(mode === "lib" ? [libAssets()] : [])],
+  plugins:
+    mode === "node" ? [] : [react(), pdfjsAssets(), ...(mode === "lib" ? [libAssets()] : [])],
   base: "./",
   worker: { format: "es" },
   // Pre-bundled so the lazy DOCX/PPTX imports never hit a mid-session dependency re-optimization.
@@ -31,6 +33,21 @@ export default defineConfig(({ mode }) => ({
             },
           },
         }
-      : { outDir: "dist/app", sourcemap: true },
-  publicDir: mode === "lib" ? false : "public",
+      : mode === "node"
+        ? {
+            // The Node.js entry, added to the lib build: pdf.js and the canvas stay imports, so
+            // Node loads them, with their worker and native binary, from node_modules.
+            outDir: "dist/lib",
+            emptyOutDir: false,
+            sourcemap: true,
+            target: "node22",
+            lib: {
+              entry: resolve(import.meta.dirname, "src/thumbnail.ts"),
+              formats: ["es"],
+              fileName: "thumbnail",
+            },
+            rollupOptions: { external: [/^pdfjs-dist\//, "@napi-rs/canvas", "utif2"] },
+          }
+        : { outDir: "dist/app", sourcemap: true },
+  publicDir: mode === "lib" || mode === "node" ? false : "public",
 }));

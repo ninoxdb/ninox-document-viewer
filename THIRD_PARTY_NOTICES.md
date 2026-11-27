@@ -118,6 +118,7 @@ npm version, not of the version we ship. _Maintained_:
 | tiny-inflate                 | 1.0.3        | MIT                                                | https://github.com/devongovett/tiny-inflate             | No             | 2019-11-17   |
 | tslib                        | 2.8.1, 2.3.0 | 0BSD                                               | https://www.typescriptlang.org/                         | Yes            | 2024-10-31   |
 | uc.micro                     | 3.0.0        | MIT                                                | https://github.com/markdown-it/uc.micro#readme          | Yes            | 2026-07-22   |
+| utif2                        | 4.1.0        | MIT                                                | https://github.com/photopea/UTIF.js                     | Low activity   | 2023-05-06   |
 | util-deprecate               | 1.0.2        | MIT                                                | https://github.com/TooTallNate/util-deprecate           | No             | 2015-10-07   |
 | w3c-keyname                  | 2.2.8        | MIT                                                | https://github.com/marijnh/w3c-keyname#readme           | Low activity   | 2023-06-07   |
 | zod                          | 4.6.7        | MIT                                                | https://zod.dev                                         | Yes            | 2026-10-12   |
@@ -154,7 +155,17 @@ bundled into closed-source code, but their source must stay available to recipie
 passed on. All three are loaded only when a presentation is opened. ECharts pins `tslib` 2.3.0, hence the second
 version.
 
-`@napi-rs/canvas` (MIT) is an optional Node-only dependency of pdf.js and is not part of the browser bundle.
+`@napi-rs/canvas` (MIT) is an optional Node-only dependency of pdf.js and of the Node.js entry (`renderThumbnail`); it is not part of
+the browser bundle and is not listed above. npm installs its prebuilt binary as a package of its own. The binary links Skia
+(BSD-3-Clause) and further libraries; the `sbom.cdx.json` of each platform package lists them (138 entries, checked for
+`@napi-rs/canvas-darwin-arm64` 1.1.1 on 2026-11-27): MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, libpng-2.0, IJG, ICU,
+Unicode-3.0 and FTL (FreeType), plus four MPL-2.0 Rust crates (`cssparser`, `cssparser-macros`, `dtoa-short`, `selectors`;
+file-level copyleft, unmodified). No GPL, LGPL or AGPL entry. Nine entries have no licence field there: the binary and its
+`canvas` crate, `skia-fontations`, and the build tools `anstyle`, `clap`, `clap_builder`, `clap_lex`, `cxxbridge-cmd` and
+`strsim`. Whoever ships that binary (for example in a container image) passes these notices on.
+
+`utif2` (TIFF decoder of the Node.js entry) is listed as _Low activity_ by its npm release; its repository is not archived and
+was last pushed to on 2026-11-12.
 `argparse` is used only by markdown-it's command-line tool and is not part of the browser bundle either.
 
 `readable-stream` 2.x and its dependencies (`core-util-is`, `inherits`, `isarray`, `process-nextick-args`,

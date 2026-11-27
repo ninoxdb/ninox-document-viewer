@@ -182,9 +182,36 @@ Key decisions: [pdf.js + pdf-lib stack](docs/adr/0001-pdf-rendering-and-editing-
    month and day names, date formats and TRUE/FALSE for the new language.
 4. Run `npm test -- src/lib/i18n`; the catalog test checks every message for empty texts and placeholders.
 
+### Thumbnails in Node.js
+
+`renderThumbnail` makes a JPEG thumbnail on a server, without a browser: page 1 of a PDF, or an image (PNG, JPEG, GIF, BMP,
+WebP, AVIF, TIFF; the first frame of an animation, page 1 of a TIFF; upright by the EXIF orientation, except for TIFF). It has its own entry, so a server loads
+neither React nor the viewer.
+
+```ts
+import { renderThumbnail } from "@ninox/nx-document-viewer/thumbnail";
+
+const thumbnail = await renderThumbnail(bytes, { maxSize: 1024, quality: 0.8 });
+if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);
+```
+
+- Returns `{ bytes, mimeType: "image/jpeg", width, height }`, or `null` when the file has no thumbnail: another file kind,
+  HEIC, a CMYK TIFF or a DNG raw file, an image with an unreadable header, or a PDF that needs a password. The kind is read from the content.
+- `maxSize` is the longest side in pixels (default 1024; images are never enlarged), `quality` the JPEG quality 0..1
+  (default 0.8). Transparent pixels become white.
+- `maxPixels` (default 100 000 000, about 400 MB while decoding, up to three times as much for a TIFF) is the largest image
+  that is decoded. It is checked on the
+  image header before decoding, and a larger image throws `ThumbnailTooLargeError`. Damaged files throw too.
+- Rendering runs on the calling thread, and a crafted file can keep it busy for long. Servers that take files from users
+  should call it in a worker thread or child process with a timeout.
+- Needs Node.js 22.23.4 or later and the optional dependency `@napi-rs/canvas`, which npm installs by default. The entry is an
+  ES module.
+
 ## Known limitations
 
 - Digital signatures are listed with their metadata but not cryptographically verified.
+- `renderThumbnail` (Node.js) makes no thumbnails of HEIC, CMYK TIFF, DNG raw, Office, DXF or text files, and does not turn a
+  TIFF by its orientation tag. The viewer itself opens TIFF only in browsers that decode it (Safari).
 - DOCX/PPTX → PDF produces page images (no searchable text); layout fidelity depends on `docx-preview` and
   `@aiden0z/pptx-renderer`. Presentations: no animations, no EMF/WMF vector pictures, linked (non-embedded) media
   is not loaded, embedded fonts are not used in the PDF export.
