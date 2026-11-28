@@ -1,0 +1,36 @@
+# Version updates only. Security updates are opened as soon as an advisory lands:
+# cooldown does not apply to them. They need "Dependabot alerts" and "Dependabot
+# security updates" turned on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
+    groups:
+      npm-production:
+        dependency-type: production
+        patterns: ["*"]
+        update-types: [minor, patch]
+      npm-development:
+        dependency-type: development
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
