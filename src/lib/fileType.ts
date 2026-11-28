@@ -36,8 +36,9 @@ export function detectImageFormat(bytes: Uint8Array): ImageFormat | null {
 }
 
 const BINARY_DXF = "AutoCAD Binary DXF\r\n\x1a\0";
-// Group code 0 followed by SECTION, optionally after a 999 comment line.
-const ASCII_DXF = /^\s*(?:999\s*\r?\n[^\n]*\n\s*)?0\s*\r?\n\s*SECTION\s*\r?\n/;
+// Group code 0 followed by SECTION, optionally after a 999 comment line. Whitespace before a line
+// break excludes "\n" so adjacent quantifiers cannot overlap (polynomial backtracking, CodeQL js/polynomial-redos).
+const ASCII_DXF = /^\s*(?:999[ \t]*\r?\n[^\n]*\n\s*)?0[ \t]*\r?\n\s*SECTION[ \t]*\r?\n/;
 // DWG files start with their version: AC1012 … AC1032, or AC1.40 … AC2.10 for releases before R13.
 const DWG_VERSION = /^AC(?:10\d\d|[12]\.\d0)$/;
 
