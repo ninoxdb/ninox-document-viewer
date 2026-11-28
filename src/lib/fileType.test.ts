@@ -72,6 +72,17 @@ describe("detectFileKind", () => {
     expect(detectFileKind(bytes, "drawing")).toBe("dxf");
   });
 
+  it("tolerates trailing spaces and blank lines around the first group codes", () => {
+    const bytes = makeHeader(["\n\n999 \t\r\ncomment\r\n\n0 \t\r\n\nSECTION \r\n"]);
+
+    expect(detectFileKind(bytes, "drawing")).toBe("dxf");
+  });
+
+  it("does not take long runs of line breaks for a DXF", () => {
+    expect(detectFileKind(makeHeader(["999\n\n", "\n".repeat(1000)]), "x.bin")).toBe("text");
+    expect(detectFileKind(makeHeader(["0\n", "\n".repeat(1000)]), "x.bin")).toBe("text");
+  });
+
   it("detects a binary DXF by its sentinel", () => {
     expect(detectFileKind(makeHeader(["AutoCAD Binary DXF\r\n", 0x1a, 0]), "x.bin")).toBe("dxf");
   });
