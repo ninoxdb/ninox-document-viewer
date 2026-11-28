@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-28
+
 ### Fixed
 
 - `renderThumbnail`: PDFs crashed the process or failed with `not a valid enum value of type CanvasFillRule` when the package manager installed two copies of `@napi-rs/canvas`, one for this package and one for `pdfjs-dist`. PDF pages are now drawn on a canvas from pdf.js itself.
