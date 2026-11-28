@@ -85,7 +85,14 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     const viewport = page.getViewport({
       scale: limits.maxSize / Math.max(base.width, base.height),
     });
-    const canvas = whiteCanvas(viewport.width, viewport.height);
+    // The canvas comes from pdf.js: a package manager can give pdf.js a copy of the canvas library
+    // of its own, and canvases and paths of two copies crash the process when they meet.
+    const factory = doc.canvasFactory as { create(w: number, h: number): { canvas: Canvas } };
+    const canvas = whiteCanvas(
+      viewport.width,
+      viewport.height,
+      (w, h) => factory.create(w, h).canvas,
+    );
     await page.render({
       canvas: canvas as unknown as HTMLCanvasElement,
       canvasContext: canvas.getContext("2d") as unknown as CanvasRenderingContext2D,
@@ -153,8 +160,12 @@ function refuseAbove(maxPixels: number, pixels: number): void {
   if (pixels > maxPixels) throw new ThumbnailTooLargeError(pixels, maxPixels);
 }
 
-function whiteCanvas(width: number, height: number): Canvas {
-  const canvas = createCanvas(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+function whiteCanvas(
+  width: number,
+  height: number,
+  create: (width: number, height: number) => Canvas = createCanvas,
+): Canvas {
+  const canvas = create(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
