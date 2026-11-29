@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-29
+
+### Security
+
+- ASCII DXF detection: the regex that recognizes an ASCII DXF header could backtrack polynomially on crafted input (CodeQL `js/polynomial-redos`). Whitespace before a line break no longer matches `\n`, so the quantifiers cannot overlap.
+
+### Changed
+
+- `dxf-viewer` updated from 1.0.50 to 1.0.51.
+
 ## [0.2.1] - 2026-11-28
 
 ### Fixed
