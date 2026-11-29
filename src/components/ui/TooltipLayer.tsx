@@ -164,7 +164,5 @@ export function TooltipLayer({ rootRef }: { rootRef: React.RefObject<HTMLElement
     };
   }, [rootRef, id]);
 
-  // React 18's types lack `popover`; React passes the attribute to the DOM unchanged.
-  const popover = { popover: "manual" };
-  return <div ref={tipRef} id={id} className="nxdv-tooltip" role="tooltip" {...popover} />;
+  return <div ref={tipRef} id={id} className="nxdv-tooltip" role="tooltip" popover="manual" />;
 }
