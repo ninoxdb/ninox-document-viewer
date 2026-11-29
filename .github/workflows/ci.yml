@@ -26,6 +26,31 @@ jobs:
       # Production dependencies only: dev tooling findings do not ship.
       - run: npm audit --omit=dev --audit-level=high
 
+  # Supported range: engines.node >=22.23.4 and the peer range react >=18. Unit tests only: the
+  # source uses the React 19 `popover` prop type, so typecheck and lint run on 19 in `check`.
+  compat:
+    name: compat (node ${{ matrix.node }}, react ${{ matrix.react }})
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.23.4", "24"]
+        react: ["18", "19"]
+        exclude:
+          # Same as `check`.
+          - node: "24"
+            react: "19"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - if: matrix.react == '18'
+        run: npm install --no-save react@18 react-dom@18
+      - run: npm test
+
   e2e:
     # A release tag points at a commit that already ran e2e on main.
     if: github.ref_type != 'tag'
@@ -42,7 +67,7 @@ jobs:
 
   # Restricted release to npmjs.com (scope @ninox, access from publishConfig). Runs only for a tag vX.Y.Z.
   publish:
-    needs: check
+    needs: [check, compat]
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     # GitHub-hosted on purpose: the npm token stays off third-party runners.
     runs-on: ubuntu-latest
