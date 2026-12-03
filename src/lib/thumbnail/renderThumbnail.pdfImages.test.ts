@@ -148,6 +148,41 @@ describe("renderThumbnail with images in a PDF page", () => {
     expect(widths()).toEqual([100]);
   });
 
+  it("keeps the rows of a large image that is wide and flat", async () => {
+    // 800 × 30 pixels: the upper 15 rows red, the lower 15 blue.
+    const samples = new Uint8Array(800 * 30 * 3);
+    for (let i = 0; i < 800 * 30; i++) samples[i * 3 + (i < 800 * 15 ? 0 : 2)] = 255;
+    const at = await thumbnailPixels(imagePdf({ dict: image(800, 30, rgb), data: samples }));
+    expect(isRed(at(50, 10))).toBe(true);
+    expect(isRed(at(50, 40))).toBe(true);
+    expect(isBlue(at(50, 60))).toBe(true);
+    expect(isBlue(at(50, 90))).toBe(true);
+    expect(widths()).toEqual([100]);
+  });
+
+  it("does not tint the edge of a soft mask with the colour of transparent pixels", async () => {
+    // Red, opaque up to column 198, in the middle of a block of four; blue and transparent from
+    // there on.
+    const samples = new Uint8Array(400 * 400 * 3);
+    const mask = new Uint8Array(400 * 400);
+    for (let i = 0; i < mask.length; i++) {
+      const opaque = i % 400 < 198;
+      samples[i * 3 + (opaque ? 0 : 2)] = 255;
+      mask[i] = opaque ? 255 : 0;
+    }
+    const at = await thumbnailPixels(
+      imagePdf(
+        { dict: image(400, 400, `${rgb} /SMask 6 0 R`), data: samples },
+        { dict: image(400, 400, "/ColorSpace /DeviceGray /BitsPerComponent 8"), data: mask },
+      ),
+    );
+    // Half red over white is pink. With blue mixed in, red would fall and blue pass green.
+    const [r, g, b] = at(49, 50);
+    expect(r).toBeGreaterThan(245);
+    expect(b - g).toBeLessThan(10);
+    expect(widths()).toEqual([100]);
+  });
+
   it("leaves an image below twice the thumbnail size as it is", async () => {
     const at = await thumbnailPixels(
       imagePdf({ dict: image(150, 150, rgb), data: redBlue(150, 150) }),

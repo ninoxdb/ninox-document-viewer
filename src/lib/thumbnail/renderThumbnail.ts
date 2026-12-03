@@ -106,56 +106,68 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     };
     // pdf.js draws every image through a canvas of the image's full size, about 8 bytes per image
     // pixel. A thumbnail needs far fewer pixels, so large images are made smaller as they arrive
-    // from the parser. `objs.resolve` is not documented: should an update of pdf.js stop calling
-    // it, images are drawn at full size as before.
+    // from the parser. `objs.resolve` and `_renderPageChunk` are not documented: without them, or
+    // when an update of pdf.js stops calling them, images are drawn at full size as before.
+    // shortcut: the size depends on maxSize only, so a page that shows a small part of a large
+    // image enlarged loses detail; upgrade by reading the scale from the drawing operators.
     const { objs } = page;
-    const resolve = objs.resolve.bind(objs);
-    objs.resolve = (id, data) =>
-      resolve(id, id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, limits.maxSize) : data);
-    // Stencil masks wait for their drawing operators: the operator for a run of masks sizes its
-    // canvas from its own arguments, which have to follow the smaller mask.
     const chunks = page as unknown as {
-      _renderPageChunk(chunk: OperatorChunk, state: unknown): void;
+      _renderPageChunk?(chunk: OperatorChunk, state: unknown): void;
     };
-    const renderChunk = chunks._renderPageChunk.bind(page);
-    const late = new Set<string>();
-    chunks._renderPageChunk = (chunk, state) => {
-      for (let i = 0; i < chunk.fnArray.length; i++) {
-        const fn = chunk.fnArray[i];
-        const first = chunk.argsArray[i]?.[0];
-        const single = fn === OPS.paintImageMaskXObject || fn === OPS.paintImageMaskXObjectRepeat;
-        const masks = fn === OPS.paintImageMaskXObjectGroup ? first : single ? [first] : [];
-        for (const mask of masks as { data: unknown; width: number; height: number }[]) {
-          const id = mask.data;
-          if (typeof id !== "string") continue;
-          // A mask that arrives after an operator that uses it keeps its size, as that operator
-          // may already be drawn. So does a mask of the document, shared between pages.
-          if (!objs.has(id)) late.add(id);
-          if (late.has(id)) continue;
-          const image = objs.get(id) as PdfImage | null;
-          if (!image) continue;
-          const small = shrinkPdfImage(image, limits.maxSize, true);
-          if (small !== image) {
-            // As a bitmap the mask keeps the shades of gray that averaging gives it. pdf.js
-            // closes bitmaps when it is done with the page.
-            const { canvas, context } = factory.create(small!.width, small!.height);
-            const pixels = context.createImageData(canvas.width, canvas.height);
-            pixels.data.set(small!.data!);
-            context.putImageData(pixels, 0, 0);
-            const bitmap = Object.assign(canvas, { close() {} });
-            Object.assign(image, {
-              data: null,
-              bitmap,
-              width: canvas.width,
-              height: canvas.height,
-            });
+    if (typeof objs?.resolve === "function" && typeof chunks._renderPageChunk === "function") {
+      const resolve = objs.resolve.bind(objs);
+      objs.resolve = (id, data) =>
+        resolve(
+          id,
+          id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, limits.maxSize) : data,
+        );
+      // Stencil masks wait for their drawing operators: the operator for a run of masks sizes its
+      // canvas from its own arguments, which have to follow the smaller mask.
+      const renderChunk = chunks._renderPageChunk.bind(page);
+      const late = new Set<string>();
+      chunks._renderPageChunk = (chunk, state) => {
+        try {
+          for (let i = 0; i < chunk.fnArray.length; i++) {
+            const fn = chunk.fnArray[i];
+            const first = chunk.argsArray[i]?.[0];
+            const single =
+              fn === OPS.paintImageMaskXObject || fn === OPS.paintImageMaskXObjectRepeat;
+            const masks = fn === OPS.paintImageMaskXObjectGroup ? first : single ? [first] : [];
+            for (const mask of masks as { data: unknown; width: number; height: number }[]) {
+              const id = mask.data;
+              if (typeof id !== "string") continue;
+              // A mask that arrives after an operator that uses it keeps its size, as that operator
+              // may already be drawn. So does a mask of the document, shared between pages.
+              if (!objs.has(id)) late.add(id);
+              if (late.has(id)) continue;
+              const image = objs.get(id) as PdfImage | null;
+              if (!image) continue;
+              const small = shrinkPdfImage(image, limits.maxSize, true);
+              if (small !== image) {
+                // As a bitmap the mask keeps the shades of gray that averaging gives it. pdf.js
+                // closes bitmaps when it is done with the page.
+                const { canvas, context } = factory.create(small!.width, small!.height);
+                const pixels = context.createImageData(canvas.width, canvas.height);
+                pixels.data.set(small!.data!);
+                context.putImageData(pixels, 0, 0);
+                const bitmap = Object.assign(canvas, { close() {} });
+                Object.assign(image, {
+                  data: null,
+                  bitmap,
+                  width: canvas.width,
+                  height: canvas.height,
+                });
+              }
+              mask.width = image.width;
+              mask.height = image.height;
+            }
           }
-          mask.width = image.width;
-          mask.height = image.height;
+        } catch {
+          // The mask at hand keeps its size. An error here would stop the rendering for ever.
         }
-      }
-      renderChunk(chunk, state);
-    };
+        renderChunk(chunk, state);
+      };
+    }
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({
       scale: limits.maxSize / Math.max(base.width, base.height),
@@ -194,68 +206,75 @@ interface PdfImage {
 }
 
 /**
- * Makes a decoded image of a PDF page smaller by averaging blocks of k × k pixels, with the
- * largest whole k that keeps the longest side at `maxSize` or more.
+ * Makes a decoded image of a PDF page smaller by averaging blocks of pixels. Each side is divided
+ * by the largest whole number that keeps it at `maxSize` or more.
  *
  * @param stencil - The image is a stencil mask of 1 bit per pixel, 0 is paint. The result is
  *   black with the share of paint as its opacity.
- * @returns The smaller image, or the given one when its longest side is below twice `maxSize` or
- *   its format is not one of the three pixel formats of pdf.js.
+ * @returns The smaller image, or the given one when both sides are below twice `maxSize`, when
+ *   its format is not one of the three pixel formats of pdf.js, or when it cannot be read.
  */
 function shrinkPdfImage(image: PdfImage | null, maxSize: number, stencil = false): PdfImage | null {
-  if (!image?.data) return image;
-  const { data, width, height, kind } = image;
-  const k = Math.min(Math.floor(Math.max(width, height) / maxSize), width, height);
-  const gray = stencil || kind === ImageKind.GRAYSCALE_1BPP;
-  const alpha = kind === ImageKind.RGBA_32BPP;
-  const channels = alpha || stencil ? 4 : 3;
-  const stride = gray ? (width + 7) >> 3 : width * channels;
-  if (k < 2 || !(gray || alpha || kind === ImageKind.RGB_24BPP) || data.length < stride * height) {
-    return image;
-  }
-  // Up to k - 1 pixel columns and rows at the right and bottom edge are left out.
-  const w = Math.floor(width / k);
-  const h = Math.floor(height / k);
-  const out = new Uint8ClampedArray(w * h * channels);
-  const sums = new Float64Array(w * 4);
-  for (let y = 0; y < h; y++) {
-    sums.fill(0);
-    for (let sy = y * k; sy < (y + 1) * k; sy++) {
-      let p = sy * stride;
-      for (let x = 0, sx = 0; x < w; x++) {
-        const o = x * 4;
-        for (const end = sx + k; sx < end; sx++, p += channels) {
-          if (gray) {
-            // One bit per pixel, 1 is white.
-            sums[o] += (data[sy * stride + (sx >> 3)] >> (7 - (sx & 7))) & 1;
-          } else {
-            // Colours count by their opacity, so that transparent pixels do not tint the edges.
-            const a = alpha ? data[p + 3] : 1;
-            sums[o] += data[p] * a;
-            sums[o + 1] += data[p + 1] * a;
-            sums[o + 2] += data[p + 2] * a;
-            sums[o + 3] += a;
+  try {
+    if (!image?.data) return image;
+    const { data, width, height, kind } = image;
+    const kx = Math.max(1, Math.floor(width / maxSize));
+    const ky = Math.max(1, Math.floor(height / maxSize));
+    const gray = stencil || kind === ImageKind.GRAYSCALE_1BPP;
+    const alpha = kind === ImageKind.RGBA_32BPP;
+    const channels = alpha || stencil ? 4 : 3;
+    const stride = gray ? (width + 7) >> 3 : width * channels;
+    const known = gray || alpha || kind === ImageKind.RGB_24BPP;
+    if (kx * ky < 2 || !known || data.length < stride * height) return image;
+    // Fewer than kx pixel columns and ky rows at the right and bottom edge are left out, less
+    // than one pixel of the result.
+    const w = Math.floor(width / kx);
+    const h = Math.floor(height / ky);
+    const block = kx * ky;
+    const out = new Uint8ClampedArray(w * h * channels);
+    const sums = new Float64Array(w * 4);
+    for (let y = 0; y < h; y++) {
+      sums.fill(0);
+      for (let sy = y * ky; sy < (y + 1) * ky; sy++) {
+        let p = sy * stride;
+        for (let x = 0, sx = 0; x < w; x++) {
+          const o = x * 4;
+          for (const end = sx + kx; sx < end; sx++, p += channels) {
+            if (gray) {
+              // One bit per pixel, 1 is white.
+              sums[o] += (data[sy * stride + (sx >> 3)] >> (7 - (sx & 7))) & 1;
+            } else {
+              // Colours count by their opacity, so that transparent pixels do not tint the edges.
+              const a = alpha ? data[p + 3] : 1;
+              sums[o] += data[p] * a;
+              sums[o + 1] += data[p + 1] * a;
+              sums[o + 2] += data[p + 2] * a;
+              sums[o + 3] += a;
+            }
           }
         }
       }
-    }
-    for (let x = 0, q = y * w * channels; x < w; x++, q += channels) {
-      const o = x * 4;
-      if (stencil) {
-        out[q + 3] = 255 - (sums[o] * 255) / (k * k);
-      } else if (gray) {
-        out[q] = out[q + 1] = out[q + 2] = (sums[o] * 255) / (k * k);
-      } else {
-        const a = sums[o + 3] || 1;
-        out[q] = sums[o] / a;
-        out[q + 1] = sums[o + 1] / a;
-        out[q + 2] = sums[o + 2] / a;
-        if (alpha) out[q + 3] = sums[o + 3] / (k * k);
+      for (let x = 0, q = y * w * channels; x < w; x++, q += channels) {
+        const o = x * 4;
+        if (stencil) {
+          out[q + 3] = 255 - (sums[o] * 255) / block;
+        } else if (gray) {
+          out[q] = out[q + 1] = out[q + 2] = (sums[o] * 255) / block;
+        } else {
+          const a = sums[o + 3] || 1;
+          out[q] = sums[o] / a;
+          out[q + 1] = sums[o + 1] / a;
+          out[q + 2] = sums[o + 2] / a;
+          if (alpha) out[q + 3] = sums[o + 3] / block;
+        }
       }
     }
+    const outKind = channels === 4 ? ImageKind.RGBA_32BPP : ImageKind.RGB_24BPP;
+    return { ...image, data: out, width: w, height: h, kind: outKind };
+  } catch {
+    // An error here would leave pdf.js waiting for the image for ever.
+    return image;
   }
-  const outKind = channels === 4 ? ImageKind.RGBA_32BPP : ImageKind.RGB_24BPP;
-  return { ...image, data: out, width: w, height: h, kind: outKind };
 }
 
 async function renderImage(bytes: Uint8Array, limits: Limits): Promise<Thumbnail | null> {
