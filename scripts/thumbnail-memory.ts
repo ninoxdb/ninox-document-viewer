@@ -102,6 +102,17 @@ if (process.env.THUMBNAIL_MEMORY_FILE) {
     return { dict: dict(size, "FlateDecode"), data: deflateSync(rgb, { level: 1 }) };
   };
 
+  /** A stencil mask of 1 bit per pixel with horizontal bars, as a scan in black and white has. */
+  const stencil = (width: number, height: number): Stream => {
+    const stride = (width + 7) >> 3;
+    const bits = Buffer.alloc(stride * height, 0xff);
+    for (let y = 0; y < height; y += 40) bits.fill(0, y * stride, (y + 12) * stride);
+    return {
+      dict: `/Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ImageMask true /BitsPerComponent 1 /Filter /FlateDecode`,
+      data: deflateSync(bits, { level: 1 }),
+    };
+  };
+
   const quarters: Rect[] = [
     [50, 100, 240, 240],
     [310, 100, 240, 240],
@@ -120,6 +131,10 @@ if (process.env.THUMBNAIL_MEMORY_FILE) {
           [1, 2, 3, 4].map(() => flate(3400)),
           quarters,
         ),
+    ],
+    [
+      "stencil mask 5000 x 7000, full page",
+      () => pagePdf([stencil(5000, 7000)], [[0, 0, 600, 800]]),
     ],
   ];
 

@@ -10,12 +10,15 @@ interface Stream {
 }
 
 /** A one-page PDF, 100 × 100 pt, that draws the first stream as an image over the whole page. */
-function imagePdf(...streams: Stream[]) {
-  const content = new TextEncoder().encode("q 100 0 0 100 0 0 cm /Im0 Do Q");
+const imagePdf = (...streams: Stream[]) => pagePdf("q 100 0 0 100 0 0 cm /Im0 Do Q", "", streams);
+
+/** A one-page PDF, 100 × 100 pt, with the streams as objects 5 and up, the first named Im0. */
+function pagePdf(drawing: string, names: string, streams: Stream[]) {
+  const content = new TextEncoder().encode(drawing);
   const objects: (string | Stream)[] = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R ${names} >> >> >>`,
     { dict: "", data: content },
     ...streams,
   ];
@@ -152,5 +155,38 @@ describe("renderThumbnail with images in a PDF page", () => {
     expect(isRed(at(10, 50))).toBe(true);
     expect(isBlue(at(90, 50))).toBe(true);
     expect(widths()).toEqual([150]);
+  });
+
+  /** A stencil mask of 400 pixels width that paints its left half. */
+  const stencil = (height: number): Stream => {
+    const bits = new Uint8Array(50 * height);
+    for (let i = 0; i < bits.length; i++) bits[i] = i % 50 < 25 ? 0 : 0xff;
+    return { dict: image(400, height, "/ImageMask true /BitsPerComponent 1"), data: bits };
+  };
+  // Twelve strips of 8 pt height, one above the other.
+  const strips = (name: (i: number) => string) =>
+    Array.from({ length: 12 }, (_, i) => `q 100 0 0 8 0 ${i * 8} cm /${name(i)} Do Q`).join(" ");
+
+  it.each([
+    ["a large stencil mask", "1 0 0 rg q 100 0 0 96 0 0 cm /Im0 Do Q", [stencil(400)]],
+    // pdf.js draws a run of ten or more masks that it has met before with one operator: here
+    // the second run, in red over the first in white.
+    [
+      "a run of large stencil masks",
+      `1 1 1 rg ${strips((i) => `Im${i}`)} 1 0 0 rg ${strips((i) => `Im${i}`)}`,
+      Array.from({ length: 12 }, () => stencil(40)),
+    ],
+    // And ten or more times the same mask with another operator.
+    ["a large stencil mask drawn repeatedly", `1 0 0 rg ${strips(() => "Im0")}`, [stencil(40)]],
+  ])("draws %s from a smaller copy", async (_name, drawing, streams) => {
+    const names = streams.map((_, i) => (i ? `/Im${i} ${5 + i} 0 R` : "")).join(" ");
+    const at = await thumbnailPixels(pagePdf(drawing, names, streams));
+    for (const y of [10, 50, 90]) {
+      expect(isRed(at(10, y))).toBe(true);
+      expect(isRed(at(45, y))).toBe(true);
+      expect(isWhite(at(55, y))).toBe(true);
+      expect(isWhite(at(90, y))).toBe(true);
+    }
+    expect(widths()).toEqual([100]);
   });
 });

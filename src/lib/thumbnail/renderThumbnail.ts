@@ -1,6 +1,12 @@
 import { fileURLToPath } from "node:url";
-import { createCanvas, ImageData, loadImage, type Canvas } from "@napi-rs/canvas";
-import { getDocument, ImageKind } from "pdfjs-dist/legacy/build/pdf.mjs";
+import {
+  createCanvas,
+  ImageData,
+  loadImage,
+  type Canvas,
+  type SKRSContext2D,
+} from "@napi-rs/canvas";
+import { getDocument, ImageKind, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import UTIF from "utif2";
 import { detectFileKind, detectImageFormat } from "../fileType";
 import { readImageSize } from "../image/imageSize";
@@ -93,6 +99,11 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
   try {
     const doc = await task.promise;
     const page = await doc.getPage(1);
+    // The canvas comes from pdf.js: a package manager can give pdf.js a copy of the canvas library
+    // of its own, and canvases and paths of two copies crash the process when they meet.
+    const factory = doc.canvasFactory as {
+      create(w: number, h: number): { canvas: Canvas; context: SKRSContext2D };
+    };
     // pdf.js draws every image through a canvas of the image's full size, about 8 bytes per image
     // pixel. A thumbnail needs far fewer pixels, so large images are made smaller as they arrive
     // from the parser. `objs.resolve` is not documented: should an update of pdf.js stop calling
@@ -101,13 +112,54 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     const resolve = objs.resolve.bind(objs);
     objs.resolve = (id, data) =>
       resolve(id, id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, limits.maxSize) : data);
+    // Stencil masks wait for their drawing operators: the operator for a run of masks sizes its
+    // canvas from its own arguments, which have to follow the smaller mask.
+    const chunks = page as unknown as {
+      _renderPageChunk(chunk: OperatorChunk, state: unknown): void;
+    };
+    const renderChunk = chunks._renderPageChunk.bind(page);
+    const late = new Set<string>();
+    chunks._renderPageChunk = (chunk, state) => {
+      for (let i = 0; i < chunk.fnArray.length; i++) {
+        const fn = chunk.fnArray[i];
+        const first = chunk.argsArray[i]?.[0];
+        const single = fn === OPS.paintImageMaskXObject || fn === OPS.paintImageMaskXObjectRepeat;
+        const masks = fn === OPS.paintImageMaskXObjectGroup ? first : single ? [first] : [];
+        for (const mask of masks as { data: unknown; width: number; height: number }[]) {
+          const id = mask.data;
+          if (typeof id !== "string") continue;
+          // A mask that arrives after an operator that uses it keeps its size, as that operator
+          // may already be drawn. So does a mask of the document, shared between pages.
+          if (!objs.has(id)) late.add(id);
+          if (late.has(id)) continue;
+          const image = objs.get(id) as PdfImage | null;
+          if (!image) continue;
+          const small = shrinkPdfImage(image, limits.maxSize, true);
+          if (small !== image) {
+            // As a bitmap the mask keeps the shades of gray that averaging gives it. pdf.js
+            // closes bitmaps when it is done with the page.
+            const { canvas, context } = factory.create(small!.width, small!.height);
+            const pixels = context.createImageData(canvas.width, canvas.height);
+            pixels.data.set(small!.data!);
+            context.putImageData(pixels, 0, 0);
+            const bitmap = Object.assign(canvas, { close() {} });
+            Object.assign(image, {
+              data: null,
+              bitmap,
+              width: canvas.width,
+              height: canvas.height,
+            });
+          }
+          mask.width = image.width;
+          mask.height = image.height;
+        }
+      }
+      renderChunk(chunk, state);
+    };
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({
       scale: limits.maxSize / Math.max(base.width, base.height),
     });
-    // The canvas comes from pdf.js: a package manager can give pdf.js a copy of the canvas library
-    // of its own, and canvases and paths of two copies crash the process when they meet.
-    const factory = doc.canvasFactory as { create(w: number, h: number): { canvas: Canvas } };
     const canvas = whiteCanvas(
       viewport.width,
       viewport.height,
@@ -127,6 +179,12 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
   }
 }
 
+/** A part of the drawing operators of a page, as the parser of pdf.js sends them. */
+interface OperatorChunk {
+  fnArray: ArrayLike<number>;
+  argsArray: ArrayLike<unknown[] | null>;
+}
+
 /** A decoded image as the parser of pdf.js hands it to its renderer. */
 interface PdfImage {
   data?: Uint8Array | Uint8ClampedArray | null;
@@ -139,16 +197,18 @@ interface PdfImage {
  * Makes a decoded image of a PDF page smaller by averaging blocks of k × k pixels, with the
  * largest whole k that keeps the longest side at `maxSize` or more.
  *
+ * @param stencil - The image is a stencil mask of 1 bit per pixel, 0 is paint. The result is
+ *   black with the share of paint as its opacity.
  * @returns The smaller image, or the given one when its longest side is below twice `maxSize` or
  *   its format is not one of the three pixel formats of pdf.js.
  */
-function shrinkPdfImage(image: PdfImage | null, maxSize: number): PdfImage | null {
+function shrinkPdfImage(image: PdfImage | null, maxSize: number, stencil = false): PdfImage | null {
   if (!image?.data) return image;
   const { data, width, height, kind } = image;
   const k = Math.min(Math.floor(Math.max(width, height) / maxSize), width, height);
-  const gray = kind === ImageKind.GRAYSCALE_1BPP;
+  const gray = stencil || kind === ImageKind.GRAYSCALE_1BPP;
   const alpha = kind === ImageKind.RGBA_32BPP;
-  const channels = alpha ? 4 : 3;
+  const channels = alpha || stencil ? 4 : 3;
   const stride = gray ? (width + 7) >> 3 : width * channels;
   if (k < 2 || !(gray || alpha || kind === ImageKind.RGB_24BPP) || data.length < stride * height) {
     return image;
@@ -181,7 +241,9 @@ function shrinkPdfImage(image: PdfImage | null, maxSize: number): PdfImage | nul
     }
     for (let x = 0, q = y * w * channels; x < w; x++, q += channels) {
       const o = x * 4;
-      if (gray) {
+      if (stencil) {
+        out[q + 3] = 255 - (sums[o] * 255) / (k * k);
+      } else if (gray) {
         out[q] = out[q + 1] = out[q + 2] = (sums[o] * 255) / (k * k);
       } else {
         const a = sums[o + 3] || 1;
@@ -192,13 +254,8 @@ function shrinkPdfImage(image: PdfImage | null, maxSize: number): PdfImage | nul
       }
     }
   }
-  return {
-    ...image,
-    data: out,
-    width: w,
-    height: h,
-    kind: alpha ? ImageKind.RGBA_32BPP : ImageKind.RGB_24BPP,
-  };
+  const outKind = channels === 4 ? ImageKind.RGBA_32BPP : ImageKind.RGB_24BPP;
+  return { ...image, data: out, width: w, height: h, kind: outKind };
 }
 
 async function renderImage(bytes: Uint8Array, limits: Limits): Promise<Thumbnail | null> {
