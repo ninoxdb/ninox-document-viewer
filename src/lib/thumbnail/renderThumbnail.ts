@@ -1,5 +1,4 @@
-import { createRequire } from "node:module";
-import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createCanvas, ImageData, loadImage, type Canvas } from "@napi-rs/canvas";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import UTIF from "utif2";
@@ -42,9 +41,12 @@ export class ThumbnailTooLargeError extends Error {
 
 type Limits = Required<ThumbnailOptions>;
 
-// The installed pdf.js, wherever the package manager put it. It reads from there, as file paths
-// that must end in a slash, only the font and character map files a document needs.
-const pdfjsDir = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+// The folder of the pdf.js that the import above loads, wherever the package manager put it. It
+// reads from there, as file paths that must end in a slash, only the font and character map
+// files a document needs.
+const pdfjsDir = fileURLToPath(
+  new URL("../../", import.meta.resolve("pdfjs-dist/legacy/build/pdf.mjs")),
+);
 
 /**
  * Renders a JPEG thumbnail of a file in Node.js, without a browser: page 1 of a PDF, or an image
@@ -84,8 +86,8 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     maxImageSize: limits.maxPixels,
     // Without these, text in a standard font that the PDF does not embed is left to the fonts of
     // the machine, and is missing where there are none.
-    standardFontDataUrl: `${pdfjsDir}/standard_fonts/`,
-    cMapUrl: `${pdfjsDir}/cmaps/`,
+    standardFontDataUrl: `${pdfjsDir}standard_fonts/`,
+    cMapUrl: `${pdfjsDir}cmaps/`,
     verbosity: 0,
   });
   try {
