@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `renderThumbnail`: text in one of the 14 standard PDF fonts (Helvetica, Times, Courier, Symbol, ZapfDingbats and their variants) that the PDF does not embed was missing on machines without system fonts, for example in a Linux container. pdf.js now reads its substitute fonts and its character maps from the installed `pdfjs-dist`, only the files a document needs. This also covers names that pdf.js maps to a standard font, such as Arial, Times New Roman and Courier New. Text in other fonts that a PDF does not embed still needs a font of the machine.
+
 ## [0.2.2] - 2026-11-29
 
 ### Security

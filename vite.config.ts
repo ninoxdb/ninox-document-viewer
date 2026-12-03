@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => ({
               formats: ["es"],
               fileName: "thumbnail",
             },
-            rollupOptions: { external: [/^pdfjs-dist\//, "@napi-rs/canvas", "utif2"] },
+            rollupOptions: { external: [/^node:/, /^pdfjs-dist\//, "@napi-rs/canvas", "utif2"] },
           }
         : { outDir: "dist/app", sourcemap: true },
   publicDir: mode === "lib" || mode === "node" ? false : "public",
