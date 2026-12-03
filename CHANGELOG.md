@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `renderThumbnail`: a PDF page with large embedded images needs less memory. Images and stencil masks with a side of at least twice `maxSize` are made smaller, by averaging blocks of pixels, before pdf.js draws them, so they no longer pass through a canvas of their full size. Peak memory of a page with one JPEG of 5000 × 5000 pixels falls from about 700 MB to about 370 MB, with one Flate image of 3400 × 3400 pixels from about 410 MB to about 290 MB, with a stencil mask of 5000 × 7000 pixels (a scan in black and white) from about 700 MB to about 240 MB (macOS arm64, Node 24). Decoding inside pdf.js still needs about 6 to 9 bytes per pixel of an image. Thumbnails of pages with smaller images are unchanged; those with large images differ by resampling only, except that a page which shows a small part of a large image enlarged loses detail. `scripts/thumbnail-memory.ts` measures these cases.
+
 ## [0.2.3] - 2026-12-03
 
 ### Fixed
