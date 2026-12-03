@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import UTIF from "utif2";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderThumbnail, ThumbnailTooLargeError, type Thumbnail } from "./renderThumbnail";
 
 const sample = (name: string) => new Uint8Array(readFileSync(`samples/documents/${name}`));
@@ -37,6 +37,28 @@ async function pixels(thumbnail: Thumbnail) {
   };
 }
 
+/** A one-page PDF, 200 × 100 pt, with one line of black text in a standard font it does not embed. */
+function textPdf(baseFont: string) {
+  const content = "BT /F1 40 Tf 10 35 Td (Hamburg) Tj ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    `<< /Type /Font /Subtype /Type1 /BaseFont /${baseFont} >>`,
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((object, i) => {
+    const offset = pdf.length;
+    pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  pdf += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf);
+}
+
 const isRed = ([r, g, b]: number[]) => r > 200 && g < 60 && b < 60;
 const isBlue = ([r, g, b]: number[]) => r < 60 && g < 60 && b > 200;
 
@@ -52,6 +74,25 @@ describe("renderThumbnail", () => {
     expect(image.ink).toBeGreaterThan(0.005);
     expect(image.ink).toBeLessThan(0.5);
   });
+
+  it.each(["Helvetica", "Times-Roman", "Courier", "Symbol", "ZapfDingbats"])(
+    "draws text in the standard font %s, which the PDF does not embed, without fonts of the machine",
+    async (font) => {
+      // Stands for a machine without fonts: fillText is the only call that draws with them. pdf.js
+      // loads the same copy of the canvas library here, so the spy reaches its canvas.
+      const context = Object.getPrototypeOf(createCanvas(1, 1).getContext("2d")) as {
+        fillText(): void;
+      };
+      const fillText = vi.spyOn(context, "fillText").mockImplementation(() => {});
+      try {
+        const image = await pixels((await renderThumbnail(textPdf(font), { maxSize: 200 }))!);
+        expect(image.ink).toBeGreaterThan(0.03);
+        expect(fillText).not.toHaveBeenCalled();
+      } finally {
+        fillText.mockRestore();
+      }
+    },
+  );
 
   it("uses 1024 pixels by default", async () => {
     const thumbnail = await renderThumbnail(sample("annotated.pdf"));

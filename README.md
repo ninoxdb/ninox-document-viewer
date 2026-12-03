@@ -202,6 +202,9 @@ if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);
 - `maxPixels` (default 100 000 000, about 400 MB while decoding, up to three times as much for a TIFF) is the largest image
   that is decoded. It is checked on the
   image header before decoding, and a larger image throws `ThumbnailTooLargeError`. Damaged files throw too.
+- Text in a standard PDF font that the PDF does not embed (Helvetica, Times, Courier, Symbol, ZapfDingbats) is drawn with the
+  fonts that come with `pdfjs-dist`. Text in another font that the PDF does not embed needs a font of the machine and is
+  missing where there is none.
 - Rendering runs on the calling thread, and a crafted file can keep it busy for long. Servers that take files from users
   should call it in a worker thread or child process with a timeout.
 - Needs Node.js 22.23.4 or later and the optional dependency `@napi-rs/canvas`, which npm installs by default. The entry is an
