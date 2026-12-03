@@ -224,4 +224,54 @@ describe("renderThumbnail with images in a PDF page", () => {
     }
     expect(widths()).toEqual([100]);
   });
+
+  it("draws an image at its full size when making it smaller fails", async () => {
+    // The sums of one row of the smaller copy, 100 pixels of four values, are the only array of
+    // this type and length that the rendering asks for.
+    const Real = Float64Array;
+    let failed = 0;
+    vi.stubGlobal(
+      "Float64Array",
+      class extends Real {
+        constructor(length: number) {
+          if (length === 400) {
+            failed++;
+            throw new RangeError("out of memory");
+          }
+          super(length);
+        }
+      },
+    );
+    try {
+      const at = await thumbnailPixels(
+        imagePdf({ dict: image(400, 400, rgb), data: redBlue(400, 400) }),
+      );
+      expect(failed).toBe(1);
+      expect(isRed(at(10, 50))).toBe(true);
+      expect(isBlue(at(90, 50))).toBe(true);
+      expect(widths()).toEqual([400]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("draws a stencil mask at its full size when its smaller bitmap cannot be made", async () => {
+    // The first image data of the rendering is the one for the bitmap.
+    const createImageData = vi
+      .spyOn(context as unknown as { createImageData(): void }, "createImageData")
+      .mockImplementationOnce(() => {
+        throw new Error("no memory for the bitmap");
+      });
+    try {
+      const at = await thumbnailPixels(
+        pagePdf("1 0 0 rg q 100 0 0 100 0 0 cm /Im0 Do Q", "", [stencil(400)]),
+      );
+      expect(createImageData.mock.results[0].type).toBe("throw");
+      expect(isRed(at(10, 50))).toBe(true);
+      expect(isWhite(at(90, 50))).toBe(true);
+      expect(widths()).toEqual([400]);
+    } finally {
+      createImageData.mockRestore();
+    }
+  });
 });
