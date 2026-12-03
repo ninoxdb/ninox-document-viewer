@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { createCanvas, ImageData, loadImage, type Canvas } from "@napi-rs/canvas";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { getDocument, ImageKind } from "pdfjs-dist/legacy/build/pdf.mjs";
 import UTIF from "utif2";
 import { detectFileKind, detectImageFormat } from "../fileType";
 import { readImageSize } from "../image/imageSize";
@@ -93,6 +93,14 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
   try {
     const doc = await task.promise;
     const page = await doc.getPage(1);
+    // pdf.js draws every image through a canvas of the image's full size, about 8 bytes per image
+    // pixel. A thumbnail needs far fewer pixels, so large images are made smaller as they arrive
+    // from the parser. `objs.resolve` is not documented: should an update of pdf.js stop calling
+    // it, images are drawn at full size as before.
+    const { objs } = page;
+    const resolve = objs.resolve.bind(objs);
+    objs.resolve = (id, data) =>
+      resolve(id, id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, limits.maxSize) : data);
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({
       scale: limits.maxSize / Math.max(base.width, base.height),
@@ -117,6 +125,80 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
   } finally {
     await task.destroy();
   }
+}
+
+/** A decoded image as the parser of pdf.js hands it to its renderer. */
+interface PdfImage {
+  data?: Uint8Array | Uint8ClampedArray | null;
+  width: number;
+  height: number;
+  kind?: number;
+}
+
+/**
+ * Makes a decoded image of a PDF page smaller by averaging blocks of k × k pixels, with the
+ * largest whole k that keeps the longest side at `maxSize` or more.
+ *
+ * @returns The smaller image, or the given one when its longest side is below twice `maxSize` or
+ *   its format is not one of the three pixel formats of pdf.js.
+ */
+function shrinkPdfImage(image: PdfImage | null, maxSize: number): PdfImage | null {
+  if (!image?.data) return image;
+  const { data, width, height, kind } = image;
+  const k = Math.min(Math.floor(Math.max(width, height) / maxSize), width, height);
+  const gray = kind === ImageKind.GRAYSCALE_1BPP;
+  const alpha = kind === ImageKind.RGBA_32BPP;
+  const channels = alpha ? 4 : 3;
+  const stride = gray ? (width + 7) >> 3 : width * channels;
+  if (k < 2 || !(gray || alpha || kind === ImageKind.RGB_24BPP) || data.length < stride * height) {
+    return image;
+  }
+  // Up to k - 1 pixel columns and rows at the right and bottom edge are left out.
+  const w = Math.floor(width / k);
+  const h = Math.floor(height / k);
+  const out = new Uint8ClampedArray(w * h * channels);
+  const sums = new Float64Array(w * 4);
+  for (let y = 0; y < h; y++) {
+    sums.fill(0);
+    for (let sy = y * k; sy < (y + 1) * k; sy++) {
+      let p = sy * stride;
+      for (let x = 0, sx = 0; x < w; x++) {
+        const o = x * 4;
+        for (const end = sx + k; sx < end; sx++, p += channels) {
+          if (gray) {
+            // One bit per pixel, 1 is white.
+            sums[o] += (data[sy * stride + (sx >> 3)] >> (7 - (sx & 7))) & 1;
+          } else {
+            // Colours count by their opacity, so that transparent pixels do not tint the edges.
+            const a = alpha ? data[p + 3] : 1;
+            sums[o] += data[p] * a;
+            sums[o + 1] += data[p + 1] * a;
+            sums[o + 2] += data[p + 2] * a;
+            sums[o + 3] += a;
+          }
+        }
+      }
+    }
+    for (let x = 0, q = y * w * channels; x < w; x++, q += channels) {
+      const o = x * 4;
+      if (gray) {
+        out[q] = out[q + 1] = out[q + 2] = (sums[o] * 255) / (k * k);
+      } else {
+        const a = sums[o + 3] || 1;
+        out[q] = sums[o] / a;
+        out[q + 1] = sums[o + 1] / a;
+        out[q + 2] = sums[o + 2] / a;
+        if (alpha) out[q + 3] = sums[o + 3] / (k * k);
+      }
+    }
+  }
+  return {
+    ...image,
+    data: out,
+    width: w,
+    height: h,
+    kind: alpha ? ImageKind.RGBA_32BPP : ImageKind.RGB_24BPP,
+  };
 }
 
 async function renderImage(bytes: Uint8Array, limits: Limits): Promise<Thumbnail | null> {
