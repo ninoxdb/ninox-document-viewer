@@ -35,13 +35,13 @@
   "dependencies": {
     "@aiden0z/pptx-renderer": "^1.4.0",
     "@cantoo/pdf-lib": "^2.11.1",
-    "@codemirror/commands": "^6.11.1",
+    "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-go": "^6.0.1",
     "@codemirror/lang-java": "^6.0.2",
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-json": "^6.0.2",
-    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/lang-php": "^6.0.2",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-rust": "^6.0.2",
@@ -67,7 +67,7 @@
     "dxf-viewer": "1.0.51",
     "fflate": "^0.8.3",
     "highlight.js": "^11.12.0",
-    "lucide-react": "^1.61.0",
+    "lucide-react": "^1.77.0",
     "markdown-it": "^15.0.3",
     "pdfjs-dist": "^6.4.299",
     "utif2": "^4.1.0",
@@ -107,7 +107,7 @@
     "react-dom": ">=18"
   },
   "optionalDependencies": {
-    "@napi-rs/canvas": "^1.0.13"
+    "@napi-rs/canvas": "^1.2.0"
   },
   "main": "./dist/lib/nxdocviewer.js",
   "types": "./dist/types/index.d.ts",
