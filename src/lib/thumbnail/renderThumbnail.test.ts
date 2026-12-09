@@ -59,6 +59,74 @@ function textPdf(baseFont: string) {
   return new TextEncoder().encode(pdf);
 }
 
+/**
+ * A one-page PDF, 32 × 16 pt, filled by a stencil mask, as scanners write the text layer of a page.
+ * The mask holds the fax data of `g4.tif`: as it is (CCITT G4), or in a JBIG2 stream as a generic
+ * region in MMR coding.
+ */
+function maskPdf(filter: "JBIG2Decode" | "CCITTFaxDecode") {
+  const tiff = new Uint8Array(readFileSync("tests/fixtures/tiff/g4.tif"));
+  const [ifd] = UTIF.decode(tiff.buffer);
+  const offset = (ifd!.t273 as number[])[0]!;
+  const mmr = tiff.subarray(offset, offset + (ifd!.t279 as number[])[0]!);
+  const u32 = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const segment = (number: number, type: number, data: number[]) => [
+    ...u32(number),
+    type,
+    0, // refers to no other segment
+    1, // page 1
+    ...u32(data.length),
+    ...data,
+  ];
+  const jbig2 = new Uint8Array([
+    ...segment(0, 48, [...u32(32), ...u32(16), ...u32(0), ...u32(0), 0, 0, 0]), // page information
+    // Immediate generic region over the whole page, flag 1: MMR coding.
+    ...segment(1, 38, [...u32(32), ...u32(16), ...u32(0), ...u32(0), 0, 1, ...mmr]),
+    ...segment(2, 49, []), // end of page
+  ]);
+  const [mask, params] =
+    filter === "JBIG2Decode"
+      ? [jbig2, ""]
+      : [mmr, " /DecodeParms << /K -1 /Columns 32 /Rows 16 >>"];
+  const content = "0 g q 32 0 0 16 0 0 cm /Im1 Do Q";
+  const objects: (string | Uint8Array)[][] = [
+    ["<< /Type /Catalog /Pages 2 0 R >>"],
+    ["<< /Type /Pages /Kids [3 0 R] /Count 1 >>"],
+    [
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 32 16] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>",
+    ],
+    [`<< /Length ${content.length} >>\nstream\n${content}\nendstream`],
+    [
+      `<< /Type /XObject /Subtype /Image /Width 32 /Height 16 /ImageMask true /Filter /${filter}${params} /Length ${mask.length} >>\nstream\n`,
+      mask,
+      "\nendstream",
+    ],
+  ];
+  const parts: Uint8Array[] = [];
+  let length = 0;
+  const add = (part: string | Uint8Array) => {
+    const bytes = typeof part === "string" ? new TextEncoder().encode(part) : part;
+    parts.push(bytes);
+    length += bytes.length;
+  };
+  add("%PDF-1.4\n");
+  const offsets = objects.map((object, i) => {
+    const start = length;
+    add(`${i + 1} 0 obj\n`);
+    object.forEach(add);
+    add("\nendobj\n");
+    return start;
+  });
+  const xref = length;
+  add(
+    `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`,
+  );
+  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const pdf = new Uint8Array(length);
+  parts.reduce((at, part) => (pdf.set(part, at), at + part.length), 0);
+  return pdf;
+}
+
 const isRed = ([r, g, b]: number[]) => r > 200 && g < 60 && b < 60;
 const isBlue = ([r, g, b]: number[]) => r < 60 && g < 60 && b > 200;
 
@@ -91,6 +159,16 @@ describe("renderThumbnail", () => {
       } finally {
         fillText.mockRestore();
       }
+    },
+  );
+
+  it.each(["JBIG2Decode", "CCITTFaxDecode"] as const)(
+    "draws a stencil mask in %s, the text layer of many scanned PDFs",
+    async (filter) => {
+      const image = await pixels((await renderThumbnail(maskPdf(filter), { maxSize: 64 }))!);
+      // The stencil paints where the mask is 0, the white half of the fax image.
+      expect(image.at(8, 16).every((channel) => channel > 215)).toBe(true);
+      expect(image.at(56, 16).every((channel) => channel < 40)).toBe(true);
     },
   );
 
