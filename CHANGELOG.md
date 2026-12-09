@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The package is licensed under MIT (copyright Ninox Software GmbH). `LICENSE` is included in the package.
+- The package is published with public access. Releases use npm trusted publishing with provenance instead of a token.
+- Contributions need a DCO sign-off (`git commit -s`), checked on every pull request.
+
 ## [0.2.5] - 2026-12-09
 
 ### Fixed

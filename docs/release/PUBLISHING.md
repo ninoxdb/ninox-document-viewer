@@ -1,51 +1,39 @@
-# Making the repository public (MIT)
+# Releasing and making the repository public
 
-The repository is private and `package.json` says `"license": "UNLICENSED"`.
-Do not change the licence or make the repository public until the open items below are closed and management has
-approved the release. Restricted releases to npmjs.com are described at the end.
+The licence is MIT (`LICENSE`). Releases go to npmjs.com as `@ninox/nx-document-viewer` with public access.
 
-## Before going public
+## Open before the repository is made public
 
-1. Written approval of the MIT licence and of the copyright holder line (management, legal).
-2. Copy `docs/release/LICENSE-MIT.draft` to `LICENSE`, fill in `<YEAR>` and `<COPYRIGHT HOLDER>`, and set
-   `"license": "MIT"` in `package.json`.
-3. Replace `<SECURITY_CONTACT>` in `SECURITY.md` with the approved reporting channel.
-4. Decide the contribution rules (CLA or DCO) and complete `CONTRIBUTING.md`.
-5. Run a secret scan over the whole history and the working tree (for example `gitleaks detect`).
-6. Re-check `THIRD_PARTY_NOTICES.md` against `npm ls --omit=dev --all`: the Apache-2.0 packages need their
-   LICENSE and NOTICE files, MPL-2.0 packages (`dxf-viewer`, `mtx-decompressor`) their licence text, the OFL fonts
-   their licence, and `jszip` is used under MIT.
-7. Review the samples in `samples/` and `tests/fixtures/` for redistribution rights.
-8. Set up branch protection, required reviews and CODEOWNERS (team handle to be named by the owner).
+1. `SECURITY.md`: replace `<SECURITY_CONTACT>` with the approved reporting channel for external reports, or enable
+   GitHub private vulnerability reporting and name it there.
+2. Run a secret scan over the whole history and the working tree (`gitleaks detect`), including the pull request
+   refs: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`. Read the pull request texts and comments
+   as well; they become public with the repository and are not part of Git.
+3. Decide the CODEOWNERS team and add `.github/CODEOWNERS`.
+4. Set up the trusted publisher for `@ninox/nx-document-viewer` on npmjs.com (package settings, repository
+   `ninoxdb/nx-document-viewer`, workflow `ci.yml`). Without it the `publish` job fails.
+5. Re-check `THIRD_PARTY_NOTICES.md` after the last dependency change (`npm ls --omit=dev --all`).
 
-## Publishing
+## Making the repository public (admin)
 
-1. Remove `publishConfig` from `package.json` (or point it at `https://registry.npmjs.org` with `access: public`)
-   and drop the scope if the public name differs.
-2. Publish from CI only, with provenance (`npm publish --provenance --access public`) and a token from the CI
-   secret store. Never put a token in the repository, a ticket or a chat.
-3. Make the repository public in the GitHub settings.
+1. Run the secret scan and `npm run check` once more on `main`.
+2. Make the repository public in the GitHub settings.
+3. Turn on branch protection or a ruleset for `main` (required reviews, required checks `check`, `compat`, `e2e`,
+   `DCO`), secret scanning with push protection, Dependabot alerts and security updates, and private vulnerability
+   reporting.
+4. Settings, Pages: source "GitHub Actions". Run the `Project page` workflow once, then add
+   `push: { branches: [main] }` to its `on:` block so the site updates on every merge.
+5. Set the repository description, topics and homepage (the Pages URL).
 
-## Restricted release (npmjs.com, scope @ninox)
+## Releasing a version
 
-`package.json` has no `"private"` flag and `publishConfig` points at `https://registry.npmjs.org/` with
-`access: restricted`, so a publish stays limited to the `ninox` npm organisation's members and teams. Restricted
-scoped packages need a paid npm plan. Changing `access` to `public` is the public release above.
+Bump `version` in `package.json` and `CHANGELOG.md`, merge to `main`, then tag and push `vX.Y.Z` (the tag must
+match the version). The `publish` job in `.github/workflows/ci.yml` builds the library and runs
+`npm publish --provenance --access public` through trusted publishing (OIDC). There is no npm token in the
+repository or its secrets. Do not publish from a laptop.
 
-Release: bump `version` in `package.json`, merge to `main`, then tag and push `vX.Y.Z` (the tag must match the
-version). The `publish` job in `.github/workflows/ci.yml` builds and runs `npm publish` with the repository secret
-`NPM_TOKEN` (an npm token with publish rights on `@ninox`). Do not publish from a laptop. npm provenance is not
-used here (it needs a public repository).
+Consumers install with `npm install @ninox/nx-document-viewer`. No `.npmrc` is needed.
 
-Consumers need read access to the package and an npm token with read rights. The `@ninox` scope resolves to
-npmjs.com by default, so the `.npmrc` needs only the auth line (no token in the file):
+## Contributions
 
-```
-//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-Locally `NODE_AUTH_TOKEN` is kept in the system keychain or password manager. In CI it is a repository secret.
-
-## Staying private
-
-Nothing more to do. Do not change `"license"` or make the repository public without the approval listed above.
+Pull requests need a `Signed-off-by` line on every commit (DCO, see `CONTRIBUTING.md`). The `DCO` workflow checks it.

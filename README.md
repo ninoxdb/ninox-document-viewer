@@ -230,3 +230,9 @@ if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);
 - HEIC/HEIF opens only in browsers that decode it natively (Safari). Other browsers show a hint.
 - PDF/A export makes the structure and everything the viewer adds conformant; content already in the source
   (e.g. non-embedded fonts) can't be repaired and is reported as a warning.
+
+## Licence
+
+[MIT](LICENSE), copyright Ninox Software GmbH. Third-party packages keep their own licences, see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Contributions need a DCO sign-off, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
