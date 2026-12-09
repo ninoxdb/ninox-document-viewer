@@ -20,7 +20,9 @@ export interface ThumbnailOptions {
   /**
    * Largest image the function decodes, in pixels (width × height). Default 100 000 000, which
    * needs about 400 MB while decoding and up to three times as much for a TIFF. Also limits
-   * images embedded in a PDF page.
+   * images embedded in a PDF page, by the size their PDF dictionary declares. A JBIG2 image can
+   * declare a larger page inside its own data, which pdf.js decodes up to about 50 000 × 50 000
+   * pixels and roughly 250 MB more memory, whatever this limit is.
    */
   maxPixels?: number;
 }
@@ -94,8 +96,8 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     // the machine, and is missing where there are none.
     standardFontDataUrl: `${pdfjsDir}standard_fonts/`,
     cMapUrl: `${pdfjsDir}cmaps/`,
-    // pdf.js decodes JBIG2 and JPEG 2000 images only with these files. Without them it skips such
-    // images, for example the text layer of many scanned PDFs.
+    // pdf.js decodes JBIG2, CCITT fax and JPEG 2000 images only with these files. Without them it
+    // skips such images, for example the text layer of many scanned PDFs.
     wasmUrl: `${pdfjsDir}wasm/`,
     verbosity: 0,
   });

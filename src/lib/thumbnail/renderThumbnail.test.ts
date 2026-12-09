@@ -60,10 +60,11 @@ function textPdf(baseFont: string) {
 }
 
 /**
- * A one-page PDF, 32 × 16 pt, filled by a stencil mask in JBIG2, as scanners write the text layer
- * of a page. The JBIG2 stream holds the fax data of `g4.tif` as a generic region in MMR coding.
+ * A one-page PDF, 32 × 16 pt, filled by a stencil mask, as scanners write the text layer of a page.
+ * The mask holds the fax data of `g4.tif`: as it is (CCITT G4), or in a JBIG2 stream as a generic
+ * region in MMR coding.
  */
-function jbig2Pdf() {
+function maskPdf(filter: "JBIG2Decode" | "CCITTFaxDecode") {
   const tiff = new Uint8Array(readFileSync("tests/fixtures/tiff/g4.tif"));
   const [ifd] = UTIF.decode(tiff.buffer);
   const offset = (ifd!.t273 as number[])[0]!;
@@ -83,6 +84,10 @@ function jbig2Pdf() {
     ...segment(1, 38, [...u32(32), ...u32(16), ...u32(0), ...u32(0), 0, 1, ...mmr]),
     ...segment(2, 49, []), // end of page
   ]);
+  const [mask, params] =
+    filter === "JBIG2Decode"
+      ? [jbig2, ""]
+      : [mmr, " /DecodeParms << /K -1 /Columns 32 /Rows 16 >>"];
   const content = "0 g q 32 0 0 16 0 0 cm /Im1 Do Q";
   const objects: (string | Uint8Array)[][] = [
     ["<< /Type /Catalog /Pages 2 0 R >>"],
@@ -92,8 +97,8 @@ function jbig2Pdf() {
     ],
     [`<< /Length ${content.length} >>\nstream\n${content}\nendstream`],
     [
-      `<< /Type /XObject /Subtype /Image /Width 32 /Height 16 /ImageMask true /Filter /JBIG2Decode /Length ${jbig2.length} >>\nstream\n`,
-      jbig2,
+      `<< /Type /XObject /Subtype /Image /Width 32 /Height 16 /ImageMask true /Filter /${filter}${params} /Length ${mask.length} >>\nstream\n`,
+      mask,
       "\nendstream",
     ],
   ];
@@ -157,12 +162,15 @@ describe("renderThumbnail", () => {
     },
   );
 
-  it("draws a JBIG2 stencil mask, the text layer of many scanned PDFs", async () => {
-    const image = await pixels((await renderThumbnail(jbig2Pdf(), { maxSize: 64 }))!);
-    // The stencil paints where the mask is 0, the white half of the fax image.
-    expect(image.at(8, 16).every((channel) => channel > 215)).toBe(true);
-    expect(image.at(56, 16).every((channel) => channel < 40)).toBe(true);
-  });
+  it.each(["JBIG2Decode", "CCITTFaxDecode"] as const)(
+    "draws a stencil mask in %s, the text layer of many scanned PDFs",
+    async (filter) => {
+      const image = await pixels((await renderThumbnail(maskPdf(filter), { maxSize: 64 }))!);
+      // The stencil paints where the mask is 0, the white half of the fax image.
+      expect(image.at(8, 16).every((channel) => channel > 215)).toBe(true);
+      expect(image.at(56, 16).every((channel) => channel < 40)).toBe(true);
+    },
+  );
 
   it("uses 1024 pixels by default", async () => {
     const thumbnail = await renderThumbnail(sample("annotated.pdf"));
