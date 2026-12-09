@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `renderThumbnail`: images in JBIG2 or JPEG 2000 inside a PDF were left out, because pdf.js decodes them only with its WebAssembly decoders and was not told where they are. Many scanners store the text of a page as a JBIG2 mask over a faint background image, so their thumbnails showed the background without the text. pdf.js now loads the decoders from the installed `pdfjs-dist`, only when a document needs them.
+
 ## [0.2.4] - 2026-12-03
 
 ### Changed

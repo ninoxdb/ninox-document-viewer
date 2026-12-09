@@ -48,8 +48,8 @@ export class ThumbnailTooLargeError extends Error {
 type Limits = Required<ThumbnailOptions>;
 
 // The folder of the pdf.js that the import above loads, wherever the package manager put it. It
-// reads from there, as file paths that must end in a slash, only the font and character map
-// files a document needs.
+// reads from there, as file paths that must end in a slash, only the font, character map and
+// image decoder files a document needs.
 const pdfjsDir = fileURLToPath(
   new URL("../../", import.meta.resolve("pdfjs-dist/legacy/build/pdf.mjs")),
 );
@@ -94,6 +94,9 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     // the machine, and is missing where there are none.
     standardFontDataUrl: `${pdfjsDir}standard_fonts/`,
     cMapUrl: `${pdfjsDir}cmaps/`,
+    // pdf.js decodes JBIG2 and JPEG 2000 images only with these files. Without them it skips such
+    // images, for example the text layer of many scanned PDFs.
+    wasmUrl: `${pdfjsDir}wasm/`,
     verbosity: 0,
   });
   try {
