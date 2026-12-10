@@ -1271,14 +1271,14 @@ export class ViewerController {
 
   /**
    * The open PDF does not allow printing (sign-record PR1): pdf.js flag PRINT (4) is missing. Only
-   * that flag counts; low-resolution-only printing is printing (D17).
+   * that flag counts; low-resolution-only printing is printing (D17). Host prop `allowPrint={false}`
+   * denies it in every mode.
    */
   printDenied(): boolean {
     const source = this.firstSource();
+    const { allowPrint, mode } = this.store.getState();
     return (
-      this.store.getState().mode === "pdf" &&
-      !!source?.permissions &&
-      !source.permissions.includes(4)
+      !allowPrint || (mode === "pdf" && !!source?.permissions && !source.permissions.includes(4))
     );
   }
 

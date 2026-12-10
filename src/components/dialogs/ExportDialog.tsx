@@ -36,14 +36,14 @@ function ExportForm() {
   const current = useViewerState((s) => s.currentPage);
   const fileName = useViewerState((s) => s.fileName);
   const author = useViewerState((s) => s.settings.author);
-  // Images default to their own format at original size; documents to PDF.
+  // Images default to their own format at original size; documents (or printing denied) to PDF.
   const firstSource = doc.pages[0]?.source;
   const imageMime =
     mode === "image" && firstSource?.kind === "image"
       ? runtime.sources.get(firstSource.sourceKey)?.mimeType
       : undefined;
   const [format, setFormat] = useState<Format>(
-    imageMime === "image/jpeg" ? "jpeg" : imageMime ? "png" : "pdf",
+    controller.printDenied() || !imageMime ? "pdf" : imageMime === "image/jpeg" ? "jpeg" : "png",
   );
   const [name, setName] = useState("");
   const [version, setVersion] = useState<PdfVersion>("1.7");
