@@ -105,6 +105,8 @@ head in both themes), `appName` (product name above the file name in the title b
 `saveOnClose` (the host saves on `onClose`: shows the setting "When closing with unsaved changes"), `onDiscard` (close
 without any write; with `saveOnClose` the viewer asks Save / Don't save / Cancel on a close with unsaved changes and offers
 "Close without saving…"), `languageFixed` (see below), `onDownloadOriginal`, `allowSave`,
+`allowPrint` (default `true`; `false` hides Print, blocks Ctrl/Cmd+P and PNG/JPEG export in every mode; a UI control,
+not a security boundary: the browser menu, screenshots and PDF export via `allowSave` remain host concerns),
 `onFullscreenChange` (shows the full-screen toggle and reports its state), `storage`
 (`KeyValueStore` or `"memory"`), `workspaceStamps` (`{ canManage }`: shared stamps under the storage key
 `library:workspace-stamps`; `canManage` creates, deletes, exports and imports them; a rejected write of that key shows an

@@ -254,6 +254,11 @@ export interface NxDocViewerProps {
   /** Offers save, export and download actions (default `true`). */
   allowSave?: boolean;
   /**
+   * Offers printing and PNG/JPEG export (default `true`). A UI control, not a security boundary:
+   * the browser menu, screenshots and PDF export (`allowSave`) are not affected.
+   */
+  allowPrint?: boolean;
+  /**
    * The host saves page, attachment and form changes by replacing the whole PDF (spec-hardening
    * D-6; default `false`). The viewer then confirms changes that invalidate signatures, flatten
    * foreign annotations or delete annotations, and disables those tools where the PDF cannot be
@@ -477,6 +482,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
       onDiscard,
       onDownloadOriginal,
       allowSave = true,
+      allowPrint = true,
       structuralSave = false,
       storage,
       platform,
@@ -641,6 +647,7 @@ export const NxDocViewer = forwardRef<NxDocViewerHandle, NxDocViewerProps>(
     }, [author, store, storageReady]);
 
     useEffect(() => store.setState({ readOnly }), [store, readOnly]);
+    useEffect(() => store.setState({ allowPrint }), [store, allowPrint]);
     useEffect(
       () => store.setState({ structuralSave: structuralSave ? "on" : file ? "off" : "none" }),
       [store, structuralSave, file],

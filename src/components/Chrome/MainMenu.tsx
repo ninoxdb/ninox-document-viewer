@@ -30,7 +30,7 @@ export function MainMenu({ className }: { className?: string }) {
   // Re-evaluated on every store change, so edits enable it while the menu is shown (CL3).
   const discardable = useViewerState(() => canDiscard());
   const hasMode = useViewerState((s) => s.mode !== null);
-  const printable = useViewerState((s) => canPrint(s.mode, controller.platform));
+  const printable = useViewerState((s) => s.allowPrint && canPrint(s.mode, controller.platform));
   const flattenable = useViewerState((s) => s.mode === "pdf" || s.mode === "image");
   // Text files change too once the host stores them, so they get manual versions (LT17).
   const versionable = useViewerState(

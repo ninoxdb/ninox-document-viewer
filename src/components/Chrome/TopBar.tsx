@@ -28,6 +28,7 @@ export function TopBar() {
   const fileName = useViewerState((s) => s.fileName);
   const dirty = useViewerState(selectDirty);
   const mode = useViewerState((s) => s.mode);
+  const allowPrint = useViewerState((s) => s.allowPrint);
   const printBlocked = usePrintBlockReason();
   const leftOpen = useViewerState((s) => s.settings.leftSidebar.open);
   const rightOpen = useViewerState((s) => s.settings.rightSidebar.open);
@@ -92,7 +93,7 @@ export function TopBar() {
             onClick={onDownloadOriginal}
           />
         )}
-        {canPrint(mode, controller.platform) && (
+        {allowPrint && canPrint(mode, controller.platform) && (
           <IconButton
             label={t("print")}
             shortcut="Ctrl+P"

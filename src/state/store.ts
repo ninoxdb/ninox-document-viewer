@@ -188,6 +188,8 @@ export interface ViewerState {
   isMobile: boolean;
   /** Host prop `readOnly`: document changes are refused (see `commit`). */
   readOnly: boolean;
+  /** Host prop `allowPrint`: false denies printing and image export in every mode. */
+  allowPrint: boolean;
   /** Host props `author` and `authorId`: the user whose annotations may be changed. */
   identity: ViewerIdentity;
   /** Host prop `structuralSave` (D-6): whether page, attachment and form changes are gated. */
@@ -371,6 +373,7 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     toasts: [],
     isMobile: false,
     readOnly: false,
+    allowPrint: true,
     identity: {},
     structuralSave: "none",
     structuralInputs: null,
