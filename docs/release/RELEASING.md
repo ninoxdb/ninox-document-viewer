@@ -13,14 +13,15 @@ Trusted publishing needs a trusted publisher entry on npmjs.com for `@ninox/nino
 
 ## First publish (exception)
 
-npm cannot configure a trusted publisher for a package that is not on the registry yet, so the first version is published by hand. Order:
+npm cannot configure a trusted publisher for a package that is not on the registry yet, so the first publish is by hand. To keep provenance for the first real release, publish a placeholder by hand and let CI publish `0.3.0`. Order:
 
 1. Merge to `main` and make the repository public (provenance needs a public repository).
-2. Publish once from a laptop, logged in with `npm login --auth-type=web` and 2FA. No token, no `.npmrc` with credentials. This version has no provenance.
+2. Publish a placeholder `0.0.1` from a laptop, logged in with `npm login --auth-type=web` and 2FA. No token, no `.npmrc` with credentials. The placeholder is a folder outside the repository with a `package.json` (`name`, `version` `0.0.1`, `license` `MIT`, `repository`, `publishConfig.access` `public`, `files` `["LICENSE", "README.md"]`), a `README.md` saying that it contains no code and the first release is `0.3.0`, and a copy of `LICENSE`. Run `npm publish --dry-run --access public` first, then `npm publish --access public`. It has no code and no provenance.
 3. Add the trusted publisher on npmjs.com (see above).
-4. Push the next tag so that `ci.yml` publishes with provenance. npm drops a trusted publisher that has had no CI publish for about 48 hours (reported in community issues, not confirmed in the npm documentation).
+4. Push the tag `v0.3.0` so that `ci.yml` publishes the real release with provenance. npm drops a trusted publisher that has had no CI publish for about 48 hours (reported in community issues, not confirmed in the npm documentation).
+5. Optional: `npm deprecate @ninox/ninox-document-viewer@0.0.1 "Placeholder, use 0.3.0 or later"`.
 
-The hand-published version cannot be published again, so the next version must be higher. Agree the approach with IT before step 2.
+The hand-published version cannot be published again, so every later version must be higher than `0.0.1`. Publishing the real `0.3.0` by hand instead works too, but then `0.3.0` has no provenance and the first CI publish needs `0.3.1`. Agree the approach with IT before step 2.
 
 Consumers install with `npm install @ninox/ninox-document-viewer`. No `.npmrc` is needed.
 
