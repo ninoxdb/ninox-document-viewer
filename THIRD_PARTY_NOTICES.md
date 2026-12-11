@@ -189,7 +189,29 @@ the same texts. These assets are separate works with their own licences; they ar
 | `iccs`           | ICC colour profile (1 `.icc` file) | CC0-1.0                                            | `iccs/LICENSE`                                                        |
 
 `@pdf-lib/fontkit` has no licence file in its npm package. `scripts/third-party-licenses.mjs` adds the MIT text of
-the upstream project (foliojs/fontkit, Copyright (c) 2014-present Devon Govett) to `THIRD_PARTY_LICENSES.txt`.
+the upstream project (foliojs/fontkit, Copyright (c) 2014-present Devon Govett) to `THIRD_PARTY_LICENSES.txt`. The npm
+package is a fork maintained by Andrew Dillon that publishes no copyright notice of its own; the line above is the one of
+the upstream project.
+
+`@pdf-lib/fontkit` ships a prebuilt `dist/fontkit.es.js` in which rollup inlined its devDependencies. Their code is in
+`nxdocviewer.js` although none of them is a dependency of this package; they are not in the tables above. Checked with
+the source map of the build (2026-12-11): at least part of each of them is in the build. The versions are the ranges
+the fork declares, not the versions it built with.
+
+| Inlined library                                                                       | Licence      | Copyright line (from)                                    |
+| ------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------- |
+| `@pdf-lib/restructure`, `@pdf-lib/brotli`, `unicode-trie`, `dfa`                      | MIT          | none: no licence file, `package.json` says MIT           |
+| Google Brotli decoder (in `@pdf-lib/brotli`)                                          | Apache-2.0   | Copyright 2013 Google Inc. (source headers)              |
+| `@pdf-lib/unicode-properties`                                                         | MIT          | Copyright 2018 (licence file)                            |
+| `tiny-inflate`, `clone`, `deep-equal`, `base64-arraybuffer`, `iconv-lite`             | MIT          | licence files                                            |
+| `buffer`, `base64-js`, `process-es6`                                                  | MIT          | licence files                                            |
+| `ieee754` (in `buffer`)                                                               | BSD-3-Clause | Fair Oaks Labs, Inc. (licence file)                      |
+| `inherits`                                                                            | ISC          | Isaac Z. Schlueter (licence file)                        |
+| Node shims `events`, `stream`, `string_decoder`, `util` (rollup-plugin-node-builtins) | MIT          | Joyent, Inc. and other Node contributors (source header) |
+
+`scripts/third-party-licenses.mjs` writes these texts into `THIRD_PARTY_LICENSES.txt` under `@pdf-lib/fontkit`: the
+standard MIT text with the holder line of each package. Not checked: whether `unicode-trie` and `dfa` (and the upstream
+projects of `@pdf-lib/restructure` and `@pdf-lib/brotli`) state a copyright line anywhere; their npm packages have none.
 
 Development-only tools (not shipped) include Vite, Vitest, Playwright (Apache-2.0), `@axe-core/playwright`
 (MPL-2.0) and, for PDF/A validation, veraPDF (GPL-3.0/MPL-2.0, downloaded into `.tools/` by `scripts/verapdf.sh`, never bundled).
