@@ -34,3 +34,7 @@ updates:
       timezone: Europe/Berlin
     cooldown:
       default-days: 7
+    # init and analyze must run the same codeql-action version, so update them together.
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action/*"]
