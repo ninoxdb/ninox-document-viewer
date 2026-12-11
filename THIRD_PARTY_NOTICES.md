@@ -9,7 +9,7 @@ Generated from the production dependencies (originally `pnpm licenses list --pro
 `@cantoo/pdf-lib` (the package still lists the original project's `https://pdf-lib.js.org`) with the fork repository.
 
 _Maintained_ and _Last release_ were checked by hand on 2026-10-23 against the npm registry and the source
-repository (`@codemirror/merge` checked 2026-11-08), and are not produced by the command above. _Last release_ is the publish date of the package's newest
+repository (`@codemirror/merge` checked 2026-11-08; the rows of `@codemirror/commands`, `lang-markdown`, `merge`, `view` and `lucide-react` updated 2026-12-11), and are not produced by the command above. _Last release_ is the publish date of the package's newest
 npm version, not of the version we ship. _Maintained_:
 
 - **Yes**: a release within the last 24 months, or part of an actively released project (CodeMirror/Lezer), and
@@ -24,14 +24,14 @@ npm version, not of the version we ship. _Maintained_:
 | @aiden0z/pptx-renderer       | 1.4.0        | Apache-2.0                                         | https://github.com/aiden0z/pptx-renderer#readme         | Yes            | 2026-10-18   |
 | @cantoo/pdf-lib              | 2.11.1       | MIT                                                | https://github.com/cantoo-scribe/pdf-lib                | Yes            | 2026-09-15   |
 | @codemirror/autocomplete     | 6.20.4       | MIT                                                | https://github.com/codemirror/autocomplete              | Yes            | 2026-10-19   |
-| @codemirror/commands         | 6.11.1       | MIT                                                | https://github.com/codemirror/commands                  | Yes            | 2026-09-15   |
+| @codemirror/commands         | 6.11.2       | MIT                                                | https://github.com/codemirror/commands                  | Yes            | 2026-11-25   |
 | @codemirror/lang-css         | 6.3.1        | MIT                                                | https://github.com/codemirror/lang-css#readme           | Yes            | 2024-11-26   |
 | @codemirror/lang-go          | 6.0.1        | MIT                                                | https://github.com/codemirror/lang-go#readme            | Yes            | 2024-05-29   |
 | @codemirror/lang-html        | 6.4.12       | MIT                                                | https://github.com/codemirror/lang-html                 | Yes            | 2026-08-04   |
 | @codemirror/lang-java        | 6.0.2        | MIT                                                | https://github.com/codemirror/lang-java#readme          | Yes            | 2025-06-19   |
 | @codemirror/lang-javascript  | 6.2.5        | MIT                                                | https://github.com/codemirror/lang-javascript#readme    | Yes            | 2026-03-02   |
 | @codemirror/lang-json        | 6.0.2        | MIT                                                | https://github.com/codemirror/lang-json#readme          | Yes            | 2025-06-19   |
-| @codemirror/lang-markdown    | 6.5.2        | MIT                                                | https://github.com/codemirror/lang-markdown             | Yes            | 2026-08-04   |
+| @codemirror/lang-markdown    | 6.5.3        | MIT                                                | https://github.com/codemirror/lang-markdown             | Yes            | 2026-11-28   |
 | @codemirror/lang-php         | 6.0.2        | MIT                                                | https://github.com/codemirror/lang-php#readme           | Yes            | 2025-06-19   |
 | @codemirror/lang-python      | 6.2.1        | MIT                                                | https://github.com/codemirror/lang-python#readme        | Yes            | 2025-05-14   |
 | @codemirror/lang-rust        | 6.0.2        | MIT                                                | https://github.com/codemirror/lang-rust#readme          | Yes            | 2025-06-19   |
@@ -40,11 +40,11 @@ npm version, not of the version we ship. _Maintained_:
 | @codemirror/lang-yaml        | 6.1.3        | MIT                                                | https://github.com/codemirror/lang-yaml#readme          | Yes            | 2026-03-24   |
 | @codemirror/language         | 6.13.1       | MIT                                                | https://github.com/codemirror/language                  | Yes            | 2026-10-07   |
 | @codemirror/legacy-modes     | 6.5.5        | MIT                                                | https://github.com/codemirror/legacy-modes              | Yes            | 2026-10-07   |
-| @codemirror/merge            | 6.12.3       | MIT                                                | https://github.com/codemirror/merge                     | Yes            | 2026-10-19   |
+| @codemirror/merge            | 6.13.0       | MIT                                                | https://github.com/codemirror/merge                     | Yes            | 2026-11-25   |
 | @codemirror/lint             | 6.9.8        | MIT                                                | https://github.com/codemirror/lint                      | Yes            | 2026-06-09   |
 | @codemirror/state            | 6.7.6        | MIT                                                | https://github.com/codemirror/state                     | Yes            | 2026-09-22   |
 | @codemirror/streamparser     | 6.0.0        | MIT                                                | https://github.com/codemirror/streamparser              | Yes            | 2026-10-07   |
-| @codemirror/view             | 6.43.15      | MIT                                                | https://github.com/codemirror/view                      | Yes            | 2026-10-19   |
+| @codemirror/view             | 6.44.2       | MIT                                                | https://github.com/codemirror/view                      | Yes            | 2026-12-10   |
 | @dimforge/rapier3d-compat    | 0.12.0       | Apache-2.0                                         | https://rapier.rs                                       | Yes, old major | 2026-09-25   |
 | @fontsource/caveat           | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/caveat                     | Yes            | 2026-11-17   |
 | @fontsource/dancing-script   | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/dancing-script             | Yes            | 2026-11-17   |
@@ -94,7 +94,7 @@ npm version, not of the version we ship. _Maintained_:
 | lie                          | 3.3.0        | MIT                                                | https://github.com/calvinmetcalf/lie#readme             | No             | 2018-03-06   |
 | linkify-it                   | 6.1.0        | MIT                                                | https://github.com/markdown-it/linkify-it#readme        | Yes            | 2026-07-22   |
 | loglevel                     | 1.9.2        | MIT                                                | https://github.com/pimterry/loglevel                    | Yes            | 2024-09-06   |
-| lucide-react                 | 1.73.0       | ISC                                                | https://lucide.dev                                      | Yes            | 2026-10-21   |
+| lucide-react                 | 1.82.0       | ISC                                                | https://lucide.dev                                      | Yes            | 2026-12-11   |
 | markdown-it                  | 15.0.3       | MIT                                                | https://github.com/markdown-it/markdown-it#readme       | Yes            | 2026-10-16   |
 | mdurl                        | 2.1.0        | MIT                                                | https://github.com/markdown-it/mdurl#readme             | Yes            | 2026-07-22   |
 | meshoptimizer                | 1.1.1        | MIT                                                | https://github.com/zeux/meshoptimizer                   | Yes            | 2026-09-25   |
@@ -157,8 +157,8 @@ version.
 
 `@napi-rs/canvas` (MIT) is an optional Node-only dependency of pdf.js and of the Node.js entry (`renderThumbnail`); it is not part of
 the browser bundle and is not listed above. npm installs its prebuilt binary as a package of its own. The binary links Skia
-(BSD-3-Clause) and further libraries; the `sbom.cdx.json` of each platform package lists them (138 entries, checked for
-`@napi-rs/canvas-darwin-arm64` 1.1.1 on 2026-11-27): MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, libpng-2.0, IJG, ICU,
+(BSD-3-Clause) and further libraries; the `sbom.cdx.json` of each platform package lists them (144 entries, checked for
+`@napi-rs/canvas-darwin-arm64` 1.2.1 on 2026-12-11): MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, libpng-2.0, IJG, ICU,
 Unicode-3.0 and FTL (FreeType), plus four MPL-2.0 Rust crates (`cssparser`, `cssparser-macros`, `dtoa-short`, `selectors`;
 file-level copyleft, unmodified). No GPL, LGPL or AGPL entry. Nine entries have no licence field there: the binary and its
 `canvas` crate, `skia-fontations`, and the build tools `anstyle`, `clap`, `clap_builder`, `clap_lex`, `cxxbridge-cmd` and
