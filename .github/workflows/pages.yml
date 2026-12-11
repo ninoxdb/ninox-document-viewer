@@ -1,8 +1,9 @@
 name: Project page
 
-# Manual until the repository is public (GitHub Pages needs a public repo or a paid plan).
-# After going public, add `push: { branches: [main] }` to publish on every merge.
+# Publishes on every merge to main, and on demand. Needs Settings > Pages > Source: GitHub Actions.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
