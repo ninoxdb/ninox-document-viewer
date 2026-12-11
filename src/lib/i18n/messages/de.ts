@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** German messages. */
 export const de: Messages = {
-  appName: "NxDocViewer",
+  appName: "NinoxDocumentViewer",
   open: "Öffnen",
   openFile: "Datei öffnen",
   save: "Speichern",

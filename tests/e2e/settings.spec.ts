@@ -4,7 +4,7 @@ import { storedSettings, writeStoredSettings } from "./support/storage";
 import { expect, test } from "./fixtures";
 import type { ViewerPage } from "./pages/ViewerPage";
 
-/** Background of the document area (`--nx-canvas`) per design and theme. */
+/** Background of the document area (`--ndv-canvas`) per design and theme. */
 const CANVAS = {
   classicLight: "rgb(231, 234, 242)",
   classicDark: "rgb(15, 18, 24)",
@@ -130,7 +130,7 @@ test.describe("settings", () => {
       .getByRole("combobox", { name: "Language" })
       .selectOption({ label: "English (UK)" });
     await dialog.getByRole("button", { name: "Done" }).click();
-    await expect(page.locator(".nxdv")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator(".ndv")).toHaveAttribute("lang", "en-GB");
     await viewer.openDocument(files.text, 3);
     await expect(viewer.pagesPanelButton("Rotate anticlockwise")).toBeVisible();
   });
@@ -289,7 +289,7 @@ test.describe("regional language from the browser", () => {
   test("starts Canadian French browsers in French", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Déposez un document ici" })).toBeVisible();
-    await expect(page.locator(".nxdv")).toHaveAttribute("lang", "fr-FR");
+    await expect(page.locator(".ndv")).toHaveAttribute("lang", "fr-FR");
     await page.getByRole("banner").getByRole("button", { name: "Paramètres" }).click();
     await expect(page.getByRole("dialog", { name: "Paramètres" })).toBeVisible();
     await expectNoSeriousA11yViolations(page, "dialog[open]");

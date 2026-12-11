@@ -11,7 +11,7 @@ test.describe("opening documents", () => {
     await expect(viewer.openFileButton).toBeVisible();
     await expect(page.getByRole("heading", { name: "Try a sample" })).toBeVisible();
     // Not getByRole("region"): with it, Firefox crashes the page when axe runs on the same page.
-    const formats = page.locator(".nxdv-formats");
+    const formats = page.locator(".ndv-formats");
     await expect(formats.getByText(".pdf", { exact: true })).toBeVisible();
     await expect(formats.getByText(".docx", { exact: true })).toBeVisible();
     await expect(formats.getByText(".pptx", { exact: true })).toBeVisible();

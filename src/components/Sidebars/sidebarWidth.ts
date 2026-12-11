@@ -4,7 +4,7 @@ export type Side = "left" | "right";
 
 const BOUNDS: Record<Side, [number, number]> = { left: [160, 480], right: [240, 560] };
 export const SETTING = { left: "leftSidebarWidth", right: "rightSidebarWidth" } as const;
-export const CSS_VAR = { left: "--nx-left-w", right: "--nx-right-w" } as const;
+export const CSS_VAR = { left: "--ndv-left-w", right: "--ndv-right-w" } as const;
 
 /**
  * Panel width of a sidebar (left without its rail) and its limits (U2):

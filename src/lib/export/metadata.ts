@@ -9,7 +9,7 @@ import {
 import type { PdfExportOptions, PdfVersion } from "../model/types";
 
 /** Producer and creator written into every export. */
-export const PRODUCER = "NxDocViewer";
+export const PRODUCER = "NinoxDocumentViewer";
 
 /**
  * Writes the document information dictionary: title, author, producer and dates. The original

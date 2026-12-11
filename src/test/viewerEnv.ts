@@ -1,7 +1,7 @@
 /**
  * Browser APIs jsdom lacks but the full viewer component uses (media queries, observers, modal
  * dialogs, pointer capture, 2D canvas, image decoding). Stubbed at the system boundary so
- * component tests can render `NxDocViewer`. Canvas output is a fixed small PNG/JPEG: tests check
+ * component tests can render `NinoxDocumentViewer`. Canvas output is a fixed small PNG/JPEG: tests check
  * which path ran and what it handed to the platform, not pixels.
  */
 import { vi } from "vitest";

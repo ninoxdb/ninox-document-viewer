@@ -35,7 +35,7 @@ export function AnnotationLayer({ page, draft }: { page: PageRef; draft: Draft |
     const [x1, y1, x2, y2] = draft.rect;
     draftNode = (
       <rect
-        className={draft.kind === "ghost" ? "nxdv-ghost" : "nxdv-draft-rect"}
+        className={draft.kind === "ghost" ? "ndv-ghost" : "ndv-draft-rect"}
         x={x1}
         y={y1}
         width={x2 - x1}
@@ -53,7 +53,7 @@ export function AnnotationLayer({ page, draft }: { page: PageRef; draft: Draft |
       );
     }
   } else if (draft?.kind === "eraser") {
-    draftNode = <circle className="nxdv-eraser" cx={draft.at.x} cy={draft.at.y} r={draft.radius} />;
+    draftNode = <circle className="ndv-eraser" cx={draft.at.x} cy={draft.at.y} r={draft.radius} />;
   }
 
   const transform = `matrix(1 0 0 -1 ${-ox} ${page.height + oy})`;
@@ -64,7 +64,7 @@ export function AnnotationLayer({ page, draft }: { page: PageRef; draft: Draft |
           only works on an SVG that is not isolated from the canvas, hence a separate layer. */}
       {highlights.length > 0 && (
         <svg
-          className="nxdv-annotations nxdv-annotations-multiply"
+          className="ndv-annotations ndv-annotations-multiply"
           viewBox={`0 0 ${page.width} ${page.height}`}
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -77,7 +77,7 @@ export function AnnotationLayer({ page, draft }: { page: PageRef; draft: Draft |
         </svg>
       )}
       <svg
-        className="nxdv-annotations"
+        className="ndv-annotations"
         viewBox={`0 0 ${page.width} ${page.height}`}
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -126,7 +126,7 @@ export function SelectionOverlay({
     <>
       {group && (
         <div
-          className="nxdv-selection-group"
+          className="ndv-selection-group"
           style={{ left: group.left, top: group.top, width: group.width, height: group.height }}
         />
       )}
@@ -145,7 +145,7 @@ export function SelectionOverlay({
         return (
           <div
             key={a.id}
-            className="nxdv-selection"
+            className="ndv-selection"
             data-locked={a.locked || undefined}
             style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
           >
@@ -159,7 +159,7 @@ export function SelectionOverlay({
                   <span
                     key={h}
                     data-handle={h}
-                    className="nxdv-handle"
+                    className="ndv-handle"
                     style={{
                       left: (p.x - a.rect[0]) * scale,
                       top: (a.rect[3] - p.y) * scale,
@@ -171,7 +171,7 @@ export function SelectionOverlay({
             {single && editable && a.type === "freetext" && a.callout && (
               <span
                 data-handle="tip"
-                className="nxdv-handle"
+                className="ndv-handle"
                 style={{
                   left: (a.callout.tip.x - a.rect[0]) * scale,
                   top: (a.rect[3] - a.callout.tip.y) * scale,
@@ -187,7 +187,7 @@ export function SelectionOverlay({
                 <span
                   key={h}
                   data-handle={h}
-                  className="nxdv-handle"
+                  className="ndv-handle"
                   onPointerDown={(e) => onResizeStart(e, a, h)}
                 />
               ))}
@@ -261,7 +261,7 @@ export function FreeTextEditor({ page, scale }: { page: PageRef; scale: number }
   return (
     <textarea
       ref={ref}
-      className="nxdv-editor"
+      className="ndv-editor"
       value={annotation.text}
       aria-label={t("toolFreetext")}
       onChange={(e) => change(e.target.value)}
@@ -301,7 +301,7 @@ function QuickBar({ annotation: a, editable }: { annotation: Annotation; editabl
       ),
     );
   const ref = useRef<HTMLDivElement>(null);
-  // `.nxdv-page` clips (overflow: hidden): keep the bar inside it, after every render (selection,
+  // `.ndv-page` clips (overflow: hidden): keep the bar inside it, after every render (selection,
   // rect and zoom changes all re-render it). Centred above the selection unless that cuts it off.
   // offset* values are in the page space's own (unrotated) axes, so this holds on rotated pages.
   useLayoutEffect(() => {
@@ -322,7 +322,7 @@ function QuickBar({ annotation: a, editable }: { annotation: Annotation; editabl
   return (
     <div
       ref={ref}
-      className="nxdv-quickbar"
+      className="ndv-quickbar"
       role="toolbar"
       aria-label={t("style")}
       onPointerDown={(e) => e.stopPropagation()}
@@ -333,7 +333,7 @@ function QuickBar({ annotation: a, editable }: { annotation: Annotation; editabl
           <button
             key={c}
             type="button"
-            className="nxdv-swatch"
+            className="ndv-swatch"
             style={{ background: c }}
             aria-label={`${t("color")} ${c}`}
             data-tooltip={c}

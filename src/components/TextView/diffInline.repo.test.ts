@@ -32,7 +32,7 @@ describe("DV3 removed parts", () => {
     const hits = filesUnder(join(PACKAGE, "src"))
       .filter((path) => relative(PACKAGE, path) !== self)
       .filter((path) =>
-        /\b(TextDiff|useTextDiff|diffLines)\b|nxdv-text-diff|text\/diff["']/.test(read(path)),
+        /\b(TextDiff|useTextDiff|diffLines)\b|ndv-text-diff|text\/diff["']/.test(read(path)),
       )
       .map((path) => relative(PACKAGE, path));
 

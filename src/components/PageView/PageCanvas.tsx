@@ -63,7 +63,7 @@ export function PageCanvas({ page, scale }: { page: PageRef; scale: number }) {
   if (page.source.kind === "image") {
     return (
       <img
-        className="nxdv-page-image"
+        className="ndv-page-image"
         src={runtime.imageUrls.get(page.source.sourceKey)}
         alt=""
         draggable={false}
@@ -74,7 +74,7 @@ export function PageCanvas({ page, scale }: { page: PageRef; scale: number }) {
   return (
     <canvas
       ref={canvasRef}
-      className="nxdv-page-canvas"
+      className="ndv-page-canvas"
       data-rendered={rendered || undefined}
       aria-hidden="true"
     />

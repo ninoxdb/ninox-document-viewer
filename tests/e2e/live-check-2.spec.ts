@@ -1,7 +1,7 @@
 /**
  * spec-live-check-2 in a real browser (layout cannot be checked in jsdom):
  * - L2-6: the option list of an editable combo box near the bottom of a page opens upwards and
- *   every option lies inside the page box (`.nxdv-page` clips with overflow: hidden).
+ *   every option lies inside the page box (`.ndv-page` clips with overflow: hidden).
  * - L2-7: the quick action bar of an annotation at the left page edge lies inside the page box
  *   with at least 4 px margin; at the top edge it sits below the selection, inside the page box.
  * - L2-16: a disabled burger-menu item is dimmed and gets no hover highlight. The dev app passes
@@ -53,7 +53,7 @@ async function comboNearBottom(count: number) {
   };
 }
 
-const pageBox = (viewer: ViewerPage) => viewer.page.locator(".nxdv-page").first();
+const pageBox = (viewer: ViewerPage) => viewer.page.locator(".ndv-page").first();
 
 async function atFullSize(viewer: ViewerPage) {
   await viewer.zoomSelect.selectOption("1");
@@ -111,7 +111,7 @@ test.describe("quick action bar inside the page (L2-7)", () => {
 
     const page = await box(pageBox(viewer));
     const bar = await box(viewer.quickBar);
-    const selection = await box(viewer.page.locator(".nxdv-selection").first());
+    const selection = await box(viewer.page.locator(".ndv-selection").first());
     expect(bar.y).toBeGreaterThanOrEqual(selection.y + selection.height - TOLERANCE);
     expect(inside(bar, page, MARGIN)).toBe(true);
   });

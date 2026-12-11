@@ -100,7 +100,7 @@ function collectAnnotation(
   const name = element.localName;
   if (SILENT_ELEMENTS.has(name)) return;
   // The previous commercial viewer stores a copy of every form widget; one of a field the PDF has adds nothing.
-  // shortcut: Legacy-viewer link copies (`<link>`) still warn and so block NxDocViewerMergeXfdf, match them to PDF links if that matters.
+  // shortcut: Legacy-viewer link copies (`<link>`) still warn and so block NinoxDocumentViewerMergeXfdf, match them to PDF links if that matters.
   if (name === "widget" && fieldNames.has(element.getAttribute("field") ?? "")) return;
   if (!ELEMENT_TYPES[name]) {
     warn(`Skipped unsupported annotation type "${name}" (${element.getAttribute("name") ?? ""}).`);

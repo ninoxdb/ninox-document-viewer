@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Chinese (Simplified, mainland China) messages; full-width punctuation, a space between Chinese and Latin text or numbers. */
 export const zhCN: Messages = {
-  appName: "NxDocViewer",
+  appName: "NinoxDocumentViewer",
   open: "打开",
   openFile: "打开文件",
   save: "保存",

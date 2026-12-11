@@ -213,7 +213,7 @@ export function Ribbon() {
   const current = tabList.find((item) => item.id === tab) ?? tabList[0]!;
   const tabsRow = asMenu ? (
     // The tabs as one dropdown when even icons do not fit; no overflow clipping, so the menu shows.
-    <nav ref={rowRef} className="nxdv-ribbon-tabs nxdv-ribbon-tabs-menu" aria-label={t("menu")}>
+    <nav ref={rowRef} className="ndv-ribbon-tabs ndv-ribbon-tabs-menu" aria-label={t("menu")}>
       <MenuButton
         label={t(current.label)}
         text={t(current.label)}
@@ -228,7 +228,7 @@ export function Ribbon() {
       />
     </nav>
   ) : (
-    <nav ref={rowRef} className="nxdv-ribbon-tabs" role="tablist" aria-label={t("menu")}>
+    <nav ref={rowRef} className="ndv-ribbon-tabs" role="tablist" aria-label={t("menu")}>
       {tabList.map((item) => (
         <button
           key={item.id}
@@ -237,7 +237,7 @@ export function Ribbon() {
           aria-selected={tab === item.id}
           aria-label={iconOnly ? t(item.label) : undefined}
           data-tooltip={iconOnly ? t(item.label) : undefined}
-          className="nxdv-ribbon-tab"
+          className="ndv-ribbon-tab"
           onClick={() => setTab(item.id)}
         >
           {(iconOnly || tabMode === "both") && item.icon}
@@ -251,20 +251,20 @@ export function Ribbon() {
     <>
       {tabsRow}
       {/* Copies of the row in the preferred and the icon-only rendering; their widths decide the fallback. */}
-      <div className="nxdv-ribbon-measure" aria-hidden="true">
+      <div className="ndv-ribbon-measure" aria-hidden="true">
         {tabMode !== "icons" && (
-          <div ref={copyRef} className="nxdv-ribbon-tabs">
+          <div ref={copyRef} className="ndv-ribbon-tabs">
             {tabList.map((item) => (
-              <button key={item.id} type="button" tabIndex={-1} className="nxdv-ribbon-tab">
+              <button key={item.id} type="button" tabIndex={-1} className="ndv-ribbon-tab">
                 {tabMode === "both" && item.icon}
                 {t(item.label)}
               </button>
             ))}
           </div>
         )}
-        <div ref={iconCopyRef} className="nxdv-ribbon-tabs">
+        <div ref={iconCopyRef} className="ndv-ribbon-tabs">
           {tabList.map((item) => (
-            <button key={item.id} type="button" tabIndex={-1} className="nxdv-ribbon-tab">
+            <button key={item.id} type="button" tabIndex={-1} className="ndv-ribbon-tab">
               {item.icon}
             </button>
           ))}
@@ -274,15 +274,15 @@ export function Ribbon() {
   );
 
   return (
-    <div className="nxdv-ribbon">
+    <div className="ndv-ribbon">
       {titleBar ? tabs : <RibbonHead>{tabs}</RibbonHead>}
       <div
-        className="nxdv-toolbar"
+        className="ndv-toolbar"
         role="toolbar"
         aria-label={t(TABS.find((x) => x.id === tab)!.label)}
       >
-        <div className="nxdv-toolbar-group">{toolButtons}</div>
-        <div className="nxdv-toolbar-group">
+        <div className="ndv-toolbar-group">{toolButtons}</div>
+        <div className="ndv-toolbar-group">
           {tab === "annotate" && (
             <>
               <IconButton
@@ -356,7 +356,7 @@ export function Ribbon() {
           )}
         </div>
         {!readOnly && (
-          <div className="nxdv-toolbar-group nxdv-toolbar-end">
+          <div className="ndv-toolbar-group ndv-toolbar-end">
             <IconButton
               label={t("undo")}
               shortcut="Ctrl+Z"
@@ -375,7 +375,7 @@ export function Ribbon() {
         )}
       </div>
       {(tool === "polygon" || tool === "polyline") && (
-        <div className="nxdv-hint">{t("polygonHint")}</div>
+        <div className="ndv-hint">{t("polygonHint")}</div>
       )}
       <PendingHint />
     </div>
@@ -508,8 +508,8 @@ function RibbonHead({ children }: { children: ReactNode }) {
   const headRef = useRef<HTMLDivElement>(null);
   const compact = useNarrowerThan(headRef, HEAD_COMPACT_BELOW);
   return (
-    <div ref={headRef} className="nxdv-ribbon-head">
-      <div className="nxdv-ribbon-head-group">
+    <div ref={headRef} className="ndv-ribbon-head">
+      <div className="ndv-ribbon-head-group">
         <MainMenu />
         <IconButton
           label={t("toggleLeftSidebar")}
@@ -520,7 +520,7 @@ function RibbonHead({ children }: { children: ReactNode }) {
         <SaveButton />
       </div>
       {children}
-      <div className="nxdv-ribbon-head-group">
+      <div className="ndv-ribbon-head-group">
         {!compact && (
           <IconButton
             label={t("search")}
@@ -553,5 +553,5 @@ function RibbonHead({ children }: { children: ReactNode }) {
 function PendingHint() {
   const { t } = useViewer();
   const pending = useViewerState((s) => s.pending);
-  return pending ? <div className="nxdv-hint">{t("placeHint")}</div> : null;
+  return pending ? <div className="ndv-hint">{t("placeHint")}</div> : null;
 }

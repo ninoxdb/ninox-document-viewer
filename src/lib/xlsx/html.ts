@@ -6,7 +6,7 @@ import type { BorderEdge, BorderStyle, CellFont, CellStyle } from "./styles";
 import type { SheetCell, Worksheet } from "./worksheet";
 
 /** Class of each page's `<section>`; also the snapshot class prefix during PDF export. */
-export const XLSX_PAGE_CLASS = "nxdv-xlsx-page";
+export const XLSX_PAGE_CLASS = "ndv-xlsx-page";
 
 /**
  * Most table cells the viewer lays out for one workbook. Beyond this, the browser would need
@@ -169,14 +169,14 @@ function workbookCss(styles: readonly CellStyle[], used: Set<number>, edges: Set
   const base = styles[0];
   const rules = [
     `${page}{box-sizing:border-box;overflow:hidden;background:#fff;color:#000;position:relative}`,
-    `${page} .nxdv-xlsx-sheet{transform-origin:0 0}`,
+    `${page} .ndv-xlsx-sheet{transform-origin:0 0}`,
     `${page} table{border-collapse:collapse;table-layout:fixed;${fontCss(base.font)}}`,
     `${page} td{padding:0 1.5pt;white-space:pre;overflow:hidden;vertical-align:bottom;line-height:1.2}`,
     `${page} td>div{max-height:var(--h);overflow:hidden}`,
     `${page} td.o{overflow:visible}`,
     `${page} .ar{text-align:right}`,
     `${page} .ac{text-align:center}`,
-    `:where(${page} .nxdv-xlsx-print-grid) td{border:0.5pt solid #bfbfbf}`,
+    `:where(${page} .ndv-xlsx-print-grid) td{border:0.5pt solid #bfbfbf}`,
   ];
   for (const index of [...used].sort((a, b) => a - b)) {
     const css = styleCss(styles[index], base.font);
@@ -411,9 +411,9 @@ function renderPage(
     })
     .join("");
   const tableClasses = [
-    "nxdv-xlsx-table",
-    sheet.showGridLines ? "nxdv-xlsx-view-grid" : "",
-    sheet.print.gridLines ? "nxdv-xlsx-print-grid" : "",
+    "ndv-xlsx-table",
+    sheet.showGridLines ? "ndv-xlsx-view-grid" : "",
+    sheet.print.gridLines ? "ndv-xlsx-print-grid" : "",
   ].filter(Boolean);
   const table =
     page.rows.length > 0 && page.cols.length > 0
@@ -435,7 +435,7 @@ function renderPage(
   return {
     html:
       `<section class="${XLSX_PAGE_CLASS}" data-paper="${paper}" style="${sectionStyle.join(";")}">` +
-      `<div class="nxdv-xlsx-sheet" style="${sheetStyle.join(";")}">${table}</div></section>`,
+      `<div class="ndv-xlsx-sheet" style="${sheetStyle.join(";")}">${table}</div></section>`,
     widthPt: pageSize.widthPt,
     heightPt: pageSize.heightPt,
   };

@@ -36,7 +36,7 @@ export function SettingsDialog() {
         <>
           <button
             type="button"
-            className="nxdv-button"
+            className="ndv-button"
             onClick={() =>
               // A host-fixed language keeps the stored one for the standalone viewer (LG2).
               update({
@@ -50,20 +50,20 @@ export function SettingsDialog() {
           </button>
           <button
             type="button"
-            className="nxdv-button"
+            className="ndv-button"
             onClick={() => store.getState().openDialog("shortcuts")}
           >
             {t("shortcuts")}
           </button>
-          <button type="button" className="nxdv-button nxdv-button-primary" onClick={close}>
+          <button type="button" className="ndv-button ndv-button-primary" onClick={close}>
             {t("done")}
           </button>
         </>
       }
     >
-      <div className="nxdv-form-grid">
+      <div className="ndv-form-grid">
         {!designForced && (
-          <fieldset className="nxdv-fieldset">
+          <fieldset className="ndv-fieldset">
             <legend>{t("design")}</legend>
             <Segmented
               label={t("design")}
@@ -77,7 +77,7 @@ export function SettingsDialog() {
           </fieldset>
         )}
         {!themeForced && (
-          <fieldset className="nxdv-fieldset">
+          <fieldset className="ndv-fieldset">
             <legend>{t("theme")}</legend>
             <Segmented
               label={t("theme")}
@@ -91,7 +91,7 @@ export function SettingsDialog() {
             />
           </fieldset>
         )}
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("ribbonTabs")}</legend>
           <Segmented
             label={t("ribbonTabs")}
@@ -156,9 +156,7 @@ export function SettingsDialog() {
             autoComplete="name"
           />
         </Field>
-        <p className="nxdv-field-hint">
-          {t(libraryOnServer ? "storageHintServer" : "storageHint")}
-        </p>
+        <p className="ndv-field-hint">{t(libraryOnServer ? "storageHintServer" : "storageHint")}</p>
       </div>
     </Dialog>
   );
@@ -179,7 +177,7 @@ function PasswordForm({ request }: { request: { fileName: string; incorrect: boo
   return (
     <Dialog title={t("passwordTitle")} open onClose={() => controller.cancelPassword()}>
       <form
-        className="nxdv-form-grid"
+        className="ndv-form-grid"
         onSubmit={(e) => {
           e.preventDefault();
           void controller.submitPassword(password);
@@ -198,15 +196,15 @@ function PasswordForm({ request }: { request: { fileName: string; incorrect: boo
           />
         </Field>
         {request.incorrect && (
-          <p className="nxdv-error" role="alert">
+          <p className="ndv-error" role="alert">
             {t("passwordWrong")}
           </p>
         )}
-        <div className="nxdv-dialog-footer">
-          <button type="button" className="nxdv-button" onClick={() => controller.cancelPassword()}>
+        <div className="ndv-dialog-footer">
+          <button type="button" className="ndv-button" onClick={() => controller.cancelPassword()}>
             {t("cancel")}
           </button>
-          <button type="submit" className="nxdv-button nxdv-button-primary">
+          <button type="submit" className="ndv-button ndv-button-primary">
             {t("unlock")}
           </button>
         </div>
@@ -246,7 +244,7 @@ export function ShortcutsDialog() {
   if (!open) return null;
   return (
     <Dialog title={t("shortcuts")} open onClose={() => store.getState().openDialog(null)}>
-      <table className="nxdv-shortcuts">
+      <table className="ndv-shortcuts">
         <tbody>
           {SHORTCUTS.filter(([, label]) => saveShown || label !== "save").map(([keys, label]) => (
             <tr key={keys}>
@@ -280,10 +278,10 @@ export function ClearCommentsDialog() {
       onClose={close}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
-          <button type="button" className="nxdv-button nxdv-button-primary" onClick={clear}>
+          <button type="button" className="ndv-button ndv-button-primary" onClick={clear}>
             {t("clearComments")}
           </button>
         </>
@@ -323,19 +321,19 @@ export function CloseAskDialog() {
       onClose={close}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={dontSave}>
+          <button type="button" className="ndv-button" onClick={dontSave}>
             {t("dontSave")}
           </button>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
-          <button type="button" className="nxdv-button nxdv-button-primary" onClick={save}>
+          <button type="button" className="ndv-button ndv-button-primary" onClick={save}>
             {t("save")}
           </button>
         </>
       }
     >
-      <label className="nxdv-inline-check">
+      <label className="ndv-inline-check">
         <input ref={remember} type="checkbox" /> {t("rememberDecision")}
       </label>
     </Dialog>
@@ -357,12 +355,12 @@ export function DiscardDialog() {
       onClose={close}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => {
               close();
               onDiscard?.();
@@ -428,14 +426,14 @@ export function StructuralConfirmDialog() {
   return (
     <Dialog title={t("structuralTitle")} open onClose={() => answer(false)}>
       <p>{text}</p>
-      <div className="nxdv-dialog-footer">
-        <button type="button" className="nxdv-button" onClick={() => answer(false)}>
+      <div className="ndv-dialog-footer">
+        <button type="button" className="ndv-button" onClick={() => answer(false)}>
           {t("cancel")}
         </button>
         {accept && (
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             autoFocus
             onClick={() => answer(true)}
           >
@@ -475,10 +473,10 @@ export function RadioOptionsDialog() {
       onClose={close}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
-          <button type="button" className="nxdv-button nxdv-button-primary" onClick={create}>
+          <button type="button" className="ndv-button ndv-button-primary" onClick={create}>
             {t("ok")}
           </button>
         </>

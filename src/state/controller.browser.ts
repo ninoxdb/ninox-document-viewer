@@ -3,7 +3,7 @@ import { AnnotationType, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/p
 import { buildPdf, ExportError } from "../lib/export";
 import { browserFontProvider } from "../lib/export/fonts.browser";
 import { sourceProtection } from "../lib/export/protect";
-import type { NxDocViewerProps } from "../components/NxDocViewer/NxDocViewer";
+import type { NinoxDocumentViewerProps } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import { detectFileKind, detectImageFormat, withExtension, type FileKind } from "../lib/fileType";
 import { viewSize } from "../lib/geometry";
 import type { Translate } from "../lib/i18n";
@@ -117,7 +117,7 @@ const ZOOM_STEPS = [
   0.1, 0.25, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8,
 ];
 
-/** The page annotations the PDF importer left to pdf.js, as kept on the source (NxDocViewerMergeXfdf MX6). */
+/** The page annotations the PDF importer left to pdf.js, as kept on the source (NinoxDocumentViewerMergeXfdf MX6). */
 function skippedAnnotations(
   extras: ReadonlyMap<string, PdfAnnotationExtras> | undefined,
   importedIds: readonly string[],
@@ -174,7 +174,7 @@ export class ViewerController {
   private settingsTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingSettings: ViewerSettings | null = null;
   /** The host's `onPickFile` (upload mode); locally chosen files go to it instead of `open`. */
-  private pickHandler: NxDocViewerProps["onPickFile"];
+  private pickHandler: NinoxDocumentViewerProps["onPickFile"];
   /** A file handed to `pickHandler` is still being handled; local opens are ignored meanwhile. */
   private picking = false;
 
@@ -197,7 +197,7 @@ export class ViewerController {
   }
 
   /** Sets the host's `onPickFile`; `undefined` opens local files in the viewer again. */
-  setPickHandler(handler: NxDocViewerProps["onPickFile"]): void {
+  setPickHandler(handler: NinoxDocumentViewerProps["onPickFile"]): void {
     this.pickHandler = handler;
   }
 
@@ -416,7 +416,7 @@ export class ViewerController {
         : error instanceof Error
           ? error.message
           : String(error);
-    console.error("NxDocViewer: open failed", error);
+    console.error("NinoxDocumentViewer: open failed", error);
     if (selectDoc(this.store.getState())) {
       this.store.setState({ status: "ready" });
       this.store.getState().toast(message, "error");
@@ -527,7 +527,7 @@ export class ViewerController {
       extras = await readAnnotationExtras(file.bytes, password);
     } catch (error) {
       // pdf.js can open some damaged files pdf-lib can't; we only lose /NM, /Subj, /IC then.
-      console.warn("NxDocViewer: reading annotation details failed", error);
+      console.warn("NinoxDocumentViewer: reading annotation details failed", error);
     }
     const pages: PageRef[] = [];
     const annotations: Annotation[] = [];
@@ -594,7 +594,7 @@ export class ViewerController {
     for (let i = 0; i < annotations.length; i++) {
       if (taken.has(annotations[i].id)) {
         annotations[i] = { ...annotations[i], id: createId() };
-        // A fresh id is as unrecognisable as a missing /NM for an .xfdf copy (NxDocViewerMergeXfdf gate).
+        // A fresh id is as unrecognisable as a missing /NM for an .xfdf copy (NinoxDocumentViewerMergeXfdf gate).
         unnamedIds.push(annotations[i].id);
       }
       taken.add(annotations[i].id);
@@ -618,7 +618,7 @@ export class ViewerController {
         void closePdf(doc);
       } catch (error) {
         // The file still opens; pdf.js then also draws the imported annotations.
-        console.warn("NxDocViewer: creating the display copy failed", error);
+        console.warn("NinoxDocumentViewer: creating the display copy failed", error);
       }
     }
     const source: SourceFile = {
@@ -730,7 +730,7 @@ export class ViewerController {
       if (!layers || !this.runtime.sources.has(sourceKey)) return;
       this.store.setState({ layers: [...this.store.getState().layers, layers] });
     } catch (error) {
-      console.warn("NxDocViewer: reading layers failed", error);
+      console.warn("NinoxDocumentViewer: reading layers failed", error);
     }
   }
 
@@ -796,13 +796,13 @@ export class ViewerController {
       });
       this.store.setState({ outline: outline ? await toNodes(outline) : [], embeddedFiles });
     } catch (error) {
-      console.warn("NxDocViewer: reading outline or attachments failed", error);
+      console.warn("NinoxDocumentViewer: reading outline or attachments failed", error);
     }
     try {
       const signatures = await readSignatureInfo(source.bytes, source.password);
       this.store.setState({ signatureFields: signatures });
     } catch (error) {
-      console.warn("NxDocViewer: reading signature fields failed", error);
+      console.warn("NinoxDocumentViewer: reading signature fields failed", error);
     }
   }
 
@@ -1054,7 +1054,7 @@ export class ViewerController {
         "success",
       );
       if (result.warnings.length > 0)
-        console.warn("NxDocViewer: XFDF import notes", result.warnings);
+        console.warn("NinoxDocumentViewer: XFDF import notes", result.warnings);
       return result.warnings.length === 0 && !mayDuplicate(result, this.firstSource());
     } catch (error) {
       state.toast(error instanceof Error ? error.message : String(error), "error");
@@ -1259,7 +1259,7 @@ export class ViewerController {
       }
       return undefined;
     } catch (error) {
-      console.warn("NxDocViewer: the version thumbnail could not be made", error);
+      console.warn("NinoxDocumentViewer: the version thumbnail could not be made", error);
       return undefined;
     }
   }
@@ -1555,7 +1555,7 @@ export class ViewerController {
         // A failed read is tried once more; without a loaded list nothing is written.
         await this.libraryRead.catch(() => this.readLocalLibrary());
       } catch (error) {
-        console.error("NxDocViewer: library not saved, it could not be read", error);
+        console.error("NinoxDocumentViewer: library not saved, it could not be read", error);
         return false;
       }
       items = mergeLibrary(this.store.getState().library[list], items);
@@ -1569,12 +1569,12 @@ export class ViewerController {
     try {
       await this.storage?.set(`library:${list}`, items);
     } catch (error) {
-      console.error("NxDocViewer: workspace stamps not saved", error);
+      console.error("NinoxDocumentViewer: workspace stamps not saved", error);
       this.store.getState().toast(this.t("workspaceStampsSaveFailed"), "error");
       saved = false;
     }
     await this.reloadLibrary(list).catch((error: unknown) =>
-      console.warn("NxDocViewer: workspace stamps not reloaded", error),
+      console.warn("NinoxDocumentViewer: workspace stamps not reloaded", error),
     );
     return saved;
   }
@@ -1593,7 +1593,7 @@ export class ViewerController {
     this.pendingSettings = null;
     if (!settings) return;
     void this.storage?.set(SETTINGS_KEY, settings).catch((error: unknown) => {
-      console.warn("NxDocViewer: saving settings failed", error);
+      console.warn("NinoxDocumentViewer: saving settings failed", error);
     });
   }
 

@@ -28,7 +28,7 @@ export function ResizeHandle({ side }: { side: Side }) {
     <div
       role="separator"
       tabIndex={0}
-      className="nxdv-resize"
+      className="ndv-resize"
       data-side={side}
       aria-orientation="vertical"
       aria-label={t("resizePanel")}

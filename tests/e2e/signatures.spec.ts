@@ -112,7 +112,7 @@ test.describe("signatures", () => {
     const { download, bytes } = await viewer.download(() =>
       dialog.getByRole("button", { name: "Export", exact: true }).click(),
     );
-    expect(download.suggestedFilename()).toBe("nxdocviewer-signatures.json");
+    expect(download.suggestedFilename()).toBe("ninoxdocumentviewer-signatures.json");
     expect(new TextDecoder().decode(bytes)).toContain("Exported Signer");
 
     await dialog

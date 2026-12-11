@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Getting started · NxDocViewer</title>
+    <title>Getting started · NinoxDocumentViewer</title>
     <meta
       name="description"
-      content="Add NxDocViewer to your app in five steps: install, serve the assets, render the viewer, save annotations, and use it without React."
+      content="Add NinoxDocumentViewer to your app in five steps: install, serve the assets, render the viewer, save annotations, and use it without React."
     />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -14,12 +14,14 @@
   <body>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href="./"><img src="./icon.svg" alt="" /><span>NxDocViewer</span></a>
+        <a class="brand" href="./"
+          ><img src="./icon.svg" alt="" /><span>NinoxDocumentViewer</span></a
+        >
         <nav aria-label="Main">
           <a href="./getting-started.html" aria-current="page">getting started</a>
           <a href="./demo.html">demo</a>
           <a href="./docs.html">docs</a>
-          <a class="opt" href="https://github.com/ninoxdb/nx-document-viewer">github</a>
+          <a class="opt" href="https://github.com/ninoxdb/ninox-document-viewer">github</a>
         </nav>
         <button id="theme" type="button" aria-label="Switch colour theme">theme</button>
       </div>
@@ -38,21 +40,21 @@
           <ol class="steps">
             <li>
               <h3>Install</h3>
-              <pre>npm install @ninox/nx-document-viewer</pre>
+              <pre>npm install @ninox/ninox-document-viewer</pre>
               <p>React and React DOM are peer dependencies, so the viewer uses your React.</p>
             </li>
             <li>
               <h3>Serve the static assets</h3>
               <p>
                 The package ships files that must be reachable by URL: the pdf.js worker and export
-                fonts in <code>dist/lib/assets/</code> (next to <code>nxdocviewer.js</code>), and
-                the pdf.js CMaps, standard fonts, wasm decoders and ICC profiles in
-                <code>dist/lib/pdfjs/</code>. Copy the second folder to a public path and pass that
-                path as <code>pdfjsAssetsUrl</code>.
+                fonts in <code>dist/lib/assets/</code> (next to
+                <code>ninoxdocumentviewer.js</code>), and the pdf.js CMaps, standard fonts, wasm
+                decoders and ICC profiles in <code>dist/lib/pdfjs/</code>. Copy the second folder to
+                a public path and pass that path as <code>pdfjsAssetsUrl</code>.
               </p>
               <pre><span class="c"># example: copy into your public folder</span>
-mkdir -p public/nxdv
-cp -r node_modules/@ninox/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</pre>
+mkdir -p public/ndv
+cp -r node_modules/@ninox/ninox-document-viewer/dist/lib/pdfjs public/ndv/pdfjs</pre>
             </li>
             <li>
               <h3>Render the viewer</h3>
@@ -60,16 +62,16 @@ cp -r node_modules/@ninox/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</p
                 Give it a container with a height. The viewer fills it. Pass the file as bytes and a
                 name; the name decides the document type.
               </p>
-              <pre><span class="k">import</span> { NxDocViewer } <span class="k">from</span> <span class="s">"@ninox/nx-document-viewer"</span>;
-<span class="k">import</span> <span class="s">"@ninox/nx-document-viewer/style.css"</span>;
+              <pre><span class="k">import</span> { NinoxDocumentViewer } <span class="k">from</span> <span class="s">"@ninox/ninox-document-viewer"</span>;
+<span class="k">import</span> <span class="s">"@ninox/ninox-document-viewer/style.css"</span>;
 
 <span class="k">export function</span> Preview({ bytes }: { bytes: Uint8Array }) {
   <span class="k">return</span> (
     &lt;<span class="k">div</span> style={{ height: <span class="s">"100vh"</span> }}&gt;
-      &lt;<span class="k">NxDocViewer</span>
+      &lt;<span class="k">NinoxDocumentViewer</span>
         file={{ bytes, name: <span class="s">"invoice.pdf"</span> }}
         design=<span class="s">"modern"</span>
-        pdfjsAssetsUrl=<span class="s">"/nxdv/pdfjs/"</span>
+        pdfjsAssetsUrl=<span class="s">"/ndv/pdfjs/"</span>
       /&gt;
     &lt;/<span class="k">div</span>&gt;
   );
@@ -81,9 +83,9 @@ cp -r node_modules/@ninox/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</p
                 Keep a ref to the viewer. Store annotations as XFDF next to the original file, or
                 export a new PDF.
               </p>
-              <pre><span class="k">const</span> ref = useRef&lt;<span class="k">NxDocViewerHandle</span>&gt;(<span class="k">null</span>);
+              <pre><span class="k">const</span> ref = useRef&lt;<span class="k">NinoxDocumentViewerHandle</span>&gt;(<span class="k">null</span>);
 
-&lt;<span class="k">NxDocViewer</span> ref={ref} xfdf={storedXfdf} onDocumentChange={() =&gt; setDirty(<span class="k">true</span>)} ... /&gt;
+&lt;<span class="k">NinoxDocumentViewer</span> ref={ref} xfdf={storedXfdf} onDocumentChange={() =&gt; setDirty(<span class="k">true</span>)} ... /&gt;
 
 <span class="c">// on Save</span>
 <span class="k">const</span> xfdf = ref.current!.exportXfdf();
@@ -96,12 +98,12 @@ cp -r node_modules/@ninox/nx-document-viewer/dist/lib/pdfjs public/nxdv/pdfjs</p
             <li>
               <h3>Not using React?</h3>
               <p>Mount it into any element from Angular, Vue or plain JavaScript.</p>
-              <pre><span class="k">import</span> { mountViewer } <span class="k">from</span> <span class="s">"@ninox/nx-document-viewer"</span>;
+              <pre><span class="k">import</span> { mountViewer } <span class="k">from</span> <span class="s">"@ninox/ninox-document-viewer"</span>;
 
 <span class="k">const</span> viewer = mountViewer(element, {
   file: { bytes, name: <span class="s">"scan.png"</span> },
   locale: <span class="s">"de"</span>,
-  pdfjsAssetsUrl: <span class="s">"/nxdv/pdfjs/"</span>,
+  pdfjsAssetsUrl: <span class="s">"/ndv/pdfjs/"</span>,
 });
 <span class="k">const</span> api = <span class="k">await</span> viewer.ready;
 <span class="c">// later</span>
@@ -110,8 +112,8 @@ viewer.destroy();</pre>
           </ol>
 
           <h3>Run the demo app locally</h3>
-          <pre>git clone https://github.com/ninoxdb/nx-document-viewer.git
-cd nx-document-viewer
+          <pre>git clone https://github.com/ninoxdb/ninox-document-viewer.git
+cd ninox-document-viewer
 npm ci
 npm run dev   <span class="c"># http://localhost:5173, needs Node 24</span></pre>
           <p class="hint">
@@ -128,12 +130,14 @@ npm run dev   <span class="c"># http://localhost:5173, needs Node 24</span></pre
         <span>
           <a href="./getting-started.html">Getting started</a> · <a href="./demo.html">Demo</a> ·
           <a href="./docs.html">Docs</a> ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer">GitHub</a> ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/CHANGELOG.md"
+          <a href="https://github.com/ninoxdb/ninox-document-viewer">GitHub</a> ·
+          <a href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/CHANGELOG.md"
             >Changelog</a
           >
           ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/SECURITY.md">Security</a>
+          <a href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/SECURITY.md"
+            >Security</a
+          >
         </span>
       </div>
     </footer>

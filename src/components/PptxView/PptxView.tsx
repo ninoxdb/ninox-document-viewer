@@ -39,7 +39,7 @@ export function PptxView() {
       pageGutter={SLIDE_GUTTER}
       progressLabel={progressLabel}
       printCss={slidePrintCss}
-      containerClassName="nxdv-docx-container nxdv-pptx-container"
+      containerClassName="ndv-docx-container ndv-pptx-container"
     />
   );
 }

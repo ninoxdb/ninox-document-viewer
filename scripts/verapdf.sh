@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validates PDF files against PDF/A with the veraPDF greenfield CLI.
 #
-# Dev-only helper: NxDocViewer itself never calls veraPDF. On first run it
+# Dev-only helper: NinoxDocumentViewer itself never calls veraPDF. On first run it
 #   1. installs a Java runtime through mise (java@temurin-21) unless one is already installed there,
 #   2. downloads the veraPDF installer into .tools/verapdf-download and installs the CLI headlessly
 #      into .tools/verapdf (gitignored).

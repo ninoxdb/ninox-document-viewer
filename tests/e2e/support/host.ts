@@ -73,7 +73,7 @@ declare global {
      * Fake `VersioningHost` installed by {@link installFakeVersioningHost} before the app loads.
      * The dev app passes it as the `versioning` prop when present.
      */
-    __nxdvVersioning?: {
+    __ndvVersioning?: {
       canWrite: boolean;
       list(): Promise<FakeVersionEntry[]>;
       load(n: number): Promise<{ name: string; bytes: Uint8Array; xfdf: string | null }>;
@@ -81,13 +81,13 @@ declare global {
       restore(n: number): Promise<void>;
     };
     /** Calls recorded by the fake versioning host. */
-    __nxdvVersioningCalls?: VersioningCalls;
+    __ndvVersioningCalls?: VersioningCalls;
   }
 }
 
 /**
  * Installs a fake versioning host in the page before the dev app starts (the app reads
- * `window.__nxdvVersioning` and passes it as the `versioning` prop). It lists `entries`, serves
+ * `window.__ndvVersioning` and passes it as the `versioning` prop). It lists `entries`, serves
  * `versionPdf` for every archived version (as `versionName`, default "Report.pdf"; a text name serves the bytes as a
  * text version), and records every call; create and restore update the list like a real host would.
  *
@@ -107,9 +107,9 @@ export async function installFakeVersioningHost(
     ({ pdf, name, entries: initial, canWrite }) => {
       let entries: FakeVersionEntry[] = initial;
       const calls: VersioningCalls = { list: 0, load: [], create: [], restore: [] };
-      window.__nxdvVersioningCalls = calls;
+      window.__ndvVersioningCalls = calls;
       const bytes = () => Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
-      window.__nxdvVersioning = {
+      window.__ndvVersioning = {
         canWrite,
         list: async () => {
           calls.list += 1;
@@ -153,5 +153,5 @@ export async function installFakeVersioningHost(
 
 /** Calls the viewer made on the fake versioning host so far. */
 export function versioningCalls(page: Page): Promise<VersioningCalls | undefined> {
-  return page.evaluate(() => window.__nxdvVersioningCalls);
+  return page.evaluate(() => window.__ndvVersioningCalls);
 }

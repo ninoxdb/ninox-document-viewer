@@ -25,11 +25,11 @@ export function StatusBar({ pageCount }: StatusBarProps) {
   const zoomValue = paged ? zoomMode : "custom";
 
   return (
-    <div className="nxdv-statusbar">
+    <div className="ndv-statusbar">
       {paged && (
-        <div className="nxdv-statusbar-group" role="group" aria-label={t("page")}>
+        <div className="ndv-statusbar-group" role="group" aria-label={t("page")}>
           <IconButton
-            className="nxdv-hide-mobile"
+            className="ndv-hide-mobile"
             label={t("firstPage")}
             icon={<ChevronsUp size={18} />}
             disabled={current === 0}
@@ -42,7 +42,7 @@ export function StatusBar({ pageCount }: StatusBarProps) {
             onClick={() => controller.goToPage(current - 1)}
           />
           <form
-            className="nxdv-page-input"
+            className="ndv-page-input"
             onSubmit={(e) => {
               e.preventDefault();
               const n = Number(pageInput);
@@ -67,7 +67,7 @@ export function StatusBar({ pageCount }: StatusBarProps) {
             onClick={() => controller.goToPage(current + 1)}
           />
           <IconButton
-            className="nxdv-hide-mobile"
+            className="ndv-hide-mobile"
             label={t("lastPage")}
             icon={<ChevronsDown size={18} />}
             disabled={current >= pageCount - 1}
@@ -75,7 +75,7 @@ export function StatusBar({ pageCount }: StatusBarProps) {
           />
         </div>
       )}
-      <div className="nxdv-statusbar-group" role="group" aria-label={t("zoom")}>
+      <div className="ndv-statusbar-group" role="group" aria-label={t("zoom")}>
         <IconButton
           label={t("zoomOut")}
           shortcut="Ctrl+-"
@@ -83,7 +83,7 @@ export function StatusBar({ pageCount }: StatusBarProps) {
           onClick={() => controller.zoomOut()}
         />
         <select
-          className="nxdv-zoom-select"
+          className="ndv-zoom-select"
           aria-label={t("zoom")}
           data-tooltip={t("zoom")}
           value={zoomValue}

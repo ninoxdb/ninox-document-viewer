@@ -1,4 +1,7 @@
-import type { VersionEntry, VersioningHost } from "../components/NxDocViewer/NxDocViewer";
+import type {
+  VersionEntry,
+  VersioningHost,
+} from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import type { ViewerState, ViewerStore } from "./store";
 
 const NO_VERSIONS: VersionEntry[] = [];
@@ -24,7 +27,7 @@ export async function refreshVersions(store: ViewerStore, host: VersioningHost):
   try {
     store.setState({ versions: await host.list() });
   } catch (error) {
-    console.error("NxDocViewer: the version list could not be loaded", error);
+    console.error("NinoxDocumentViewer: the version list could not be loaded", error);
     store.setState({ versions: "error" });
   }
 }

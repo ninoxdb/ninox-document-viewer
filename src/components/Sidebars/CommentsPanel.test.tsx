@@ -62,7 +62,7 @@ async function openWith(annotations: Annotation[], props: Parameters<typeof rend
 }
 
 const panel = () => {
-  const el = document.querySelector<HTMLElement>(".nxdv-comments-panel");
+  const el = document.querySelector<HTMLElement>(".ndv-comments-panel");
   if (!el) throw new Error("Comments panel not rendered");
   return el;
 };

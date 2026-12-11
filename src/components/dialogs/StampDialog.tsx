@@ -56,20 +56,20 @@ export function StampDialog() {
       <span aria-hidden="true" style={{ display: "contents" }}>
         {preview(appearance)}
       </span>
-      <span className="nxdv-sr-only">{name}</span>
+      <span className="ndv-sr-only">{name}</span>
     </>
   );
 
   return (
     <Dialog title={t("stamps")} open onClose={close} wide>
-      <label className="nxdv-inline-check">
+      <label className="ndv-inline-check">
         <input type="checkbox" checked={withDate} onChange={(e) => setWithDate(e.target.checked)} />{" "}
         {t("includeDate")}
       </label>
       {/* Library buttons are named by `title`: an aria-label would not contain the preview's
           visible text (name and date), which axe reports as label-content-name-mismatch. */}
-      <h3 className="nxdv-panel-heading">{t("standardStamps")}</h3>
-      <ul className="nxdv-library-grid">
+      <h3 className="ndv-panel-heading">{t("standardStamps")}</h3>
+      <ul className="ndv-library-grid">
         {PRESET_STAMPS.map((p) => {
           const appearance: StampAppearance = {
             kind: "text",
@@ -81,7 +81,7 @@ export function StampDialog() {
             <li key={p.key}>
               <button
                 type="button"
-                className="nxdv-library-item"
+                className="ndv-library-item"
                 data-tooltip={appearance.label}
                 onClick={() => void choose(appearance)}
               >
@@ -91,8 +91,8 @@ export function StampDialog() {
           );
         })}
       </ul>
-      <h3 className="nxdv-panel-heading">{t("customStamps")}</h3>
-      <ul className="nxdv-library-grid">
+      <h3 className="ndv-panel-heading">{t("customStamps")}</h3>
+      <ul className="ndv-library-grid">
         {/* Workspace stamps (addendum L8) first; only a stamp manager deletes them. */}
         {[
           ...(workspace ? shared.map((item) => [item, "workspace-stamps"] as const) : []),
@@ -107,14 +107,14 @@ export function StampDialog() {
             <li key={`${list}:${item.id}`}>
               <button
                 type="button"
-                className="nxdv-library-item"
+                className="ndv-library-item"
                 data-tooltip={item.name}
                 onClick={() => void choose(appearance)}
               >
                 {namedPreview(appearance, item.name)}
               </button>
               {list === "workspace-stamps" && (
-                <span className="nxdv-library-badge">{t("workspace")}</span>
+                <span className="ndv-library-badge">{t("workspace")}</span>
               )}
               {(list === "stamps" || workspace?.canManage) && (
                 <IconButton
@@ -133,7 +133,7 @@ export function StampDialog() {
         })}
       </ul>
       <form
-        className="nxdv-stamp-create"
+        className="ndv-stamp-create"
         onSubmit={(e) => {
           e.preventDefault();
           const text = label.trim().toUpperCase();
@@ -152,12 +152,12 @@ export function StampDialog() {
           setLabel("");
         }}
       >
-        <h3 className="nxdv-panel-heading">{t("createStamp")}</h3>
-        <div className="nxdv-field-row">
+        <h3 className="ndv-panel-heading">{t("createStamp")}</h3>
+        <div className="ndv-field-row">
           <Field label={t("stampText")}>
             <input value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} />
           </Field>
-          <button type="submit" className="nxdv-btn nxdv-btn-text" disabled={!label.trim()}>
+          <button type="submit" className="ndv-btn ndv-btn-text" disabled={!label.trim()}>
             <Plus size={16} /> <span>{t("add")}</span>
           </button>
         </div>

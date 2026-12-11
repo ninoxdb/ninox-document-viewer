@@ -28,14 +28,14 @@ function CurrentThumb() {
       cancelled = true;
     };
   }, [page, runtime]);
-  return url ? <img className="nxdv-version-thumb" src={url} alt="" /> : <TypeIcon />;
+  return url ? <img className="ndv-version-thumb" src={url} alt="" /> : <TypeIcon />;
 }
 
 /** File-type icon of a version without a thumbnail. */
 function TypeIcon() {
   const image = useViewerState((s) => s.mode === "image");
   const Icon = image ? FileImage : FileText;
-  return <Icon className="nxdv-version-thumb nxdv-version-thumb-icon" aria-hidden="true" />;
+  return <Icon className="ndv-version-thumb ndv-version-thumb-icon" aria-hidden="true" />;
 }
 
 /** Right-sidebar tab "Versions" (spec V5): current state and archived versions, newest first. */
@@ -68,8 +68,8 @@ export function VersionsPanel() {
   }, [store, versioning]);
 
   if (!versioning) return null;
-  if (versions === null) return <p className="nxdv-empty">{t("loading")}</p>;
-  if (versions === "error") return <p className="nxdv-empty">{t("versioningUnavailable")}</p>;
+  if (versions === null) return <p className="ndv-empty">{t("loading")}</p>;
+  if (versions === "error") return <p className="ndv-empty">{t("versioningUnavailable")}</p>;
   const show = (n: number, compare: boolean) => store.setState({ versionView: { n, compare } });
   const lockButton = (n: number) =>
     versioning.canWrite &&
@@ -81,43 +81,43 @@ export function VersionsPanel() {
       />
     );
   return (
-    <div className="nxdv-versions-panel">
+    <div className="ndv-versions-panel">
       {versioning.canWrite && versioning.upload && (
-        <button type="button" className="nxdv-button" onClick={() => void pickUpload()}>
+        <button type="button" className="ndv-button" onClick={() => void pickUpload()}>
           {t("uploadVersion")}
         </button>
       )}
-      <ul className="nxdv-version-list">
+      <ul className="ndv-version-list">
         {versions.map((v) => (
-          <li key={`${v.n}:${v.current}`} className="nxdv-version">
+          <li key={`${v.n}:${v.current}`} className="ndv-version">
             {/* The stored thumb of the current state is stale by design; the live page is shown. */}
             {v.current ? (
               <CurrentThumb />
             ) : v.thumb ? (
-              <img className="nxdv-version-thumb" src={v.thumb} alt="" />
+              <img className="ndv-version-thumb" src={v.thumb} alt="" />
             ) : (
               <TypeIcon />
             )}
-            <div className="nxdv-version-head">
+            <div className="ndv-version-head">
               <strong>{t("versionN", { n: v.n })}</strong>{" "}
               {v.current && (
-                <span className="nxdv-version-badge nxdv-version-badge--current">
+                <span className="ndv-version-badge ndv-version-badge--current">
                   {t("currentVersion")}
                 </span>
               )}{" "}
               {v.manual && (
-                <span className="nxdv-version-badge nxdv-version-badge--manual">
+                <span className="ndv-version-badge ndv-version-badge--manual">
                   {t("manualVersion")}
                 </span>
               )}{" "}
               {v.restoredFrom !== undefined && (
-                <span className="nxdv-version-badge nxdv-version-badge--restored">
+                <span className="ndv-version-badge ndv-version-badge--restored">
                   {t("restoredFrom", { n: v.restoredFrom })}
                 </span>
               )}{" "}
               {v.locked && (
                 <span
-                  className="nxdv-version-badge nxdv-version-badge--locked"
+                  className="ndv-version-badge ndv-version-badge--locked"
                   data-tooltip={
                     v.lockedBy || v.lockedAt
                       ? t("versionLockedBy", {
@@ -131,7 +131,7 @@ export function VersionsPanel() {
                 </span>
               )}
             </div>
-            <div className="nxdv-version-meta">
+            <div className="ndv-version-meta">
               {[formatWhen(v.at, locale), v.byName || t("unknownUser")].filter(Boolean).join(" · ")}
               {v.sha256 && (
                 <>
@@ -140,13 +140,13 @@ export function VersionsPanel() {
                 </>
               )}
             </div>
-            {v.comment && <p className="nxdv-version-comment">{v.comment}</p>}
+            {v.comment && <p className="ndv-version-comment">{v.comment}</p>}
             {/* The current state's only action (LT2). */}
             {v.current && !v.locked && versioning.canWrite && versioning.lock && (
-              <div className="nxdv-version-actions">{lockButton(v.n)}</div>
+              <div className="ndv-version-actions">{lockButton(v.n)}</div>
             )}
             {!v.current && (
-              <div className="nxdv-version-actions">
+              <div className="ndv-version-actions">
                 <IconButton
                   label={t("open")}
                   icon={<Eye size={16} />}
@@ -179,7 +179,7 @@ export function VersionsPanel() {
           </li>
         ))}
       </ul>
-      {versions.every((v) => v.current) && <p className="nxdv-empty">{t("noVersions")}</p>}
+      {versions.every((v) => v.current) && <p className="ndv-empty">{t("noVersions")}</p>}
     </div>
   );
 }

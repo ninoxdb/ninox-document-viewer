@@ -102,7 +102,7 @@ function useMentionPicker(
     onKeyDown,
   };
   const list: ReactNode = open && (
-    <ul id={listId} role="listbox" aria-label={t("mentionPicker")} className="nxdv-mention-list">
+    <ul id={listId} role="listbox" aria-label={t("mentionPicker")} className="ndv-mention-list">
       {options.map((u, i) => (
         <li
           key={u.id}
@@ -221,7 +221,7 @@ function CommentCard({
 
   return (
     <li
-      className="nxdv-comment"
+      className="ndv-comment"
       data-selected={selected || undefined}
       data-done={done || undefined}
       data-collapsed={!expanded || undefined}
@@ -231,11 +231,11 @@ function CommentCard({
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >
-      <header className="nxdv-comment-header">
+      <header className="ndv-comment-header">
         <button
           ref={chevron}
           type="button"
-          className="nxdv-btn nxdv-comment-chevron"
+          className="ndv-btn ndv-comment-chevron"
           aria-label={expanded ? t("collapse") : t("expand")}
           data-tooltip={expanded ? t("collapse") : t("expand")}
           aria-expanded={expanded}
@@ -253,17 +253,13 @@ function CommentCard({
           {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
         {/* Not a button: a click here bubbles to the card and selects it. */}
-        <div className="nxdv-comment-summary">
-          <span
-            className="nxdv-comment-swatch"
-            style={{ background: a.color }}
-            aria-hidden="true"
-          />
-          <span className="nxdv-comment-type">{t(annotationLabel(a))}</span>
-          <span className="nxdv-comment-author" data-tooltip={a.author} data-tooltip-overflow>
+        <div className="ndv-comment-summary">
+          <span className="ndv-comment-swatch" style={{ background: a.color }} aria-hidden="true" />
+          <span className="ndv-comment-type">{t(annotationLabel(a))}</span>
+          <span className="ndv-comment-author" data-tooltip={a.author} data-tooltip-overflow>
             {a.author}
           </span>
-          <span className="nxdv-comment-meta">
+          <span className="ndv-comment-meta">
             {t("page")} {pageNumber} ·{" "}
             {new Date(a.modifiedAt).toLocaleString(locale, {
               dateStyle: "short",
@@ -274,7 +270,7 @@ function CommentCard({
               ` · ${t("replyCount", { count: a.replies.length })}`}
           </span>
           {!expanded && markup && a.text && (
-            <span className="nxdv-comment-excerpt">
+            <span className="ndv-comment-excerpt">
               {a.text.length > QUOTE_LENGTH
                 ? `${a.text.slice(0, QUOTE_LENGTH).trimEnd()}…`
                 : a.text}
@@ -304,12 +300,12 @@ function CommentCard({
         )}
       </header>
       {expanded && (
-        <div className="nxdv-comment-body">
-          {markup && a.text && <blockquote className="nxdv-comment-quote">{a.text}</blockquote>}
+        <div className="ndv-comment-body">
+          {markup && a.text && <blockquote className="ndv-comment-quote">{a.text}</blockquote>}
           {textReadOnly ? (
             // Not a textarea, so mentions can be highlighted.
             <div
-              className="nxdv-comment-text nxdv-comment-text-readonly"
+              className="ndv-comment-text ndv-comment-text-readonly"
               role="textbox"
               aria-label={t("addComment")}
               aria-readonly="true"
@@ -321,7 +317,7 @@ function CommentCard({
             <>
               <textarea
                 ref={ref}
-                className="nxdv-comment-text"
+                className="ndv-comment-text"
                 aria-label={t("addComment")}
                 placeholder={t("addComment")}
                 value={contents}
@@ -336,7 +332,7 @@ function CommentCard({
             </>
           )}
           {a.replies.length > 0 && (
-            <ul className="nxdv-replies">
+            <ul className="ndv-replies">
               {a.replies.map((r) => (
                 <li key={r.id}>
                   <strong>{r.author}</strong>{" "}
@@ -356,7 +352,7 @@ function CommentCard({
           {selected && !readOnly && (
             <>
               <form
-                className="nxdv-reply-form"
+                className="ndv-reply-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   sendReply();
@@ -392,12 +388,12 @@ function CommentCard({
           onClose={() => setAsking(null)}
           footer={
             <>
-              <button type="button" className="nxdv-button" onClick={() => setAsking(null)}>
+              <button type="button" className="ndv-button" onClick={() => setAsking(null)}>
                 {t("cancel")}
               </button>
               <button
                 type="button"
-                className="nxdv-button nxdv-button-primary"
+                className="ndv-button ndv-button-primary"
                 onClick={() => {
                   runtime.confirmedEdits.add(a.id);
                   setDraft(asking);
@@ -447,8 +443,8 @@ export function CommentsPanel() {
   const setFilters = (patch: Partial<typeof listFilters>) =>
     store.setState({ listFilters: { ...store.getState().listFilters, ...patch } });
   return (
-    <div className="nxdv-comments-panel">
-      <div className="nxdv-comments-toolbar">
+    <div className="ndv-comments-panel">
+      <div className="ndv-comments-toolbar">
         <Segmented<CommentsFilter>
           label={t("comments")}
           value={filter}
@@ -501,12 +497,12 @@ export function CommentsPanel() {
         />
       </div>
       {items.length === 0 ? (
-        <p className="nxdv-empty">
+        <p className="ndv-empty">
           <MessageSquare size={16} aria-hidden="true" />{" "}
           {t(candidates.length > 0 ? "noMatchingComments" : "noComments")}
         </p>
       ) : (
-        <ul className="nxdv-comment-list">
+        <ul className="ndv-comment-list">
           {items.map((a) => (
             <CommentCard
               key={a.id}

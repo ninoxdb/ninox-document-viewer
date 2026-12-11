@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Docs · NxDocViewer</title>
+    <title>Docs · NinoxDocumentViewer</title>
     <meta
       name="description"
-      content="NxDocViewer reference: component props, the viewer handle, UI languages, hosting the assets, and architecture decisions."
+      content="NinoxDocumentViewer reference: component props, the viewer handle, UI languages, hosting the assets, and architecture decisions."
     />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -14,12 +14,14 @@
   <body>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href="./"><img src="./icon.svg" alt="" /><span>NxDocViewer</span></a>
+        <a class="brand" href="./"
+          ><img src="./icon.svg" alt="" /><span>NinoxDocumentViewer</span></a
+        >
         <nav aria-label="Main">
           <a href="./getting-started.html">getting started</a>
           <a href="./demo.html">demo</a>
           <a href="./docs.html" aria-current="page">docs</a>
-          <a class="opt" href="https://github.com/ninoxdb/nx-document-viewer">github</a>
+          <a class="opt" href="https://github.com/ninoxdb/ninox-document-viewer">github</a>
         </nav>
         <button id="theme" type="button" aria-label="Switch colour theme">theme</button>
       </div>
@@ -30,8 +32,8 @@
         <h1>Docs</h1>
         <p class="lead">
           The most used parts of the API. The
-          <a href="https://github.com/ninoxdb/nx-document-viewer#readme">README</a> lists every prop
-          and handle method.
+          <a href="https://github.com/ninoxdb/ninox-document-viewer#readme">README</a> lists every
+          prop and handle method.
         </p>
       </div>
 
@@ -50,7 +52,7 @@
           <section id="props">
             <h2>props</h2>
             <p class="sub">
-              Set on <code>&lt;NxDocViewer&gt;</code> or passed to <code>mountViewer</code>.
+              Set on <code>&lt;NinoxDocumentViewer&gt;</code> or passed to <code>mountViewer</code>.
             </p>
             <div class="tablewrap">
               <table>
@@ -165,7 +167,7 @@
 
           <section id="handle">
             <h2>handle</h2>
-            <p class="sub">Methods on the ref (<code>NxDocViewerHandle</code>).</p>
+            <p class="sub">Methods on the ref (<code>NinoxDocumentViewerHandle</code>).</p>
             <div class="tablewrap">
               <table>
                 <thead>
@@ -219,7 +221,7 @@
               only need a read-only preview pass <code>ribbon={false}</code> and
               <code>readOnly</code>.
             </p>
-            <pre>&lt;<span class="k">NxDocViewer</span>
+            <pre>&lt;<span class="k">NinoxDocumentViewer</span>
   file={file}
   titleBar={<span class="k">false</span>}
   titleBarColor={{ background: <span class="s">"#0b5fff"</span>, foreground: <span class="s">"#fff"</span> }}
@@ -245,7 +247,7 @@
               <code>locale</code> prop, then the browser languages, then <code>en-US</code>. With
               <code>languageFixed</code> only the <code>locale</code> prop counts. To add a
               language, see
-              <a href="https://github.com/ninoxdb/nx-document-viewer#adding-a-ui-language"
+              <a href="https://github.com/ninoxdb/ninox-document-viewer#adding-a-ui-language"
                 >Adding a UI language</a
               >.
             </p>
@@ -255,8 +257,9 @@
             <h2>hosting assets</h2>
             <p>
               Serve <code>dist/lib/assets/</code> (pdf.js worker, export fonts) next to
-              <code>nxdocviewer.js</code>, and <code>dist/lib/pdfjs/</code> (CMaps, standard fonts,
-              wasm decoders, ICC profiles) at the URL you pass as <code>pdfjsAssetsUrl</code>.
+              <code>ninoxdocumentviewer.js</code>, and <code>dist/lib/pdfjs/</code> (CMaps, standard
+              fonts, wasm decoders, ICC profiles) at the URL you pass as
+              <code>pdfjsAssetsUrl</code>.
             </p>
           </section>
 
@@ -277,7 +280,8 @@
             </ul>
             <p class="hint">
               The full list is in the
-              <a href="https://github.com/ninoxdb/nx-document-viewer#known-limitations">README</a>.
+              <a href="https://github.com/ninoxdb/ninox-document-viewer#known-limitations">README</a
+              >.
             </p>
           </section>
 
@@ -290,30 +294,30 @@
             <ul>
               <li>
                 <a
-                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0001-pdf-rendering-and-editing-stack.md"
+                  href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/docs/adr/0001-pdf-rendering-and-editing-stack.md"
                   >PDF rendering and editing stack</a
                 >
               </li>
               <li>
                 <a
-                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0005-xfdf-compatibility.md"
+                  href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/docs/adr/0005-xfdf-compatibility.md"
                   >XFDF compatibility</a
                 >
               </li>
               <li>
                 <a
-                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0007-pdfa-export.md"
+                  href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/docs/adr/0007-pdfa-export.md"
                   >PDF/A export</a
                 >
               </li>
               <li>
                 <a
-                  href="https://github.com/ninoxdb/nx-document-viewer/blob/main/docs/adr/0016-document-versioning-host-api.md"
+                  href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/docs/adr/0016-document-versioning-host-api.md"
                   >Document versioning host API</a
                 >
               </li>
               <li>
-                <a href="https://github.com/ninoxdb/nx-document-viewer/tree/main/docs/adr"
+                <a href="https://github.com/ninoxdb/ninox-document-viewer/tree/main/docs/adr"
                   >All decision records</a
                 >
               </li>
@@ -329,12 +333,14 @@
         <span>
           <a href="./getting-started.html">Getting started</a> · <a href="./demo.html">Demo</a> ·
           <a href="./docs.html">Docs</a> ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer">GitHub</a> ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/CHANGELOG.md"
+          <a href="https://github.com/ninoxdb/ninox-document-viewer">GitHub</a> ·
+          <a href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/CHANGELOG.md"
             >Changelog</a
           >
           ·
-          <a href="https://github.com/ninoxdb/nx-document-viewer/blob/main/SECURITY.md">Security</a>
+          <a href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/SECURITY.md"
+            >Security</a
+          >
         </span>
       </div>
     </footer>

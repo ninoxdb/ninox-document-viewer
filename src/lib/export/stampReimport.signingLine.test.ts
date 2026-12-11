@@ -25,7 +25,7 @@ type SignedStamp = StampAnnotation & { signingLine?: string };
 
 const SIZE = { width: 600, height: 800 };
 const page = pdfPage("page-1", "main", 0, SIZE);
-const LINE = "Signed with NxDocViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
+const LINE = "Signed with NinoxDocumentViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
 const APPEARANCE: StampAnnotation["appearance"] = {
   kind: "ink",
   strokes: [

@@ -196,9 +196,7 @@ export function usePageInteraction(
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const target = e.target as HTMLElement;
     if (
-      target.closest(
-        "input, textarea, select, button, a, [data-handle], .nxdv-widget, .nxdv-editor",
-      )
+      target.closest("input, textarea, select, button, a, [data-handle], .ndv-widget, .ndv-editor")
     )
       return;
     const s = store.getState();
@@ -229,7 +227,7 @@ export function usePageInteraction(
     }
 
     if (tool === "pan") {
-      const scroller = pageRef.current?.closest<HTMLElement>(".nxdv-scroller");
+      const scroller = pageRef.current?.closest<HTMLElement>(".ndv-scroller");
       if (!scroller) return;
       capture();
       gesture.current = { kind: "pan", x: e.clientX, y: e.clientY, scroller };

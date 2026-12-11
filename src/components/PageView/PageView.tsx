@@ -68,7 +68,7 @@ export const PageView = memo(function PageView({
   return (
     <div
       ref={ref}
-      className="nxdv-page"
+      className="ndv-page"
       data-page-index={index}
       data-tool={tool}
       data-markup={isTextMarkupTool(tool) || undefined}
@@ -78,7 +78,7 @@ export const PageView = memo(function PageView({
       {...handlers}
     >
       <div
-        className="nxdv-page-space"
+        className="ndv-page-space"
         style={
           {
             width: page.width * scale,
@@ -108,7 +108,7 @@ export const PageView = memo(function PageView({
         <FormLayer page={page} scale={scale} />
         <SelectionOverlay page={page} scale={scale} onResizeStart={startResize} />
         <FreeTextEditor page={page} scale={scale} />
-        {drawing && <div className="nxdv-tool-overlay" />}
+        {drawing && <div className="ndv-tool-overlay" />}
       </div>
     </div>
   );

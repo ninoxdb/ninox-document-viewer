@@ -1,17 +1,17 @@
 import { createRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  NxDocViewer,
-  type NxDocViewerHandle,
-  type NxDocViewerProps,
-} from "./components/NxDocViewer/NxDocViewer";
+  NinoxDocumentViewer,
+  type NinoxDocumentViewerHandle,
+  type NinoxDocumentViewerProps,
+} from "./components/NinoxDocumentViewer/NinoxDocumentViewer";
 
 /** A viewer mounted with {@link mountViewer}. */
 export interface MountedViewer {
   /** Imperative API; resolves once the viewer has rendered. */
-  ready: Promise<NxDocViewerHandle>;
+  ready: Promise<NinoxDocumentViewerHandle>;
   /** Re-renders with new props. */
-  update(props: NxDocViewerProps): void;
+  update(props: NinoxDocumentViewerProps): void;
   /** Unmounts and releases all resources. */
   destroy(): void;
 }
@@ -28,13 +28,16 @@ export interface MountedViewer {
  * const api = await viewer.ready;
  * const xfdf = api.exportXfdf();
  */
-export function mountViewer(element: HTMLElement, props: NxDocViewerProps = {}): MountedViewer {
+export function mountViewer(
+  element: HTMLElement,
+  props: NinoxDocumentViewerProps = {},
+): MountedViewer {
   const root = createRoot(element);
-  const ref = createRef<NxDocViewerHandle>();
-  let resolveReady: (handle: NxDocViewerHandle) => void = () => undefined;
-  const ready = new Promise<NxDocViewerHandle>((resolve) => (resolveReady = resolve));
-  const render = (next: NxDocViewerProps) => {
-    root.render(<NxDocViewer {...next} ref={ref} />);
+  const ref = createRef<NinoxDocumentViewerHandle>();
+  let resolveReady: (handle: NinoxDocumentViewerHandle) => void = () => undefined;
+  const ready = new Promise<NinoxDocumentViewerHandle>((resolve) => (resolveReady = resolve));
+  const render = (next: NinoxDocumentViewerProps) => {
+    root.render(<NinoxDocumentViewer {...next} ref={ref} />);
     queueMicrotask(function check() {
       if (ref.current) resolveReady(ref.current);
       else setTimeout(check, 16);

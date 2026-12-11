@@ -161,13 +161,13 @@ export function TextView() {
     const section = focusSectionRef.current;
     if (section === null || !previewPane) return;
     focusSectionRef.current = null;
-    previewPane.querySelector<HTMLElement>(`button.nxdv-fold[data-section="${section}"]`)?.focus();
+    previewPane.querySelector<HTMLElement>(`button.ndv-fold[data-section="${section}"]`)?.focus();
   }, [preview, previewPane]);
 
   useScrollSync(isMarkdown && isSplit && scrollSync, editor, previewPane, preview);
 
   const toggleSection = (target: EventTarget) => {
-    const button = (target as Element).closest<HTMLElement>("button.nxdv-fold");
+    const button = (target as Element).closest<HTMLElement>("button.ndv-fold");
     if (!button) return;
     const section = Number(button.dataset.section);
     focusSectionRef.current = section;
@@ -211,7 +211,7 @@ export function TextView() {
       store.setState((s) => ({ savedText: saving, textDirty: s.text !== saving }));
     } catch (error) {
       // The host reports why (permission, concurrent change); the text stays unsaved.
-      console.error("NxDocViewer: the text could not be saved", error);
+      console.error("NinoxDocumentViewer: the text could not be saved", error);
     } finally {
       savingRef.current = false;
     }
@@ -253,10 +253,10 @@ export function TextView() {
   });
 
   return (
-    <div className="nxdv-text">
-      <div className="nxdv-docx-bar">
+    <div className="ndv-text">
+      <div className="ndv-docx-bar">
         {!titleBar && <MainMenu />}
-        <span className="nxdv-docx-badge">
+        <span className="ndv-docx-badge">
           <FileCode size={16} aria-hidden="true" /> {languageLabel(language) ?? t("plainText")}
         </span>
         {hasPreview && (
@@ -315,25 +315,25 @@ export function TextView() {
         )}
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error}
         </p>
       )}
-      {needsUtf8 && !readOnly && <p className="nxdv-text-notice">{t("textUtf8Only")}</p>}
-      <div className={`nxdv-text-panes${isSplit ? " nxdv-text-split" : ""}`}>
+      {needsUtf8 && !readOnly && <p className="ndv-text-notice">{t("textUtf8Only")}</p>}
+      <div className={`ndv-text-panes${isSplit ? " ndv-text-split" : ""}`}>
         <div
           ref={sourceHostRef}
-          className="nxdv-text-source"
+          className="ndv-text-source"
           data-testid="text-source"
           hidden={!showSource}
-          style={{ "--nxdv-text-size": `${13 * zoom}px` } as CSSProperties}
+          style={{ "--ndv-text-size": `${13 * zoom}px` } as CSSProperties}
         />
         {showPreview && isHtml && (
           // No tab stop on the pane: the frame is focusable itself. sandbox="" with no allow-*
           // token, static so nothing can loosen it (ADR 0017).
-          <div className="nxdv-text-frame">
+          <div className="ndv-text-frame">
             {srcdoc === null ? (
-              <p className="nxdv-text-notice">{t("htmlPreviewTooComplex")}</p>
+              <p className="ndv-text-notice">{t("htmlPreviewTooComplex")}</p>
             ) : (
               <iframe
                 data-testid="html-preview"
@@ -347,9 +347,9 @@ export function TextView() {
         )}
         {showPreview && isMarkdown && (
           // Focusable so keyboard users can scroll the preview (axe scrollable-region-focusable).
-          <div ref={setPreviewPane} className="nxdv-text-scroller" tabIndex={0}>
+          <div ref={setPreviewPane} className="ndv-text-scroller" tabIndex={0}>
             <article
-              className="nxdv-markdown"
+              className="ndv-markdown"
               aria-label={t("markdownPreview")}
               style={{ fontSize: `${14 * zoom}px` }}
               onClick={(e) => toggleSection(e.target)}

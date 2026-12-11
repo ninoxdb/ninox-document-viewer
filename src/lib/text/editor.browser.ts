@@ -74,76 +74,76 @@ export async function loadLanguage(language: TextLanguage): Promise<Extension> {
 
 // Colours come from the viewer's CSS variables, so light and dark themes need no second style.
 export const highlightStyle = HighlightStyle.define([
-  { tag: [tags.comment, tags.quote], color: "var(--nx-code-comment)" },
+  { tag: [tags.comment, tags.quote], color: "var(--ndv-code-comment)" },
   {
     tag: [tags.keyword, tags.operatorKeyword, tags.controlKeyword, tags.modifier],
-    color: "var(--nx-code-keyword)",
+    color: "var(--ndv-code-keyword)",
   },
-  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "var(--nx-code-string)" },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "var(--ndv-code-string)" },
   {
     tag: [tags.number, tags.bool, tags.null, tags.atom, tags.propertyName, tags.attributeName],
-    color: "var(--nx-code-number)",
+    color: "var(--ndv-code-number)",
   },
   // One entry per tag: a later entry for the same tag replaces an earlier one.
-  { tag: tags.heading, color: "var(--nx-code-title)", fontWeight: "700" },
+  { tag: tags.heading, color: "var(--ndv-code-title)", fontWeight: "700" },
   {
     tag: [tags.function(tags.variableName), tags.className, tags.labelName],
-    color: "var(--nx-code-title)",
+    color: "var(--ndv-code-title)",
   },
   {
     tag: [tags.typeName, tags.standard(tags.variableName), tags.self, tags.namespace],
-    color: "var(--nx-code-type)",
+    color: "var(--ndv-code-type)",
   },
-  { tag: [tags.tagName, tags.list, tags.angleBracket], color: "var(--nx-code-tag)" },
+  { tag: [tags.tagName, tags.list, tags.angleBracket], color: "var(--ndv-code-tag)" },
   {
     tag: [tags.processingInstruction, tags.meta, tags.contentSeparator],
-    color: "var(--nx-code-comment)",
+    color: "var(--ndv-code-comment)",
   },
-  { tag: [tags.link, tags.url], color: "var(--nx-code-string)", textDecoration: "underline" },
+  { tag: [tags.link, tags.url], color: "var(--ndv-code-string)", textDecoration: "underline" },
   { tag: tags.emphasis, fontStyle: "italic" },
   { tag: tags.strong, fontWeight: "700" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
   {
     tag: tags.inserted,
-    color: "var(--nx-code-tag)",
-    backgroundColor: "var(--nx-code-added-bg)",
+    color: "var(--ndv-code-tag)",
+    backgroundColor: "var(--ndv-code-added-bg)",
   },
   {
     tag: [tags.deleted, tags.invalid],
-    color: "var(--nx-code-deleted)",
-    backgroundColor: "var(--nx-code-deleted-bg)",
+    color: "var(--ndv-code-deleted)",
+    backgroundColor: "var(--ndv-code-deleted-bg)",
   },
 ]);
 
 export const theme = EditorView.theme({
-  "&": { height: "100%", color: "var(--nx-text)", backgroundColor: "var(--nx-bg)" },
+  "&": { height: "100%", color: "var(--ndv-text)", backgroundColor: "var(--ndv-bg)" },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: '"Noto Sans Mono", ui-monospace, monospace',
     lineHeight: "1.5",
   },
   // The bottom padding keeps the last line clear of the floating status bar.
-  ".cm-content": { padding: "12px 0 64px", caretColor: "var(--nx-text)" },
+  ".cm-content": { padding: "12px 0 64px", caretColor: "var(--ndv-text)" },
   ".cm-line": { padding: "0 20px 0 8px" },
-  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--nx-text)" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ndv-text)" },
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
-    { backgroundColor: "color-mix(in srgb, var(--nx-accent) 30%, transparent)" },
+    { backgroundColor: "color-mix(in srgb, var(--ndv-accent) 30%, transparent)" },
   ".cm-gutters": {
-    backgroundColor: "var(--nx-surface)",
-    color: "var(--nx-muted)",
-    borderRight: "1px solid var(--nx-border)",
+    backgroundColor: "var(--ndv-surface)",
+    color: "var(--ndv-muted)",
+    borderRight: "1px solid var(--ndv-border)",
   },
-  ".cm-activeLineGutter": { backgroundColor: "var(--nx-surface-2)", color: "var(--nx-text)" },
+  ".cm-activeLineGutter": { backgroundColor: "var(--ndv-surface-2)", color: "var(--ndv-text)" },
   ".cm-foldGutter .cm-gutterElement": { cursor: "pointer", padding: "0 4px" },
   ".cm-foldPlaceholder": {
-    backgroundColor: "var(--nx-surface-2)",
-    border: "1px solid var(--nx-border)",
-    color: "var(--nx-muted)",
+    backgroundColor: "var(--ndv-surface-2)",
+    border: "1px solid var(--ndv-border)",
+    color: "var(--ndv-muted)",
     padding: "0 4px",
   },
   ".cm-matchingBracket": {
-    backgroundColor: "var(--nx-accent-soft)",
-    outline: "1px solid var(--nx-border)",
+    backgroundColor: "var(--ndv-accent-soft)",
+    outline: "1px solid var(--ndv-border)",
   },
 });
 

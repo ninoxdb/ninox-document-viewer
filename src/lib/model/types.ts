@@ -228,7 +228,7 @@ export interface StampAnnotation extends AnnotationBase {
   /** Clockwise rotation of the stamp content in degrees. */
   rotation: number;
   /**
-   * Signing line drawn at the bottom of a signature's box (`Signed with NxDocViewer | name [id] | time`).
+   * Signing line drawn at the bottom of a signature's box (`Signed with NinoxDocumentViewer | name [id] | time`).
    * Read-only; never copied by paste.
    */
   signingLine?: string;

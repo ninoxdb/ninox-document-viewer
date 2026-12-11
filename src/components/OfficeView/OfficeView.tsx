@@ -260,15 +260,15 @@ export function OfficeView({
   });
 
   return (
-    <div className="nxdv-docx">
-      <div className="nxdv-docx-bar">
+    <div className="ndv-docx">
+      <div className="ndv-docx-bar">
         {!titleBar && <MainMenu />}
-        <span className="nxdv-docx-badge">
+        <span className="ndv-docx-badge">
           <FileText size={16} aria-hidden="true" /> {badge}
         </span>
         {pages && sections.length > 0 && (
           <select
-            className="nxdv-docx-sections"
+            className="ndv-docx-sections"
             aria-label={sectionLabel}
             data-tooltip={sectionLabel}
             value={currentSection}
@@ -282,8 +282,8 @@ export function OfficeView({
           </select>
         )}
         {progress && (
-          <span className="nxdv-docx-progress" aria-live="polite">
-            <Loader2 size={14} className="nxdv-spin" /> {progress}
+          <span className="ndv-docx-progress" aria-live="polite">
+            <Loader2 size={14} className="ndv-spin" /> {progress}
           </span>
         )}
         {allowSave && (
@@ -296,7 +296,7 @@ export function OfficeView({
           />
         )}
         <IconButton
-          className="nxdv-btn-primary"
+          className="ndv-btn-primary"
           label={t("openAsPdf")}
           text={t("openAsPdf")}
           icon={<FileText size={16} />}
@@ -315,7 +315,7 @@ export function OfficeView({
         )}
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error instanceof DocxRenderError && error.code === "too-large"
             ? t("docxTooLarge")
             : error.message}
@@ -324,11 +324,11 @@ export function OfficeView({
       {/* Focusable so keyboard users can scroll the pages (axe scrollable-region-focusable). */}
       <div
         ref={scrollerRef}
-        className="nxdv-docx-scroller"
+        className="ndv-docx-scroller"
         tabIndex={0}
         onScroll={updateCurrentPage}
       >
-        <div className="nxdv-docx-zoom" style={{ zoom }}>
+        <div className="ndv-docx-zoom" style={{ zoom }}>
           <div ref={containerRef} className={containerClassName} />
         </div>
       </div>

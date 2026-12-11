@@ -6,12 +6,12 @@ import { A4_PAGE_SIZE, parsePageSize } from "./pageGeometry";
 
 /**
  * Default CSS class prefix; namespaced so docx-preview's generic rules cannot hit host markup.
- * The viewer chrome never uses it (its Office view classes are `nxdv-docx-*`).
+ * The viewer chrome never uses it (its Office view classes are `ndv-docx-*`).
  */
-export const DEFAULT_DOCX_CLASS_PREFIX = "nxdv-word";
+export const DEFAULT_DOCX_CLASS_PREFIX = "ndv-word";
 
 /** Attribute set on the `<style>` elements docx-preview emits, valued with the class prefix. */
-export const DOCX_STYLE_ATTRIBUTE = "data-nxdv-docx-style";
+export const DOCX_STYLE_ATTRIBUTE = "data-ndv-docx-style";
 
 /**
  * docx-preview recomputes tab stop widths in a 500 ms timer after rendering. Waiting slightly

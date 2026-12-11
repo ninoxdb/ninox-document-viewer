@@ -54,18 +54,18 @@ function OutlineTree({ nodes, depth }: { nodes: OutlineNode[]; depth: number }) 
     () => new Set(depth === 0 ? nodes.map((_, i) => i) : []),
   );
   return (
-    <ul className="nxdv-tree" role={depth === 0 ? "tree" : "group"}>
+    <ul className="ndv-tree" role={depth === 0 ? "tree" : "group"}>
       {nodes.map((node, i) => (
         <li
           key={i}
           role="treeitem"
           aria-expanded={node.children.length > 0 ? open.has(i) : undefined}
         >
-          <div className="nxdv-tree-row" style={{ paddingInlineStart: depth * 14 }}>
+          <div className="ndv-tree-row" style={{ paddingInlineStart: depth * 14 }}>
             {node.children.length > 0 ? (
               <button
                 type="button"
-                className="nxdv-tree-toggle"
+                className="ndv-tree-toggle"
                 aria-label={node.title}
                 data-tooltip={open.has(i) ? t("collapse") : t("expand")}
                 data-open={open.has(i) || undefined}
@@ -79,21 +79,21 @@ function OutlineTree({ nodes, depth }: { nodes: OutlineNode[]; depth: number }) 
                 <ChevronRight size={14} />
               </button>
             ) : (
-              <span className="nxdv-tree-spacer" />
+              <span className="ndv-tree-spacer" />
             )}
             {node.url ? (
               <a
                 href={node.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="nxdv-tree-label"
+                className="ndv-tree-label"
               >
                 {node.title} <ExternalLink size={12} />
               </a>
             ) : (
               <button
                 type="button"
-                className="nxdv-tree-label"
+                className="ndv-tree-label"
                 style={{
                   fontWeight: node.bold ? 600 : undefined,
                   fontStyle: node.italic ? "italic" : undefined,
@@ -119,7 +119,7 @@ function OutlinePanel() {
   return outline.length > 0 ? (
     <OutlineTree nodes={outline} depth={0} />
   ) : (
-    <p className="nxdv-empty">{t("noOutline")}</p>
+    <p className="ndv-empty">{t("noOutline")}</p>
   );
 }
 
@@ -132,11 +132,11 @@ function BookmarksPanel() {
     .map((b) => ({ ...b, index: doc.pages.findIndex((p) => p.id === b.pageId) }))
     .filter((b) => b.index >= 0)
     .sort((a, b) => a.index - b.index);
-  if (items.length === 0) return <p className="nxdv-empty">{t("noBookmarks")}</p>;
+  if (items.length === 0) return <p className="ndv-empty">{t("noBookmarks")}</p>;
   return (
-    <ul className="nxdv-list">
+    <ul className="ndv-list">
       {items.map((b) => (
-        <li key={b.id} className="nxdv-list-item">
+        <li key={b.id} className="ndv-list-item">
           <Bookmark size={16} aria-hidden="true" />
           {editing === b.id ? (
             <input
@@ -156,7 +156,7 @@ function BookmarksPanel() {
           ) : (
             <button
               type="button"
-              className="nxdv-list-label"
+              className="ndv-list-label"
               onClick={() => controller.goToPage(b.index, "smooth")}
             >
               {b.title}
@@ -187,7 +187,7 @@ function AttachmentsPanel() {
   return (
     <div>
       {!readOnly && (
-        <div className="nxdv-panel-toolbar">
+        <div className="ndv-panel-toolbar">
           <IconButton
             disabledReason={blocked}
             label={t("attachFile")}
@@ -198,13 +198,13 @@ function AttachmentsPanel() {
         </div>
       )}
       {embedded.length === 0 && added.length === 0 && (
-        <p className="nxdv-empty">{t("noAttachments")}</p>
+        <p className="ndv-empty">{t("noAttachments")}</p>
       )}
-      <ul className="nxdv-list">
+      <ul className="ndv-list">
         {embedded.map((f) => (
-          <li key={f.key} className="nxdv-list-item">
+          <li key={f.key} className="ndv-list-item">
             <Paperclip size={16} aria-hidden="true" />
-            <span className="nxdv-list-label">
+            <span className="ndv-list-label">
               {f.name}
               <small>
                 {formatSize(f.size)} · {t("embedded")}
@@ -221,9 +221,9 @@ function AttachmentsPanel() {
           </li>
         ))}
         {added.map((a) => (
-          <li key={a.id} className="nxdv-list-item">
+          <li key={a.id} className="ndv-list-item">
             <Paperclip size={16} aria-hidden="true" />
-            <span className="nxdv-list-label">
+            <span className="ndv-list-label">
               {a.name}
               <small>
                 {formatSize(runtime.sources.get(a.sourceKey)?.bytes.byteLength ?? 0)} ·{" "}
@@ -256,23 +256,23 @@ function SignaturesPanel() {
   const goTo = useGoToSourcePage();
   const placed = (doc?.annotations ?? []).filter((a) => a.type === "stamp" && a.isSignature);
   if (fields.length === 0 && placed.length === 0)
-    return <p className="nxdv-empty">{t("noSignatures")}</p>;
+    return <p className="ndv-empty">{t("noSignatures")}</p>;
   return (
     <div>
       {fields.length > 0 && (
         <>
-          <h3 className="nxdv-panel-heading">{t("digitalSignature")}</h3>
-          <ul className="nxdv-list">
+          <h3 className="ndv-panel-heading">{t("digitalSignature")}</h3>
+          <ul className="ndv-list">
             {fields.map((f) => (
               <li
                 key={f.fieldName}
-                className="nxdv-list-item nxdv-signature-item"
+                className="ndv-list-item ndv-signature-item"
                 data-signed={f.signed || undefined}
               >
                 <FileSignature size={16} aria-hidden="true" />
                 <button
                   type="button"
-                  className="nxdv-list-label"
+                  className="ndv-list-label"
                   onClick={() => f.pageIndex >= 0 && goTo(f.pageIndex)}
                 >
                   {f.signed ? t("signedBy", { name: f.signerName || "—" }) : t("unsignedField")}
@@ -287,7 +287,7 @@ function SignaturesPanel() {
             ))}
           </ul>
           {fields.some((f) => f.signed) && (
-            <p className="nxdv-note">
+            <p className="ndv-note">
               <ShieldAlert size={14} aria-hidden="true" /> {t("signatureNotVerified")}
             </p>
           )}
@@ -295,16 +295,16 @@ function SignaturesPanel() {
       )}
       {placed.length > 0 && (
         <>
-          <h3 className="nxdv-panel-heading">{t("placedSignatures")}</h3>
-          <ul className="nxdv-list">
+          <h3 className="ndv-panel-heading">{t("placedSignatures")}</h3>
+          <ul className="ndv-list">
             {placed.map((a) => {
               const index = doc?.pages.findIndex((p) => p.id === a.pageId) ?? -1;
               return (
-                <li key={a.id} className="nxdv-list-item">
+                <li key={a.id} className="ndv-list-item">
                   <FileSignature size={16} aria-hidden="true" />
                   <button
                     type="button"
-                    className="nxdv-list-label"
+                    className="ndv-list-label"
                     onClick={() => {
                       controller.goToPage(index, "smooth");
                       store.getState().select({ kind: "annotation", ids: [a.id] });
@@ -344,19 +344,19 @@ export function LeftSidebar() {
   const grid = open && expanded && tab === "pages";
   return (
     <aside
-      className="nxdv-left"
+      className="ndv-left"
       style={sidebarWidthStyle("left", width)}
       data-open={open || undefined}
       data-expanded={grid || undefined}
       aria-label={t("pages")}
     >
-      <nav className="nxdv-rail" role="tablist" aria-orientation="vertical">
+      <nav className="ndv-rail" role="tablist" aria-orientation="vertical">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             role="tab"
-            className="nxdv-rail-tab"
+            className="ndv-rail-tab"
             aria-selected={open && tab === item.id}
             aria-label={t(item.label)}
             data-tooltip={t(item.label)}
@@ -368,12 +368,12 @@ export function LeftSidebar() {
       </nav>
       {open && (
         <div
-          className="nxdv-left-panel"
+          className="ndv-left-panel"
           role="tabpanel"
           aria-label={t(TABS.find((x) => x.id === tab)!.label)}
         >
-          <h2 className="nxdv-panel-title">{t(TABS.find((x) => x.id === tab)!.label)}</h2>
-          <div className="nxdv-panel-scroll">
+          <h2 className="ndv-panel-title">{t(TABS.find((x) => x.id === tab)!.label)}</h2>
+          <div className="ndv-panel-scroll">
             {tab === "pages" && <PagesPanel />}
             {tab === "outline" && <OutlinePanel />}
             {tab === "layers" && <LayersPanel />}

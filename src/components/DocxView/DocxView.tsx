@@ -35,7 +35,7 @@ export function DocxView() {
       pageGutter={PAGE_GUTTER}
       progressLabel={progressLabel}
       printCss={noPrintCss}
-      containerClassName="nxdv-docx-container"
+      containerClassName="ndv-docx-container"
     />
   );
 }

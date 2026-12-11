@@ -88,9 +88,9 @@ export const PNG_SIZE = { width: 320, height: 200 } as const;
 function newDocument(title: string): Promise<PDFDocument> {
   return PDFDocument.create().then((doc) => {
     doc.setTitle(title);
-    doc.setAuthor("NxDocViewer e2e generator");
-    doc.setProducer("NxDocViewer e2e generator");
-    doc.setCreator("NxDocViewer e2e generator");
+    doc.setAuthor("NinoxDocumentViewer e2e generator");
+    doc.setProducer("NinoxDocumentViewer e2e generator");
+    doc.setCreator("NinoxDocumentViewer e2e generator");
     doc.setCreationDate(FIXED_DATE);
     doc.setModificationDate(FIXED_DATE);
     return doc;

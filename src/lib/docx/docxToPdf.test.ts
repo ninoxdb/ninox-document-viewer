@@ -37,8 +37,8 @@ describe("assemblePdf", () => {
 
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
     expect(pdf.getTitle()).toBe("Synthetic report");
-    expect(pdf.getProducer()).toBe("NxDocViewer");
-    expect(pdf.getCreator()).toBe("NxDocViewer");
+    expect(pdf.getProducer()).toBe("NinoxDocumentViewer");
+    expect(pdf.getCreator()).toBe("NinoxDocumentViewer");
     expect(pdf.getCreationDate()).toEqual(DATE);
     expect(pdf.getModificationDate()).toEqual(DATE);
   });

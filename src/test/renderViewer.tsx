@@ -1,5 +1,5 @@
 /**
- * Renders the full `NxDocViewer` in jsdom for component-level acceptance tests and waits until
+ * Renders the full `NinoxDocumentViewer` in jsdom for component-level acceptance tests and waits until
  * the `file` prop (and its `xfdf`) has been opened.
  */
 import { PDFDocument, PDFString } from "@cantoo/pdf-lib";
@@ -7,10 +7,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { createRef } from "react";
 import { afterEach, expect, vi } from "vitest";
 import {
-  NxDocViewer,
-  type NxDocViewerHandle,
-  type NxDocViewerProps,
-} from "../components/NxDocViewer/NxDocViewer";
+  NinoxDocumentViewer,
+  type NinoxDocumentViewerHandle,
+  type NinoxDocumentViewerProps,
+} from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import type { PlatformAdapter, PrintJob } from "../lib/platform/types";
 import { selectDoc } from "../state/store";
 import { installViewerEnv } from "./viewerEnv";
@@ -63,11 +63,11 @@ export type RenderedViewer = Awaited<ReturnType<typeof renderViewer>>;
  * Renders the viewer with in-memory storage, no title bar and a fake platform, and waits until
  * the `file` prop has been opened (status ready or error) and its XFDF imported.
  */
-export async function renderViewer(props: NxDocViewerProps = {}) {
-  const ref = createRef<NxDocViewerHandle>();
+export async function renderViewer(props: NinoxDocumentViewerProps = {}) {
+  const ref = createRef<NinoxDocumentViewerHandle>();
   const platform = (props.platform as ReturnType<typeof fakePlatform>) ?? fakePlatform();
-  const element = (p: NxDocViewerProps) => (
-    <NxDocViewer ref={ref} storage="memory" titleBar={false} {...p} platform={platform} />
+  const element = (p: NinoxDocumentViewerProps) => (
+    <NinoxDocumentViewer ref={ref} storage="memory" titleBar={false} {...p} platform={platform} />
   );
   const utils = render(element(props));
   await waitForOpen(ref, props);
@@ -78,7 +78,7 @@ export async function renderViewer(props: NxDocViewerProps = {}) {
     store: handle.store,
     platform,
     doc: () => selectDoc(handle.store.getState()),
-    rerender: async (next: NxDocViewerProps) => {
+    rerender: async (next: NinoxDocumentViewerProps) => {
       utils.rerender(element(next));
       await flush();
     },
@@ -86,8 +86,8 @@ export async function renderViewer(props: NxDocViewerProps = {}) {
 }
 
 async function waitForOpen(
-  ref: React.RefObject<NxDocViewerHandle | null>,
-  props: NxDocViewerProps,
+  ref: React.RefObject<NinoxDocumentViewerHandle | null>,
+  props: NinoxDocumentViewerProps,
 ): Promise<void> {
   if (!props.file) {
     await waitFor(() => expect(ref.current).toBeTruthy());
@@ -121,7 +121,7 @@ export function press(key: string, init: KeyboardEventInit = {}): void {
 
 /** Clicks a tool button and then the first page, e.g. to place a comment. */
 export async function clickOnPage(pageIndex = 0, at = { x: 20, y: 20 }): Promise<void> {
-  const page = document.querySelectorAll<HTMLElement>(".nxdv-page")[pageIndex];
+  const page = document.querySelectorAll<HTMLElement>(".ndv-page")[pageIndex];
   if (!page) throw new Error("No page rendered");
   fireEvent.pointerDown(page, { button: 0, pointerId: 1, clientX: at.x, clientY: at.y, detail: 1 });
   fireEvent.pointerUp(page, { button: 0, pointerId: 1, clientX: at.x, clientY: at.y });
@@ -136,7 +136,7 @@ export async function addCommentViaUi(): Promise<void> {
 
 /** The ribbon (tool bar) of the PDF and image modes. */
 export function ribbon(): HTMLElement {
-  const el = document.querySelector<HTMLElement>(".nxdv-ribbon");
+  const el = document.querySelector<HTMLElement>(".ndv-ribbon");
   if (!el) throw new Error("No ribbon rendered");
   return el;
 }

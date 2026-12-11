@@ -88,7 +88,8 @@ export function parseLibrary(kind: LibraryKind, json: string): LibraryItem[] {
       items: z.array(definitionSchema).max(500),
     })
     .safeParse(data);
-  if (!parsed.success) throw new LibraryFormatError("The file is not an NxDocViewer library.");
+  if (!parsed.success)
+    throw new LibraryFormatError("The file is not an NinoxDocumentViewer library.");
   if (parsed.data.kind !== kind) {
     throw new LibraryFormatError(`The file contains ${parsed.data.kind}, not ${kind}.`);
   }

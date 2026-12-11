@@ -138,7 +138,7 @@ export function DocumentView() {
   return (
     <div
       ref={scrollerRef}
-      className="nxdv-scroller"
+      className="ndv-scroller"
       onScroll={() => {
         update();
         controller.scrolled();
@@ -150,21 +150,21 @@ export function DocumentView() {
       // Focusable so keyboard users can scroll the pages (axe scrollable-region-focusable).
       tabIndex={0}
     >
-      <div className="nxdv-pages" style={{ height: layout.height, minWidth: layout.width }}>
+      <div className="ndv-pages" style={{ height: layout.height, minWidth: layout.width }}>
         {pages.map((page, i) => {
           const visible = i >= range[0] && i <= range[1];
           const size = viewSize(page, zoom);
           return (
             <div
               key={page.id}
-              className="nxdv-page-slot"
+              className="ndv-page-slot"
               style={{ top: layout.tops[i], width: size.width, height: size.height }}
             >
               {visible ? (
                 <PageView page={page} index={i} scale={zoom} visible={visible} />
               ) : (
                 <div
-                  className="nxdv-page nxdv-page-placeholder"
+                  className="ndv-page ndv-page-placeholder"
                   style={{ width: size.width, height: size.height }}
                 />
               )}

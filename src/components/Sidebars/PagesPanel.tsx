@@ -86,7 +86,7 @@ const Thumbnail = memo(function Thumbnail({ page, width }: { page: PageRef; widt
           : undefined;
 
   return (
-    <div ref={ref} className="nxdv-thumb-canvas" style={{ width, height: width * ratio }}>
+    <div ref={ref} className="ndv-thumb-canvas" style={{ width, height: width * ratio }}>
       <div
         style={{
           width: innerWidth,
@@ -108,7 +108,7 @@ const Thumbnail = memo(function Thumbnail({ page, width }: { page: PageRef; widt
                 key={String(multiply)}
                 viewBox={`0 0 ${page.width} ${page.height}`}
                 preserveAspectRatio="none"
-                className="nxdv-thumb-annotations"
+                className="ndv-thumb-annotations"
                 aria-hidden="true"
                 style={multiply ? { mixBlendMode: "multiply" } : undefined}
               >
@@ -213,8 +213,8 @@ export function PagesPanel() {
   };
 
   return (
-    <div className="nxdv-pages-panel" data-expanded={expanded || undefined}>
-      <div className="nxdv-panel-toolbar">
+    <div className="ndv-pages-panel" data-expanded={expanded || undefined}>
+      <div className="ndv-panel-toolbar">
         {!readOnly && (
           <>
             <IconButton
@@ -273,7 +273,7 @@ export function PagesPanel() {
         />
       </div>
       {!expanded && (
-        <div className="nxdv-thumb-size">
+        <div className="ndv-thumb-size">
           <label>
             <input
               type="checkbox"
@@ -299,7 +299,7 @@ export function PagesPanel() {
         </div>
       )}
       <ol
-        className="nxdv-thumbs"
+        className="ndv-thumbs"
         aria-label={t("pages")}
         onDragOver={(e) => {
           e.preventDefault();
@@ -320,7 +320,7 @@ export function PagesPanel() {
           return (
             <li
               key={page.id}
-              className="nxdv-thumb"
+              className="ndv-thumb"
               data-current={index === current || undefined}
               data-selected={selected || undefined}
               data-drop={dragOver === index || undefined}
@@ -345,7 +345,7 @@ export function PagesPanel() {
             >
               <button
                 type="button"
-                className="nxdv-thumb-button"
+                className="ndv-thumb-button"
                 data-tooltip={`${t("page")} ${index + 1}`}
                 aria-current={index === current ? "page" : undefined}
                 aria-pressed={selected}
@@ -354,13 +354,13 @@ export function PagesPanel() {
                 <Thumbnail page={page} width={thumbWidth} />
                 {/* Named by hidden text, not aria-label: axe flags an aria-label that differs from
                     the text drawn on the thumbnail (label-content-name-mismatch). */}
-                <span className="nxdv-sr-only">{`${t("page")} ${index + 1}`}</span>
+                <span className="ndv-sr-only">{`${t("page")} ${index + 1}`}</span>
               </button>
-              <span className="nxdv-thumb-footer">
+              <span className="ndv-thumb-footer">
                 <span>{index + 1}</span>
                 <button
                   type="button"
-                  className="nxdv-thumb-bookmark"
+                  className="ndv-thumb-bookmark"
                   aria-label={bookmarked.has(page.id) ? t("removeBookmark") : t("bookmarkPage")}
                   aria-pressed={bookmarked.has(page.id)}
                   data-tooltip={bookmarked.has(page.id) ? t("removeBookmark") : t("bookmarkPage")}

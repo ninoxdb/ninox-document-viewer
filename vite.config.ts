@@ -21,14 +21,14 @@ export default defineConfig(({ mode }) => ({
           lib: {
             entry: resolve(import.meta.dirname, "src/index.ts"),
             formats: ["es"],
-            fileName: "nxdocviewer",
+            fileName: "ninoxdocumentviewer",
           },
           rollupOptions: {
             external: ["react", "react-dom", "react-dom/client", "react/jsx-runtime"],
             output: {
               assetFileNames: (info) =>
                 info.names.some((n) => n.endsWith(".css"))
-                  ? "nxdocviewer.css"
+                  ? "ninoxdocumentviewer.css"
                   : "assets/[name]-[hash][extname]",
             },
           },

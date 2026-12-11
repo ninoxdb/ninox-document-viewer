@@ -61,9 +61,9 @@ async function newDocument(title: string): Promise<{ doc: PDFDocument; fonts: Fo
   const doc = await PDFDocument.create();
   doc.setTitle(title);
   doc.setAuthor(CLUB);
-  doc.setSubject("Fictional demo document for NxDocViewer");
-  doc.setProducer("NxDocViewer demo samples");
-  doc.setCreator("NxDocViewer demo samples");
+  doc.setSubject("Fictional demo document for NinoxDocumentViewer");
+  doc.setProducer("NinoxDocumentViewer demo samples");
+  doc.setCreator("NinoxDocumentViewer demo samples");
   doc.setCreationDate(FIXED_DATE);
   doc.setModificationDate(FIXED_DATE);
   const fonts: Fonts = {

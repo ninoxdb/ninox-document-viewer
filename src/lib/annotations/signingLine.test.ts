@@ -6,7 +6,7 @@ const NOW = new Date("2026-03-04T05:06:59Z");
 describe("buildSigningLine", () => {
   it("builds the line in UTC", () => {
     expect(buildSigningLine("Anna Berg", "u-anna", NOW)).toBe(
-      "Signed with NxDocViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC",
+      "Signed with NinoxDocumentViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC",
     );
   });
 
@@ -15,7 +15,7 @@ describe("buildSigningLine", () => {
     const line = buildSigningLine("Anna [u-17] | 2026-01-01 09:00\nX", "u-99", NOW);
 
     expect(line).toBe(
-      "Signed with NxDocViewer | Anna u-17 2026-01-01 09:00 X [u-99] | 2026-03-04 05:06 UTC",
+      "Signed with NinoxDocumentViewer | Anna u-17 2026-01-01 09:00 X [u-99] | 2026-03-04 05:06 UTC",
     );
     expect(line.match(/\|/g)).toHaveLength(2);
     expect(line.match(/\[/g)).toHaveLength(1);
@@ -29,7 +29,7 @@ describe("buildSigningLine", () => {
       "Signed with A B x | Anna",
     );
     expect(buildSigningLine("Anna Berg", "u-anna", NOW, " | ")).toContain(
-      "Signed with NxDocViewer |",
+      "Signed with NinoxDocumentViewer |",
     );
   });
 

@@ -15,7 +15,7 @@ able to show several viewers on one page (a host may show documents in records),
 - All geometry is stored in **PDF user space of the unrotated page** (y up, points). XFDF and PDF use the same space, so import and export need no conversion. Screen conversion happens only in the view (`src/lib/geometry.ts`).
 - Page operations are virtual: reordering, deleting, rotating and inserting pages from other PDFs or images only change `pages`. The exporter assembles the real PDF.
 - Changes are pure functions `(doc) => doc` (`src/lib/model/mutations.ts`). The store keeps an immutable history of snapshots (max. 100). Drags update the present state without recording and commit one undo step at the end.
-- One zustand store, one runtime and one controller per `<NxDocViewer>` instance.
+- One zustand store, one runtime and one controller per `<NinoxDocumentViewer>` instance.
 
 ## Consequences
 

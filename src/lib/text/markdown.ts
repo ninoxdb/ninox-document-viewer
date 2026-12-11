@@ -81,7 +81,7 @@ function sectionIndex(token: Token): number | null {
 markdown.renderer.rules.section_open = (tokens, idx, _options, env) => {
   const index = sectionIndex(tokens[idx]);
   const collapsed = (env as RenderMarkdownOptions).collapsed?.has(index ?? -1);
-  return `<section class="nxdv-md-section" data-section="${index}"${collapsed ? " data-collapsed" : ""}>\n`;
+  return `<section class="ndv-md-section" data-section="${index}"${collapsed ? " data-collapsed" : ""}>\n`;
 };
 
 markdown.renderer.rules.section_close = () => "</section>\n";
@@ -95,7 +95,7 @@ markdown.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
   const expanded = !(env as RenderMarkdownOptions).collapsed?.has(index);
   const label = String(self.renderInlineAsText(tokens[idx + 1]?.children ?? [], options, env));
   return (
-    `<div class="nxdv-md-heading"><button type="button" class="nxdv-fold" data-section="${index}" ` +
+    `<div class="ndv-md-heading"><button type="button" class="ndv-fold" data-section="${index}" ` +
     `aria-expanded="${expanded}" aria-label="${escapeHtml(label)}"></button>${html}`
   );
 };
@@ -112,7 +112,7 @@ export interface RenderMarkdownOptions {
   sourceLines?: boolean;
   /**
    * Wrap every top-level heading and its content in `<section data-section="n">`, and put a fold
-   * button (`button.nxdv-fold[data-section="n"]`, `aria-expanded`) next to the heading.
+   * button (`button.ndv-fold[data-section="n"]`, `aria-expanded`) next to the heading.
    */
   foldable?: boolean;
   /** Indices of sections rendered collapsed (`data-collapsed`); only with `foldable`. */

@@ -154,7 +154,11 @@ const slides = [
       ]) +
       textBox(4, "Subtitle", { x: 80, y: 340, width: 640, height: 160 }, [
         { text: CLUB, sizePt: 24, color: "F4B078" },
-        { text: "A fictional sample presentation for NxDocViewer", sizePt: 18, color: "C9D3E8" },
+        {
+          text: "A fictional sample presentation for NinoxDocumentViewer",
+          sizePt: 18,
+          color: "C9D3E8",
+        },
       ]) +
       picture(5, { x: 780, y: 170, width: IMAGE_WIDTH, height: IMAGE_HEIGHT }, "rIdImage1"),
   ),
@@ -273,7 +277,7 @@ const rootRelsXml = relationships([
   ],
 ]);
 
-const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Season plan 2026</dc:title><dc:creator>NxDocViewer demo samples</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
+const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Season plan 2026</dc:title><dc:creator>NinoxDocumentViewer demo samples</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
 
 async function main(): Promise<void> {
   const zip = new JSZip();

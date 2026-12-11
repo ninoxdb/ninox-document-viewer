@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 /** Polish messages; informal imperative for instructions, as in Polish software. */
 export const pl: Messages = {
-  appName: "NxDocViewer",
+  appName: "NinoxDocumentViewer",
   open: "Otwórz",
   openFile: "Otwórz plik",
   save: "Zapisz",

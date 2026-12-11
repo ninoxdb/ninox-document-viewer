@@ -27,7 +27,7 @@ export function SearchBar() {
     store.getState().setSearch({ options: { ...search.options, [key]: !search.options[key] } });
 
   return (
-    <div className="nxdv-searchbar" role="search">
+    <div className="ndv-searchbar" role="search">
       <Search size={16} aria-hidden="true" />
       <input
         ref={inputRef}
@@ -42,9 +42,9 @@ export function SearchBar() {
           e.stopPropagation();
         }}
       />
-      <span className="nxdv-search-count" aria-live="polite">
+      <span className="ndv-search-count" aria-live="polite">
         {search.running || term !== search.term ? (
-          <Loader2 size={14} className="nxdv-spin" />
+          <Loader2 size={14} className="ndv-spin" />
         ) : term.trim() === "" ? (
           ""
         ) : search.matches.length === 0 ? (
@@ -54,14 +54,14 @@ export function SearchBar() {
         )}
       </span>
       <IconButton
-        className="nxdv-hide-mobile"
+        className="ndv-hide-mobile"
         label={t("matchCase")}
         icon={<CaseSensitive size={16} />}
         pressed={search.options.caseSensitive}
         onClick={() => toggle("caseSensitive")}
       />
       <IconButton
-        className="nxdv-hide-mobile"
+        className="ndv-hide-mobile"
         label={t("wholeWords")}
         icon={<WholeWord size={16} />}
         pressed={search.options.wholeWord}

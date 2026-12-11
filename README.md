@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# NxDocViewer
+# NinoxDocumentViewer
 
 Browser-only viewer and editor for PDF, images, Word (DOCX) documents, PowerPoint (PPTX) presentations, Excel (XLSX) workbooks, DXF drawings and text files, built as a replacement for
 commercial PDF viewer SDKs. It runs entirely on the client — no server, no cookies — and uses only open-source
@@ -66,17 +66,17 @@ dependencies, so the bundle contains the host's single React.
 ## Using the package
 
 ```tsx
-import { NxDocViewer, type NxDocViewerHandle } from "@ninox/nx-document-viewer";
-import "@ninox/nx-document-viewer/style.css";
+import { NinoxDocumentViewer, type NinoxDocumentViewerHandle } from "@ninox/ninox-document-viewer";
+import "@ninox/ninox-document-viewer/style.css";
 
-const ref = useRef<NxDocViewerHandle>(null);
+const ref = useRef<NinoxDocumentViewerHandle>(null);
 
 <div style={{ height: "100vh" }}>
-  <NxDocViewer
+  <NinoxDocumentViewer
     ref={ref}
     file={{ bytes, name: "invoice.pdf" }}
     xfdf={storedXfdf} // annotations stored next to the PDF
-    pdfjsAssetsUrl="/static/nxdv/pdfjs/"
+    pdfjsAssetsUrl="/static/ndv/pdfjs/"
     onDocumentChange={() => setDirty(true)}
   />
 </div>;
@@ -89,7 +89,7 @@ const pdf = await ref.current!.exportPdf({ annotations: "flatten" });
 Without React (e.g. Angular):
 
 ```ts
-import { mountViewer } from "@ninox/nx-document-viewer";
+import { mountViewer } from "@ninox/ninox-document-viewer";
 
 const viewer = mountViewer(element, { file: { bytes, name: "scan.png" }, locale: "de" });
 const api = await viewer.ready;
@@ -98,7 +98,7 @@ viewer.destroy();
 
 Props: `file`, `xfdf`, `design` (`classic` | `modern`), `theme` (a forced `design` or `theme` hides that choice in the
 settings), `titleBarColor` (`{ background, foreground }` CSS colours replacing the brand colours of the title bar and ribbon
-head in both themes), `appName` (product name above the file name in the title bar; default "NxDocViewer", translated),
+head in both themes), `appName` (product name above the file name in the title bar; default "NinoxDocumentViewer", translated),
 `locale` (default UI language, see below), `author`, `authorId`
 (user id stored on new annotations and replies; with `author` it decides which annotations the user may change), `users`
 (`{ id, name }[]` for `@` mentions and the "Mentions me" filter), `readOnly`, `onClose` (called without arguments),
@@ -118,12 +118,12 @@ no tools, main menu or side panels, while pages, the status bar, the search shor
 flattening foreign annotations and deleting annotated pages, and disables those tools with the reason where the PDF cannot be
 rewritten; without it a host `file` keeps them disabled; demo app: `?structuralSave=1`), `samples`, `onDocumentChange`,
 `versioning` (`VersioningHost`: create, list, open, compare, restore and delete versions; the Versions tab is shown for every file type, Create version for PDFs and images only, Compare for PDFs, images and text files, where "Show differences" marks the changes side by side inside the text; `canDelete` offers Delete, `remove(n)` deletes archived version n, `upload(file, comment)` offers "Upload new version…" for a file of the same type; see
-`docs/adr/0016-document-versioning-host-api.md`), `onFlatten` (stores the document with all annotations drawn into the pages; offers "Flatten annotations…" for PDFs and images), `onSave` (`() => Promise<void>`: saves pending changes without closing; writable PDFs and images get a Save icon in the top row and a "Save" menu item, disabled while nothing is unsaved, and Ctrl/Cmd+S saves instead of opening Save as / Export, which moves to Ctrl/Cmd+Shift+S; text files use `onSaveText` the same way), `openAction` (`{ label, onSelect }`: an icon directly before Full screen, named and tooltipped by `label`), `onPickFile` (`({ name, bytes, type }) => void | Promise<void>`, only without `file`: upload mode; a file the user opens through the start page, a drop, Ctrl/Cmd+O with the focus in the viewer, the main menu or the title bar goes to the host instead of being opened; only kinds the viewer can display reach it, never `.dwg`, `.xfdf` or unknown files, which show the unsupported-file message; the viewer shows its loading state until the promise settles, ignores further picks meanwhile, then shows the start page again without an error of its own; no samples; the start page collapses the supported-formats list; in a box under 340 px high or 440 px wide it shrinks to a one-line drop zone, and on touch devices the drop title and hint are hidden and the Open file button is larger), `documentInfo` (async source of the "Document information" dialog; without it, PDFs show name, type, size and protection from the viewer), `signingLine` (`{ mode: "optional" | "always", userName, userId }`: the signature dialog offers a signing line `Signed with NxDocViewer | <userName> [<userId>] | <UTC time>` at the bottom of new signatures, unchecked or always on), `onProtect` (`(bytes) => Promise<void>`: offers "Protect document…" for PDFs; the bytes have signatures and stamps drawn in and are encrypted with write protection or the user's permissions password, never an open password). Handle: `open`, `importXfdf`, `exportXfdf`, `exportPdf`, `isChangedSinceOpen` (layer show/hide does not count), `hasXfdfContent`,
+`docs/adr/0016-document-versioning-host-api.md`), `onFlatten` (stores the document with all annotations drawn into the pages; offers "Flatten annotations…" for PDFs and images), `onSave` (`() => Promise<void>`: saves pending changes without closing; writable PDFs and images get a Save icon in the top row and a "Save" menu item, disabled while nothing is unsaved, and Ctrl/Cmd+S saves instead of opening Save as / Export, which moves to Ctrl/Cmd+Shift+S; text files use `onSaveText` the same way), `openAction` (`{ label, onSelect }`: an icon directly before Full screen, named and tooltipped by `label`), `onPickFile` (`({ name, bytes, type }) => void | Promise<void>`, only without `file`: upload mode; a file the user opens through the start page, a drop, Ctrl/Cmd+O with the focus in the viewer, the main menu or the title bar goes to the host instead of being opened; only kinds the viewer can display reach it, never `.dwg`, `.xfdf` or unknown files, which show the unsupported-file message; the viewer shows its loading state until the promise settles, ignores further picks meanwhile, then shows the start page again without an error of its own; no samples; the start page collapses the supported-formats list; in a box under 340 px high or 440 px wide it shrinks to a one-line drop zone, and on touch devices the drop title and hint are hidden and the Open file button is larger), `documentInfo` (async source of the "Document information" dialog; without it, PDFs show name, type, size and protection from the viewer), `signingLine` (`{ mode: "optional" | "always", userName, userId }`: the signature dialog offers a signing line `Signed with NinoxDocumentViewer | <userName> [<userId>] | <UTC time>` at the bottom of new signatures, unchecked or always on), `onProtect` (`(bytes) => Promise<void>`: offers "Protect document…" for PDFs; the bytes have signatures and stamps drawn in and are encrypted with write protection or the user's permissions password, never an open password). Handle: `open`, `importXfdf`, `exportXfdf`, `exportPdf`, `isChangedSinceOpen` (layer show/hide does not count), `hasXfdfContent`,
 `getDocument`, `store`, and for storing annotations inside the PDF instead of an `.xfdf`:
 `canEmbedAnnotations()` (async; a PDF that is not encrypted (also not with an owner password only), without signed
 signature fields, pages unchanged, no annotation with detail the writer cannot reproduce), `hasStructuralChanges()` (pages,
 attachments or form fields differ from the opened document),
-`isViewerOutput()` (the opened PDF's Info `Producer` is `NxDocViewer`), `hostXfdfImported()` (the `xfdf` prop was empty or
+`isViewerOutput()` (the opened PDF's Info `Producer` is `NinoxDocumentViewer`), `hostXfdfImported()` (the `xfdf` prop was empty or
 imported without error or warning) and `exportAnnotatedPdf({ burnStamps? })` (the PDF with all annotations, source title/author and the
 layer state as opened; `burnStamps` draws stamps and signatures without replies into the pages; rejects on any export warning),
 `exportBurnedIn()`, `exportXfdfWithoutStamps()`, `versionThumbnail()`, `confirmStampsNotPermanent(reason, canLock)`, `markSaved()` (after a host save during the session: resets the
@@ -140,7 +140,7 @@ the browser languages in order, matched by region and then by language (`en-AU` 
 stored choice is ignored (but kept). `hostLocaleFor(language, navigator.languages)` (exported) returns `en-GB` for a host's
 `en` when a browser language is British English, and `language` otherwise.
 
-Deploying the package: serve `dist/lib/assets/` (pdf.js worker, export fonts) next to `nxdocviewer.js`, and
+Deploying the package: serve `dist/lib/assets/` (pdf.js worker, export fonts) next to `ninoxdocumentviewer.js`, and
 `dist/lib/pdfjs/` (CMaps, standard fonts, wasm decoders, ICC profiles) at the URL passed as `pdfjsAssetsUrl`.
 
 ## Architecture
@@ -148,7 +148,7 @@ Deploying the package: serve `dist/lib/assets/` (pdf.js worker, export fonts) ne
 ```
 src/
   app/          demo app entry
-  components/   React UI (NxDocViewer root, page layers, sidebars, dialogs, styles)
+  components/   React UI (NinoxDocumentViewer root, page layers, sidebars, dialogs, styles)
   state/        per-instance store (zustand), runtime (file bytes, pdf.js docs), controller (open/export/print/search)
   lib/          pure logic: model + mutations, geometry, history, search, tools, XFDF, annotation import,
                 PDF export (appearance streams, forms, page assembly, PDF/A, encryption), DOCX, PPTX, XLSX, text, storage, i18n
@@ -191,7 +191,7 @@ WebP, AVIF, TIFF; the first frame of an animation, page 1 of a TIFF; upright by 
 neither React nor the viewer.
 
 ```ts
-import { renderThumbnail } from "@ninox/nx-document-viewer/thumbnail";
+import { renderThumbnail } from "@ninox/ninox-document-viewer/thumbnail";
 
 const thumbnail = await renderThumbnail(bytes, { maxSize: 1024, quality: 0.8 });
 if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);

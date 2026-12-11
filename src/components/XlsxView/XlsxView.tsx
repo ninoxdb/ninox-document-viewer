@@ -45,7 +45,7 @@ export function XlsxView() {
       pageGutter={PAGE_GUTTER}
       progressLabel={progressLabel}
       printCss={sheetPrintCss}
-      containerClassName="nxdv-docx-container nxdv-xlsx-container"
+      containerClassName="ndv-docx-container ndv-xlsx-container"
       sectionLabel={t("worksheet")}
     />
   );

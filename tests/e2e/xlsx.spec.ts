@@ -24,7 +24,7 @@ test.describe("Excel workbooks", () => {
     await expect(viewer.ribbonTab("Annotate")).toHaveCount(0);
     await expect(viewer.topBarButton("Search")).toHaveCount(0);
     // The red negatives come from the workbook's [Red] format (3.99:1), not from the viewer.
-    await expectNoSeriousA11yViolations(page, { documentContent: ".nxdv-xlsx-page" });
+    await expectNoSeriousA11yViolations(page, { documentContent: ".ndv-xlsx-page" });
   });
 
   test("shows short dates month first in American English", async ({ page }) => {

@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **Breaking:** the product is renamed from NxDocViewer to NinoxDocumentViewer. The package is `@ninox/ninox-document-viewer` (was `@ninox/nx-document-viewer`), the library files are `dist/lib/ninoxdocumentviewer.js` and `ninoxdocumentviewer.css`, and the exports are `NinoxDocumentViewer`, `NinoxDocumentViewerProps`, `NinoxDocumentViewerHandle` and `NinoxDocumentViewerMergeXfdf`. There are no aliases for the old names. The CSS class prefix `nxdv-` is now `ndv-`, the CSS variables `--nx-*` are `--ndv-*`, and the host hook `window.__nxdvVersioning` is `window.__ndvVersioning` (demo app only). The default `appName`, the signing line (`Signed with NinoxDocumentViewer | …`) and the PDF `Producer` use the new name. The private PDF keys (`/NxStamp`, `/NxAuthorId`, `/NxBurned`, `/NxLabel`), the XFDF key `nx-data`, the IndexedDB database `nxdocviewer` and the library file format `nxdocviewer-library` keep their names, so stored data and files stay readable.
 - The package is licensed under MIT (copyright Ninox Software GmbH). `LICENSE` is included in the package.
 - The package is published with public access. Releases use npm trusted publishing with provenance instead of a token.
 - Contributions need a DCO sign-off (`git commit -s`), checked on every pull request.

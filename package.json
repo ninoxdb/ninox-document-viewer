@@ -1,5 +1,5 @@
 {
-  "name": "@ninox/nx-document-viewer",
+  "name": "@ninox/ninox-document-viewer",
   "description": "Browser-only viewer and editor for PDF, images, DOCX, PPTX, XLSX, DXF and text files.",
   "version": "0.3.0",
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ninoxdb/nx-document-viewer.git"
+    "url": "git+https://github.com/ninoxdb/ninox-document-viewer.git"
   },
   "type": "module",
   "engines": {
@@ -109,18 +109,18 @@
   "optionalDependencies": {
     "@napi-rs/canvas": "^1.0.13"
   },
-  "main": "./dist/lib/nxdocviewer.js",
+  "main": "./dist/lib/ninoxdocumentviewer.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "default": "./dist/lib/nxdocviewer.js"
+      "default": "./dist/lib/ninoxdocumentviewer.js"
     },
     "./thumbnail": {
       "types": "./dist/types/thumbnail.d.ts",
       "default": "./dist/lib/thumbnail.js"
     },
-    "./style.css": "./dist/lib/nxdocviewer.css"
+    "./style.css": "./dist/lib/ninoxdocumentviewer.css"
   },
   "files": [
     "LICENSE",

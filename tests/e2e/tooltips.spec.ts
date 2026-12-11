@@ -32,7 +32,7 @@ async function contrastOnTooltip(tooltip: Locator, text: Locator): Promise<numbe
 test.describe("tooltips", () => {
   test("shows the label and shortcut of a toolbar button on hover", async ({ viewer, page }) => {
     const button = viewer.openFileButton;
-    const tooltip = page.locator(".nxdv-tooltip");
+    const tooltip = page.locator(".ndv-tooltip");
     // Firefox crashes the page when a tooltip popover opens on a page that axe has scanned as a
     // whole (in either order), so the page is scanned first and reloaded; the open tooltip is
     // scanned on its own below.
@@ -48,7 +48,7 @@ test.describe("tooltips", () => {
     await expect(button).toHaveAccessibleDescription("Open fileCtrl+O");
     // Contrast is excluded: axe measures the text against the page behind the top-layer tooltip.
     const tooltipScan = new AxeBuilder({ page: page as never })
-      .include(".nxdv-tooltip")
+      .include(".ndv-tooltip")
       .disableRules(["color-contrast"]);
     expect((await tooltipScan.analyze()).violations).toEqual([]);
     expect(await contrastOnTooltip(tooltip, tooltip.locator("span"))).toBeGreaterThan(4.5);
@@ -134,7 +134,7 @@ test.describe("tooltips", () => {
   test("uses no native title tooltips in the viewer", async ({ viewer, page }) => {
     await viewer.openDocument(files.annotated, 1);
     await viewer.openRightTab("Comments");
-    await expect(page.locator(".nxdv [title]")).toHaveCount(0);
+    await expect(page.locator(".ndv [title]")).toHaveCount(0);
   });
 
   test("names page thumbnails without a title attribute", async ({ viewer }) => {

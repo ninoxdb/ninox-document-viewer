@@ -167,7 +167,7 @@ function StyleEditor({
   const dashKind =
     !values.dash || values.dash.length === 0 ? "solid" : values.dash[0] > 2 ? "dashed" : "dotted";
   return (
-    <div className="nxdv-style-editor">
+    <div className="ndv-style-editor">
       {values.color !== undefined && (
         <Field label={label("color", values.font ? t("borderColor") : t("color"))}>
           <ColorPicker
@@ -234,7 +234,7 @@ function StyleEditor({
         />
       )}
       {values.lineStart !== undefined && (
-        <div className="nxdv-field-row">
+        <div className="ndv-field-row">
           <Field label={label("lineStart", t("lineStart"))}>
             <select
               value={values.lineStart}
@@ -259,7 +259,7 @@ function StyleEditor({
       )}
       {values.font && (
         <>
-          <div className="nxdv-field-row">
+          <div className="ndv-field-row">
             <Field label={label("font", t("font"))}>
               <select
                 value={values.font.family}
@@ -287,7 +287,7 @@ function StyleEditor({
               />
             </Field>
           </div>
-          <div className="nxdv-field-row">
+          <div className="ndv-field-row">
             <IconButton
               label={t("bold")}
               icon={<Bold size={16} />}
@@ -350,18 +350,18 @@ export function StylePanel() {
       );
     };
     return (
-      <div className="nxdv-style-panel">
-        <p className="nxdv-panel-subtitle">
+      <div className="ndv-style-panel">
+        <p className="ndv-panel-subtitle">
           {selected.length === 1
             ? first.subject || first.type
             : t("annotationCount", { count: selected.length })}
         </p>
-        <p className="nxdv-meta">
+        <p className="ndv-meta">
           {t("author")}: {first.author} · {t("created")}:{" "}
           {new Date(first.createdAt).toLocaleString(locale)}
         </p>
         {editable.length > 0 && <StyleEditor {...commonStyles(editable)} onChange={update} />}
-        <div className="nxdv-panel-actions">
+        <div className="ndv-panel-actions">
           {!readOnly && (
             <IconButton
               label={locked ? t("unlock2") : t("lock")}
@@ -412,8 +412,8 @@ export function StylePanel() {
 
   if (isStyledTool(tool)) {
     return (
-      <div className="nxdv-style-panel">
-        <p className="nxdv-panel-subtitle">{t(toolLabel(tool))}</p>
+      <div className="ndv-style-panel">
+        <p className="ndv-panel-subtitle">{t(toolLabel(tool))}</p>
         <StyleEditor
           values={toolStyleValues(tool, toolStyles[tool])}
           onChange={(patch) => state().setToolStyle(tool, patch)}
@@ -421,5 +421,5 @@ export function StylePanel() {
       </div>
     );
   }
-  return <p className="nxdv-empty">{t("noSelection")}</p>;
+  return <p className="ndv-empty">{t("noSelection")}</p>;
 }

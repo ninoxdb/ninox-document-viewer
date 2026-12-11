@@ -30,7 +30,7 @@ hosts, must see no change.
   (persisted tab id `versions`) with Open, Compare and Restore (writers only) per archived version; a confirm dialog
   before restore. The info button sits next to the full-screen toggle in the ribbon, the title bar and the Office,
   DXF and text format bars, so it is available in every mode.
-- **Version view:** an opened version is a second `NxDocViewer` instance (read-only, settings in a memory store seeded
+- **Version view:** an opened version is a second `NinoxDocumentViewer` instance (read-only, settings in a memory store seeded
   from the user's, so it never overwrites them). The current instance stays mounted with the `hidden` attribute, so
   unsaved changes, undo history and scroll position are kept. A bar shows "Version k · date · user" with Back to
   current, Restore and Compare.

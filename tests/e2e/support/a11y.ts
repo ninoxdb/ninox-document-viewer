@@ -22,7 +22,7 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];
 
 // axe cannot see the background of the tooltip, a top-layer popover without pointer events, and
 // measures its text against the page behind it. tooltips.spec.ts checks the tooltip's contrast.
-const TOOLTIP = ".nxdv-tooltip";
+const TOOLTIP = ".ndv-tooltip";
 
 // In the monorepo @axe-core/playwright is hoisted to the root and typed against the root's older
 // playwright-core; it only calls Page methods both versions have.

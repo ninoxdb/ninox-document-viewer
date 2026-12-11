@@ -164,5 +164,5 @@ export function TooltipLayer({ rootRef }: { rootRef: React.RefObject<HTMLElement
     };
   }, [rootRef, id]);
 
-  return <div ref={tipRef} id={id} className="nxdv-tooltip" role="tooltip" popover="manual" />;
+  return <div ref={tipRef} id={id} className="ndv-tooltip" role="tooltip" popover="manual" />;
 }

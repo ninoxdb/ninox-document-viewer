@@ -53,20 +53,20 @@ export function TextMerge({ n }: { n: number }) {
   );
 
   return (
-    <div className="nxdv-text-merge">
-      <div className="nxdv-text-merge-labels">
+    <div className="ndv-text-merge">
+      <div className="ndv-text-merge-labels">
         <PaneLabel n={n} />
         <PaneLabel />
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error}
         </p>
       )}
       <div
         ref={hostRef}
-        className="nxdv-text-merge-host"
-        style={{ "--nxdv-text-size": `${13 * zoom}px` } as CSSProperties}
+        className="ndv-text-merge-host"
+        style={{ "--ndv-text-size": `${13 * zoom}px` } as CSSProperties}
       />
     </div>
   );

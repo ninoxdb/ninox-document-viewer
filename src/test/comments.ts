@@ -9,7 +9,7 @@ import {
   USERS,
   type FixtureAnnotation,
 } from "../../tests/fixtures/twoUsers";
-import type { NxDocViewerProps } from "../components/NxDocViewer/NxDocViewer";
+import type { NinoxDocumentViewerProps } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import { flush, renderViewer } from "./renderViewer";
 
 /** Accessible name of the comment text field of a card. */
@@ -32,7 +32,7 @@ export async function expandAll() {
  * @param annotations - Annotations of the document; defaults to the fixture's set.
  */
 export async function renderAsAnna(
-  props: NxDocViewerProps = {},
+  props: NinoxDocumentViewerProps = {},
   annotations?: FixtureAnnotation[],
 ) {
   const viewer = await renderViewer({

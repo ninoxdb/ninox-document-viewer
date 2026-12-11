@@ -118,13 +118,13 @@ describe("parseLibrary", () => {
   ])("rejects a file with %s", (_label, overrides) => {
     const parse = () => parseLibrary("stamps", libraryFile(overrides));
 
-    expect(parse).toThrow("The file is not an NxDocViewer library.");
+    expect(parse).toThrow("The file is not an NinoxDocumentViewer library.");
   });
 
   it("rejects JSON null", () => {
     const parse = () => parseLibrary("stamps", "null");
 
-    expect(parse).toThrow("The file is not an NxDocViewer library.");
+    expect(parse).toThrow("The file is not an NinoxDocumentViewer library.");
   });
 
   it("rejects a library of the other kind", () => {

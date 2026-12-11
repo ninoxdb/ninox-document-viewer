@@ -55,7 +55,7 @@ const background = (locator: Locator) =>
 /** A viewer theme token resolved to a computed colour inside the viewer root. */
 const token = (page: Page, name: string) =>
   page
-    .locator(".nxdv")
+    .locator(".ndv")
     .first()
     .evaluate((root, variable) => {
       const probe = document.createElement("div");
@@ -106,7 +106,7 @@ test.describe("Show differences inside the text panes (DV1, DV2)", () => {
     expect(Math.abs(left4!.y - right4!.y)).toBeLessThan(3);
 
     // Both viewer panes stay in the page but are not displayed: one visible child of the split.
-    const split = page.locator(".nxdv-split");
+    const split = page.locator(".ndv-split");
     await expect(split.locator(":scope > [hidden]")).toHaveCount(2);
     const displays = await split
       .locator(":scope > [hidden]")
@@ -178,15 +178,15 @@ test.describe("Show differences inside the text panes (DV1, DV2)", () => {
     await expect(added).toHaveClass(/\bcm-changedLine\b/);
 
     const light = { removed: await background(removed), added: await background(added) };
-    expect(light.removed).toBe(await token(page, "--nx-code-deleted-bg"));
-    expect(light.added).toBe(await token(page, "--nx-code-added-bg"));
+    expect(light.removed).toBe(await token(page, "--ndv-code-deleted-bg"));
+    expect(light.added).toBe(await token(page, "--ndv-code-added-bg"));
 
     await page.emulateMedia({ colorScheme: "dark" });
-    await expect(page.locator(".nxdv").first()).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".ndv").first()).toHaveAttribute("data-theme", "dark");
 
     await expect.poll(() => background(added)).not.toBe(light.added);
     expect(await background(removed)).not.toBe(light.removed);
-    expect(await background(removed)).toBe(await token(page, "--nx-code-deleted-bg"));
-    expect(await background(added)).toBe(await token(page, "--nx-code-added-bg"));
+    expect(await background(removed)).toBe(await token(page, "--ndv-code-deleted-bg"));
+    expect(await background(added)).toBe(await token(page, "--ndv-code-added-bg"));
   });
 });

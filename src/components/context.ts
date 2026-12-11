@@ -8,7 +8,11 @@ import type { PageRef } from "../lib/model/types";
 import type { Locale, MessageKey, Translate } from "../lib/i18n";
 import { structuralBlock, type StructuralBlock } from "../state/structural";
 import { MAX_PIXELS } from "../lib/pdf/rasterize.browser";
-import type { DocumentInfo, NxDocViewerProps, VersioningHost } from "./NxDocViewer/NxDocViewer";
+import type {
+  DocumentInfo,
+  NinoxDocumentViewerProps,
+  VersioningHost,
+} from "./NinoxDocumentViewer/NinoxDocumentViewer";
 
 /** Everything a component of one viewer instance needs. */
 export interface ViewerContextValue {
@@ -67,15 +71,15 @@ export interface ViewerContextValue {
   /** Host prop: saves pending changes without closing (SO1); absent hides the Save icon for PDFs and images. */
   onSave?: () => Promise<void>;
   /** Host prop: an icon before Full screen (SO3), e.g. "Open in full viewer". */
-  openAction?: NxDocViewerProps["openAction"];
+  openAction?: NinoxDocumentViewerProps["openAction"];
   /** Host prop: stores the flattened document (EF11); absent hides "Flatten annotations…". */
-  onFlatten?: NxDocViewerProps["onFlatten"];
+  onFlatten?: NinoxDocumentViewerProps["onFlatten"];
   /** Host prop: source of the document information (V16); absent shows the viewer's own facts for PDFs. */
   documentInfo?: () => Promise<DocumentInfo>;
   /** Host prop: offers the signing line in the signature dialog (sign-record SL1). */
-  signingLine?: NxDocViewerProps["signingLine"];
+  signingLine?: NinoxDocumentViewerProps["signingLine"];
   /** Host prop: stores the protected PDF; absent hides "Protect document…" (P1). */
-  onProtect?: NxDocViewerProps["onProtect"];
+  onProtect?: NinoxDocumentViewerProps["onProtect"];
 }
 
 export const ViewerContext = createContext<ViewerContextValue | null>(null);
@@ -84,11 +88,11 @@ export const ViewerContext = createContext<ViewerContextValue | null>(null);
  * Accesses the surrounding viewer instance.
  *
  * @returns Store, runtime, controller and translations.
- * @throws When used outside `<NxDocViewer>`.
+ * @throws When used outside `<NinoxDocumentViewer>`.
  */
 export function useViewer(): ViewerContextValue {
   const value = useContext(ViewerContext);
-  if (!value) throw new Error("useViewer must be used inside <NxDocViewer>");
+  if (!value) throw new Error("useViewer must be used inside <NinoxDocumentViewer>");
   return value;
 }
 

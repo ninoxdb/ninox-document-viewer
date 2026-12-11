@@ -41,7 +41,7 @@ function ProtectForm() {
       });
       await onProtect?.(bytes);
     } catch (error) {
-      console.error("NxDocViewer: the document could not be protected", error);
+      console.error("NinoxDocumentViewer: the document could not be protected", error);
       store.getState().toast(t("protectFailed"), "error");
     }
     close();
@@ -53,12 +53,12 @@ function ProtectForm() {
       onClose={() => !busy && close()}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close} disabled={busy}>
+          <button type="button" className="ndv-button" onClick={close} disabled={busy}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => void run()}
             disabled={busy || !ready}
           >
@@ -78,7 +78,7 @@ function ProtectForm() {
         onChange={(value) => setOwn(value === "own")}
       />
       {own && (
-        <div className="nxdv-field-row">
+        <div className="ndv-field-row">
           <Field label={t("password")}>
             <input
               type="password"
@@ -97,7 +97,7 @@ function ProtectForm() {
           </Field>
         </div>
       )}
-      <fieldset className="nxdv-fieldset">
+      <fieldset className="ndv-fieldset">
         <legend>{t("permissionPrint")}</legend>
         <Segmented
           label={t("permissionPrint")}

@@ -11,7 +11,7 @@ import {
 
 const baseInput: ForeignObjectSvgInput = {
   innerXhtml: '<section xmlns="http://www.w3.org/1999/xhtml">Hi</section>',
-  wrapperClass: "nxdv-docx-wrapper",
+  wrapperClass: "ndv-docx-wrapper",
   wrapperStyle: "font-size:16px",
   widthPx: 100.4,
   heightPx: 50,
@@ -49,7 +49,7 @@ describe("buildForeignObjectSvg", () => {
     const doc = parseSvg(buildForeignObjectSvg(baseInput));
     const wrapper = doc.querySelector("foreignObject > div");
 
-    expect(wrapper?.getAttribute("class")).toBe("nxdv-docx-wrapper");
+    expect(wrapper?.getAttribute("class")).toBe("ndv-docx-wrapper");
     expect(wrapper?.getAttribute("style")).toContain("transform:scale(2) translateY(-30px)");
     expect(wrapper?.getAttribute("style")).toContain("width:100.4px");
     expect(wrapper?.getAttribute("style")).toContain("font-size:16px");

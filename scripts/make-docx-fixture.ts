@@ -238,7 +238,7 @@ const documentRelsXml = `${XML_HEADER}<Relationships xmlns="http://schemas.openx
 <Relationship Id="rIdImage1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
 </Relationships>`;
 
-const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Synthetic DOCX fixture</dc:title><dc:creator>NxDocViewer fixture script</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
+const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Synthetic DOCX fixture</dc:title><dc:creator>NinoxDocumentViewer fixture script</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
 
 async function main(): Promise<void> {
   const zip = new JSZip();
@@ -250,7 +250,7 @@ async function main(): Promise<void> {
     "word/styles.xml": stylesXml,
     "word/numbering.xml": numberingXml,
     "word/settings.xml": settingsXml,
-    "word/header1.xml": headerFooterXml("hdr", "NxDocViewer synthetic fixture – header"),
+    "word/header1.xml": headerFooterXml("hdr", "NinoxDocumentViewer synthetic fixture – header"),
     "word/footer1.xml": headerFooterXml("ftr", "Example Widgets Ltd. (fictional) – footer"),
     "word/_rels/document.xml.rels": documentRelsXml,
     "word/media/image1.png": makePng(IMAGE_WIDTH, IMAGE_HEIGHT),
