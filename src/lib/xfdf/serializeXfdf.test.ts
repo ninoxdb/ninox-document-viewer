@@ -171,7 +171,7 @@ describe("serializeXfdf", () => {
     expect(textElement.hasAttribute("rotation")).toBe(false);
   });
 
-  it("stores model-only properties as nx-data in trn-custom-data", () => {
+  it("stores model-only properties as ndv-data in trn-custom-data", () => {
     const stamp = makeAnnotation<StampAnnotation>({
       type: "stamp",
       appearance: {
@@ -187,7 +187,7 @@ describe("serializeXfdf", () => {
     });
     const [element] = annotElements(serializeXfdf(makeModel({ annotations: [stamp] })));
     const bytes = JSON.parse(element.firstElementChild?.getAttribute("bytes") ?? "");
-    expect(JSON.parse(bytes["nx-data"])).toEqual({
+    expect(JSON.parse(bytes["ndv-data"])).toEqual({
       appearance: stamp.appearance,
       isSignature: true,
       sourceId: "12R",

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // pdf.js runs with its fake worker in Node; jsdom would make it try a real Worker.
 /**
- * Spec LC9 "Burned ids": PDF annotations whose `/NM` is listed in the catalog key `/NxBurned`
+ * Spec LC9 "Burned ids": PDF annotations whose `/NM` is listed in the catalog key `/NdvBurned`
  * are already drawn into the page, so the viewer's import path (pdf.js items + pdf-lib extras →
  * `importPageAnnotations`) drops them: they are not editable and pdf.js does not draw them a
  * second time. Annotations with other ids are imported as before.
@@ -51,8 +51,8 @@ function inkStamp(id: string, y: number): StampAnnotation {
 }
 
 /**
- * A viewer-written PDF with two stamps (`/NxStamp`, so they re-import as stamps) and a square,
- * and `burned` written to the catalog's `/NxBurned`, as a half-failed save or an old client
+ * A viewer-written PDF with two stamps (`/NdvStamp`, so they re-import as stamps) and a square,
+ * and `burned` written to the catalog's `/NdvBurned`, as a half-failed save or an old client
  * could leave it.
  */
 async function pdfWithBurned(burned: string[] | null): Promise<Uint8Array> {
@@ -74,7 +74,7 @@ async function pdfWithBurned(burned: string[] | null): Promise<Uint8Array> {
   );
   if (!burned) return bytes;
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-  doc.catalog.set(PDFName.of("NxBurned"), doc.context.obj(burned.map((id) => PDFString.of(id))));
+  doc.catalog.set(PDFName.of("NdvBurned"), doc.context.obj(burned.map((id) => PDFString.of(id))));
   return doc.save({ useObjectStreams: false });
 }
 
@@ -96,7 +96,7 @@ async function open(bytes: Uint8Array) {
 }
 
 describe("LC9 import drops annotations with a burned id", { timeout: 30000 }, () => {
-  it("imports all four annotations without /NxBurned (guard)", async () => {
+  it("imports all four annotations without /NdvBurned (guard)", async () => {
     const { imported } = await open(await pdfWithBurned(null));
 
     expect(imported.annotations.map((a) => a.id).sort()).toEqual([
@@ -107,7 +107,7 @@ describe("LC9 import drops annotations with a burned id", { timeout: 30000 }, ()
     ]);
   });
 
-  it("drops a stamp whose /NM is listed in /NxBurned and keeps the other stamp", async () => {
+  it("drops a stamp whose /NM is listed in /NdvBurned and keeps the other stamp", async () => {
     const { imported } = await open(await pdfWithBurned(["stamp-burned"]));
 
     const ids = imported.annotations.map((a) => a.id);
@@ -137,10 +137,10 @@ describe("LC9 import drops annotations with a burned id", { timeout: 30000 }, ()
     expect(imported.annotations.map((a) => a.id).sort()).toEqual(["square-live", "stamp-live"]);
   });
 
-  it("ignores a malformed /NxBurned value (not an array) and imports everything", async () => {
+  it("ignores a malformed /NdvBurned value (not an array) and imports everything", async () => {
     const bytes = await pdfWithBurned(null);
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-    doc.catalog.set(PDFName.of("NxBurned"), PDFString.of("stamp-burned"));
+    doc.catalog.set(PDFName.of("NdvBurned"), PDFString.of("stamp-burned"));
     const { imported } = await open(await doc.save({ useObjectStreams: false }));
 
     expect(imported.annotations).toHaveLength(4);

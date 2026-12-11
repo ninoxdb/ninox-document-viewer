@@ -217,7 +217,7 @@ export interface NinoxDocumentViewerProps {
   author?: string;
   /**
    * Host user id of the author (e.g. the host's user id). Stored on new annotations and replies
-   * (XFDF and the PDF key `/NxAuthorId`) and used to decide which annotations the user wrote.
+   * (XFDF and the PDF key `/NdvAuthorId`) and used to decide which annotations the user wrote.
    */
   authorId?: string;
   /**
@@ -401,7 +401,7 @@ export interface NinoxDocumentViewerHandle {
    * The opened PDF with all current annotations embedded (stable `/NM` ids), its Info title and
    * author and the layer state it was opened with. Rejects when the export reports any warning.
    * `burnStamps` (LC9): stamps and signatures are drawn into the pages instead, their ids listed
-   * in `/NxBurned`.
+   * in `/NdvBurned`.
    */
   exportAnnotatedPdf(options?: { burnStamps?: boolean }): Promise<Uint8Array>;
   /**

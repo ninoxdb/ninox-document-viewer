@@ -122,13 +122,13 @@ describe("createIndexedDbStore", () => {
     expect(await second.get("key")).toBeUndefined();
   });
 
-  it("uses the global IndexedDB and the nxdocviewer database by default", async () => {
+  it("uses the global IndexedDB and the ninoxdocumentviewer database by default", async () => {
     vi.stubGlobal("indexedDB", idb);
 
     const store = await createIndexedDbStore();
     await store.set("key", "value");
 
-    expect((await idb.databases()).map((db) => db.name)).toEqual(["nxdocviewer"]);
+    expect((await idb.databases()).map((db) => db.name)).toEqual(["ninoxdocumentviewer"]);
   });
 
   it("rejects when the database cannot be opened", async () => {

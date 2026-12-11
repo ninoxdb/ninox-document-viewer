@@ -217,7 +217,7 @@ describe("Fill & Sign tab (AP4)", { timeout: 30000 }, () => {
 
       const doc = await PDFDocument.load(bytes);
       expect(annotDicts(doc, 0).filter((d) => subtypeOf(d) === "Stamp")).toHaveLength(0);
-      const burned = doc.catalog.lookupMaybe(PDFName.of("NxBurned"), PDFArray);
+      const burned = doc.catalog.lookupMaybe(PDFName.of("NdvBurned"), PDFArray);
       expect(burned?.asArray().map((v) => textOf(doc.context.lookup(v)))).toContain(mark.id);
     });
 

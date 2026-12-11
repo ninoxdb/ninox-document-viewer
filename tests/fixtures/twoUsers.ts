@@ -1,7 +1,7 @@
 /**
  * Synthetic two-user documents for comment ownership, answered-edit warnings and mentions.
  * Annotations carry the author name in `/T` and, when given, the user id in the private
- * `/NxAuthorId` key the viewer writes for hosts. Used by component tests and the Playwright suite.
+ * `/NdvAuthorId` key the viewer writes for hosts. Used by component tests and the Playwright suite.
  */
 import { PDFDocument, PDFString, type PDFRef } from "@cantoo/pdf-lib";
 
@@ -119,7 +119,7 @@ export async function buildTwoUserPdf(
     page.node.addAnnot(ref);
     return ref;
   };
-  const authorId = (id: string | undefined) => (id ? { NxAuthorId: PDFString.of(id) } : {});
+  const authorId = (id: string | undefined) => (id ? { NdvAuthorId: PDFString.of(id) } : {});
   for (const a of annotations) {
     const parent = add({
       Subtype: "Square",

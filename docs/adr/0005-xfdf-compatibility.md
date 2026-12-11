@@ -11,7 +11,7 @@ and files saved by the new viewer should stay readable by other XFDF readers.
 ## Decision
 
 - `parseXfdf` reads the stored XFDF: all common annotation elements, `coords`, `inklist/gesture`, `vertices`, line endings, `defaultappearance`/`defaultstyle`, `imagedata` stamps, replies (`inreplyto`), review state annotations, `<fields>` values, and the XFDF command format (`<add>`, `<modify>`, `<delete>`).
-- `serializeXfdf` writes the same element and attribute names. Properties XFDF can't express exactly (ink and custom text stamps, signature flag, millisecond timestamps, colour case, …) are stored as JSON under an `nx-data` key inside the `<trn-custom-data>` element of the stored format, which readers that do not know the key keep when they re-save.
+- `serializeXfdf` writes the same element and attribute names. Properties XFDF can't express exactly (ink and custom text stamps, signature flag, millisecond timestamps, colour case, …) are stored as JSON under an `ndv-data` key inside the `<trn-custom-data>` element of the stored format, which readers that do not know the key keep when they re-save.
 - Round trip `parseXfdf(serializeXfdf(model))` is exact for every annotation type (property-based tests) and for the provided host sample.
 
 ## Consequences

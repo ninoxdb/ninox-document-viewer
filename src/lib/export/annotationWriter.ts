@@ -86,7 +86,7 @@ export async function writeAnnotations(ctx: ExportContext, withThreads: boolean)
       // shortcut: duplicates the image data of image stamps (<= 512 KiB), upgrade: read it from the /AP XObject.
       const { appearance, isSignature, rotation, signingLine } = annotation;
       const payload = JSON.stringify({ v: 1, appearance, isSignature, rotation, signingLine });
-      dict.set(PDFName.of("NxStamp"), PDFHexString.fromText(payload));
+      dict.set(PDFName.of("NdvStamp"), PDFHexString.fromText(payload));
     }
     writePdfExtras(ctx, dict, annotation);
     const ref = ctx.doc.context.register(dict);
@@ -149,7 +149,7 @@ function clampOpacity(opacity: number): number {
 
 /**
  * Entries every written annotation shares: identity, author, dates, comment and page. The author
- * id goes into the private key `/NxAuthorId`, which other PDF tools ignore.
+ * id goes into the private key `/NdvAuthorId`, which other PDF tools ignore.
  */
 function baseDict(
   ctx: ExportContext,
@@ -171,7 +171,7 @@ function baseDict(
   });
   dict.set(PDFName.of("NM"), PDFHexString.fromText(item.id));
   dict.set(PDFName.of("T"), PDFHexString.fromText(item.author));
-  if (item.authorId) dict.set(PDFName.of("NxAuthorId"), PDFHexString.fromText(item.authorId));
+  if (item.authorId) dict.set(PDFName.of("NdvAuthorId"), PDFHexString.fromText(item.authorId));
   dict.set(PDFName.of("Contents"), PDFHexString.fromText(item.contents));
   setDate(dict, "CreationDate", item.createdAt);
   setDate(dict, "M", item.modifiedAt ?? item.createdAt);

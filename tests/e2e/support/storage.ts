@@ -5,7 +5,7 @@ export function storedSettings(page: Page): Promise<unknown> {
   return page.evaluate(
     () =>
       new Promise((resolve, reject) => {
-        const open = indexedDB.open("nxdocviewer");
+        const open = indexedDB.open("ninoxdocumentviewer");
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;
@@ -29,7 +29,7 @@ export function writeStoredSettings(page: Page, settings: Record<string, unknown
   return page.evaluate(
     (value) =>
       new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("nxdocviewer");
+        const open = indexedDB.open("ninoxdocumentviewer");
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;

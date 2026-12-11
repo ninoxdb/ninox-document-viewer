@@ -2,7 +2,7 @@
 // pdf.js runs with its fake worker in Node; jsdom would make it try a real Worker.
 /**
  * spec-edit-flatten-upload EF6-EF10: stamps the viewer writes into a PDF carry a private
- * `/NxStamp` JSON payload and come back as editable `StampAnnotation`s on the next open. Invalid
+ * `/NdvStamp` JSON payload and come back as editable `StampAnnotation`s on the next open. Invalid
  * payloads and stamps without the key stay drawn by pdf.js (not imported). Runs the viewer's
  * import path: pdf.js items + pdf-lib extras → `importPageAnnotations` → `buildPdf`.
  */
@@ -145,12 +145,12 @@ async function writtenFourStamps() {
 const stamps = (list: { type: string }[]) =>
   list.filter((a): a is StampAnnotation => a.type === "stamp");
 
-describe("EF6 /NxStamp is written for every stamp", () => {
+describe("EF6 /NdvStamp is written for every stamp", () => {
   it("adds a v1 JSON payload with appearance, isSignature and rotation to each /Stamp", async () => {
     const dicts = await stampDicts(await writtenFourStamps());
 
     expect(dicts).toHaveLength(4);
-    const payloads = dicts.map((d) => JSON.parse(text(d, "NxStamp") ?? "null"));
+    const payloads = dicts.map((d) => JSON.parse(text(d, "NdvStamp") ?? "null"));
     for (const payload of payloads) {
       expect(payload).toMatchObject({ v: 1 });
       expect(typeof payload.isSignature).toBe("boolean");
@@ -209,7 +209,7 @@ describe("EF7/EF9 round trip", () => {
     expect(await stampDicts(second)).toHaveLength(4);
   });
 
-  it("EF8: a viewer stamp with /NxStamp is not foreign", async () => {
+  it("EF8: a viewer stamp with /NdvStamp is not foreign", async () => {
     const { extras } = await open(await writtenFourStamps());
 
     const stampExtras = [...extras.values()].filter((e) => e.subtype === "Stamp");
@@ -222,7 +222,7 @@ describe("EF7/EF9 round trip", () => {
 
 interface RawStamp {
   nm: string;
-  /** Raw `/NxStamp` string, or undefined to omit the key. */
+  /** Raw `/NdvStamp` string, or undefined to omit the key. */
   payload?: string;
   flags?: number;
   opacity?: number;
@@ -251,9 +251,9 @@ async function rawStampPdf(entries: RawStamp[]): Promise<Uint8Array> {
     });
     dict.set(PDFName.of("NM"), PDFHexString.fromText(entry.nm));
     dict.set(PDFName.of("T"), PDFHexString.fromText(ANNA.author));
-    dict.set(PDFName.of("NxAuthorId"), PDFHexString.fromText(ANNA.authorId));
+    dict.set(PDFName.of("NdvAuthorId"), PDFHexString.fromText(ANNA.authorId));
     if (entry.payload !== undefined)
-      dict.set(PDFName.of("NxStamp"), PDFHexString.fromText(entry.payload));
+      dict.set(PDFName.of("NdvStamp"), PDFHexString.fromText(entry.payload));
     pdfPageObj.node.addAnnot(doc.context.register(dict));
   });
   return doc.save({ useObjectStreams: false });
@@ -291,7 +291,7 @@ describe("EF7 payload validation", () => {
 
   const MIB = 1024 * 1024;
   it.each([
-    ["no /NxStamp (EF10)", undefined],
+    ["no /NdvStamp (EF10)", undefined],
     ["malformed JSON", "{not json"],
     ["v 2", valid({ v: 2 })],
     [
@@ -346,7 +346,7 @@ describe("EF7 payload validation", () => {
     expect(stamps(imported.annotations).map((s) => s.id)).toEqual(["jpeg"]);
   });
 
-  it("EF8: a hand-built stamp with /AP and /NxStamp is not reported foreign", async () => {
+  it("EF8: a hand-built stamp with /AP and /NdvStamp is not reported foreign", async () => {
     const bytes = await rawStampPdf([{ nm: "good", payload: valid() }]);
 
     const extras = await readAnnotationExtras(bytes);

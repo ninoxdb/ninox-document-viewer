@@ -12,10 +12,10 @@ remember settings, saved signatures and custom stamps without cookies, and save,
 
 - Everything that touches the host goes through small interfaces:
   - `PlatformAdapter` (`src/lib/platform/types.ts`): `saveFile`, `pickFiles`, `print`. The browser implementation downloads via an `<a download>` link, picks via a hidden `<input type=file>`, and prints rendered page images from a hidden iframe with `@page` rules.
-  - `KeyValueStore` (`src/lib/storage/kvStore.ts`): `get`, `set`, `remove`. The default is IndexedDB (database `nxdocviewer`); an in-memory store is the fallback when IndexedDB is unavailable.
+  - `KeyValueStore` (`src/lib/storage/kvStore.ts`): `get`, `set`, `remove`. The default is IndexedDB (database `ninoxdocumentviewer`); an in-memory store is the fallback when IndexedDB is unavailable.
 - Stored data: settings (design, theme, language, author name, sidebar state, zoom mode, tool styles), signature library, stamp library. All values are validated with zod when read, and invalid entries fall back to defaults individually.
 - No cookies, no network calls besides loading the viewer's own static assets.
-- Signatures and stamps can be exported and imported as a JSON file (`nxdocviewer-library`, version 1) to move them between browsers.
+- Signatures and stamps can be exported and imported as a JSON file (`ninoxdocumentviewer-library`, version 1) to move them between browsers.
 
 ## Consequences
 
@@ -47,7 +47,7 @@ remember settings, saved signatures and custom stamps without cookies, and save,
 - New optional prop `workspaceStamps?: { canManage: boolean }`. With it the viewer also reads and writes the storage key
   `library:workspace-stamps`, a list shared by the host's workspace (e.g. once per team on the host's server, written
   by workspace admins only). Without it the key is never read and everything behaves as before.
-- Scope lives in the list, not in the item or the library file: library files stay `nxdocviewer-library` v1 with
+- Scope lives in the list, not in the item or the library file: library files stay `ninoxdocumentviewer-library` v1 with
   `kind: "stamps"`, so a file exported from either list imports anywhere. With `canManage` the export asks for the set
   ("My stamps" or "Workspace stamps") and the import for the target ("Only me" or "Workspace"). An imported item whose id
   exists in the other list gets a new id, so no id is in both lists.

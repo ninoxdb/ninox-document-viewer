@@ -43,7 +43,7 @@ function request<T>(req: IDBRequest<T>): Promise<T> {
  * @throws When IndexedDB cannot be opened; callers fall back to {@link createMemoryStore}.
  */
 export async function createIndexedDbStore(
-  dbName = "nxdocviewer",
+  dbName = "ninoxdocumentviewer",
   idb: IDBFactory = indexedDB,
 ): Promise<KeyValueStore> {
   const open = idb.open(dbName, 1);

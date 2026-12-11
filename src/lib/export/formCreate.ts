@@ -23,7 +23,7 @@ import { asDict } from "./pdfObjects";
 import { signatureAppearance } from "./appearance/signature";
 
 /** Resource name of the field font in the AcroForm `/DR` dictionary. */
-export const FIELD_FONT_RESOURCE = "NxSans";
+export const FIELD_FONT_RESOURCE = "NdvSans";
 
 /**
  * Creates PDF form fields for model widgets that do not come from the source file.
@@ -379,7 +379,7 @@ function placement(widget: FormWidget, font?: EmbeddedFont) {
  * Builds the `/DA` string of a new text or choice field.
  *
  * @param widget - Model widget with font size and text colour.
- * @returns e.g. `/NxSans 12 Tf 0 0 0 rg`; size 0 means auto-size.
+ * @returns e.g. `/NdvSans 12 Tf 0 0 0 rg`; size 0 means auto-size.
  */
 export function defaultAppearance(widget: Pick<FormWidget, "fontSize" | "textColor">): string {
   const color = hexToRgb(widget.textColor).map(pdfNumber).join(" ");

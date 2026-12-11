@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { StampAnnotation, TextMarkupAnnotation } from "../model/types";
 import { makeAnnotation, makeSquare } from "../../../tests/fixtures/factories";
-import { applyAnnotationOverrides, applyReplyOverrides, diffAnnotation, diffReply } from "./nxData";
+import {
+  applyAnnotationOverrides,
+  applyReplyOverrides,
+  diffAnnotation,
+  diffReply,
+} from "./ndvData";
 
 const reply = {
   id: "r1",
