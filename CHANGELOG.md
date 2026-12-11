@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 
 - `allowPrint` prop (default `true`). `allowPrint={false}` hides the Print button and menu item, makes Ctrl/Cmd+P show "Printing is not allowed in this document", disables PNG/JPEG export and prints only that notice via `@media print`, in every document mode. It is a UI control, not a security boundary: the browser menu, screenshots and PDF export (`allowSave`) remain host concerns.
