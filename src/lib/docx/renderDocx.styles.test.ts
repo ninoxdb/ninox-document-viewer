@@ -290,15 +290,15 @@ describe("renderDocx style isolation", () => {
 
   it("generated rules never match the viewer's own Office view markup", async () => {
     const chrome = makeContainer();
-    chrome.className = "nxdv-docx";
+    chrome.className = "ndv-docx";
     chrome.innerHTML =
-      '<div class="nxdv-docx-bar"></div><div class="nxdv-docx-scroller"><div class="nxdv-docx-container"></div></div>';
+      '<div class="ndv-docx-bar"></div><div class="ndv-docx-scroller"><div class="ndv-docx-container"></div></div>';
 
-    await renderDocx(loadSampleDocx(), chrome.querySelector<HTMLElement>(".nxdv-docx-container")!, {
+    await renderDocx(loadSampleDocx(), chrome.querySelector<HTMLElement>(".ndv-docx-container")!, {
       tabStopSettleMs: 0,
     });
 
-    const chromeElements = [chrome, ...chrome.querySelectorAll("[class^='nxdv-docx']")];
+    const chromeElements = [chrome, ...chrome.querySelectorAll("[class^='ndv-docx']")];
     const styleRules = documentRules().filter(
       (rule): rule is CSSStyleRule => rule instanceof CSSStyleRule,
     );

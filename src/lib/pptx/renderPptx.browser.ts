@@ -7,7 +7,7 @@ import { toPptxRenderError } from "./errors";
 import { slideSizePt } from "./slideSize";
 
 /** Class on each slide's `<section>`; also the snapshot class prefix during PDF export. */
-export const PPTX_SLIDE_CLASS = "nxdv-pptx-slide";
+export const PPTX_SLIDE_CLASS = "ndv-pptx-slide";
 
 /** One rendered slide. */
 export interface PptxSlide {
@@ -82,7 +82,10 @@ export async function renderPptx(
         pdfjs: false,
         mediaUrlCache,
         onNodeError: (nodeId, error) =>
-          console.warn(`NxDocViewer: slide ${slide.index + 1}, shape ${nodeId} failed`, error),
+          console.warn(
+            `NinoxDocumentViewer: slide ${slide.index + 1}, shape ${nodeId} failed`,
+            error,
+          ),
       });
       handles.push(handle);
       const section = container.ownerDocument.createElement("section");

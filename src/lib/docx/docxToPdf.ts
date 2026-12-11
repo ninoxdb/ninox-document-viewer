@@ -29,7 +29,7 @@ export interface PdfMetadata {
   date: Date;
 }
 
-const PRODUCER = "NxDocViewer";
+const PRODUCER = "NinoxDocumentViewer";
 
 /**
  * Builds a PDF with one page per image, each image drawn at full page width.

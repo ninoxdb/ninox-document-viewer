@@ -38,7 +38,7 @@ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEM
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 // @pdf-lib/fontkit publishes a prebuilt dist/fontkit.es.js in which rollup inlined its devDependencies, so their code
-// ships in nxdocviewer.js although they are no dependency of ours. Holder lines are the ones in the licence files of
+// ships in ninoxdocumentviewer.js although they are no dependency of ours. Holder lines are the ones in the licence files of
 // those packages (clone, deep-equal, tiny-inflate, base64-arraybuffer, iconv-lite, buffer, base64-js, process-es6) or in
 // the headers of fontkit.es.js (Joyent, Google); the text is the standard MIT text. Versions: the ranges of the fork.
 const INLINED_MIT = [

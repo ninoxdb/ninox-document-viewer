@@ -12,16 +12,16 @@ import type { Plugin } from "vite";
  */
 export function libAssets(): Plugin {
   return {
-    name: "nxdv-lib-assets",
+    name: "ndv-lib-assets",
     enforce: "pre",
     async resolveId(source, importer) {
       if (!source.endsWith("?url")) return null;
       const resolved = await this.resolve(source.slice(0, -4), importer, { skipSelf: true });
-      return resolved ? `\0nxdv-url:${resolved.id}` : null;
+      return resolved ? `\0ndv-url:${resolved.id}` : null;
     },
     load(id) {
-      if (!id.startsWith("\0nxdv-url:")) return null;
-      const file = id.slice("\0nxdv-url:".length);
+      if (!id.startsWith("\0ndv-url:")) return null;
+      const file = id.slice("\0ndv-url:".length);
       const ref = this.emitFile({
         type: "asset",
         name: basename(file),

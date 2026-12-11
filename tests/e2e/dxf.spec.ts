@@ -54,7 +54,7 @@ test.describe("DXF drawings", () => {
     const layers = page.getByRole("region", { name: "Layers" });
     await expect(layers.getByRole("checkbox", { name: DXF_LAYERS.walls.name })).toBeChecked();
     await expect(layers.getByRole("checkbox", { name: DXF_LAYERS.labels.name })).toBeChecked();
-    await expect(page.locator(".nxdv-dxf-canvas canvas")).toBeVisible();
+    await expect(page.locator(".ndv-dxf-canvas canvas")).toBeVisible();
     await expect(viewer.ribbonTab("Annotate")).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
   });

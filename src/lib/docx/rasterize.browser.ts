@@ -83,7 +83,10 @@ export function createResourceInliner(): (url: string) => Promise<string> {
           return bytesToDataUrl(new Uint8Array(await blob.arrayBuffer()), blob.type);
         })
         .catch((error: unknown) => {
-          console.warn(`NxDocViewer: could not inline ${url.slice(0, 80)} for PDF export`, error);
+          console.warn(
+            `NinoxDocumentViewer: could not inline ${url.slice(0, 80)} for PDF export`,
+            error,
+          );
           return url;
         });
       cache.set(url, pending);

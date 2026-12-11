@@ -56,7 +56,7 @@ export function DxfView() {
     let opened: DxfDrawing | null = null;
     // A fresh target per run, so a superseded load that finishes late cannot touch this one.
     const target = document.createElement("div");
-    target.className = "nxdv-dxf-canvas";
+    target.className = "ndv-dxf-canvas";
     container.replaceChildren(target);
     setDrawing(null);
     setError(null);
@@ -142,15 +142,15 @@ export function DxfView() {
 
   const ready = drawing !== null && !busy;
   return (
-    <div className="nxdv-docx nxdv-dxf">
-      <div className="nxdv-docx-bar">
+    <div className="ndv-docx ndv-dxf">
+      <div className="ndv-docx-bar">
         {!titleBar && <MainMenu />}
-        <span className="nxdv-docx-badge">
+        <span className="ndv-docx-badge">
           <FileText size={16} aria-hidden="true" /> {t("dxfReadOnly")}
         </span>
         {busy && (
-          <span className="nxdv-docx-progress" aria-live="polite">
-            <Loader2 size={14} className="nxdv-spin" /> {t("renderingDrawing")}
+          <span className="ndv-docx-progress" aria-live="polite">
+            <Loader2 size={14} className="ndv-spin" /> {t("renderingDrawing")}
           </span>
         )}
         <IconButton
@@ -169,7 +169,7 @@ export function DxfView() {
           />
         )}
         <IconButton
-          className="nxdv-btn-primary"
+          className="ndv-btn-primary"
           label={t("openAsPdf")}
           text={t("openAsPdf")}
           icon={<FileText size={16} />}
@@ -186,27 +186,27 @@ export function DxfView() {
         )}
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error}
         </p>
       )}
-      <div className="nxdv-dxf-body">
-        <div ref={containerRef} className="nxdv-dxf-stage" />
+      <div className="ndv-dxf-body">
+        <div ref={containerRef} className="ndv-dxf-stage" />
         {/* Shown while loading too: a panel appearing later would shrink the fitted view. */}
-        <section className="nxdv-dxf-layers" aria-label={t("layers")}>
-          <h2 className="nxdv-panel-title">{t("layers")}</h2>
+        <section className="ndv-dxf-layers" aria-label={t("layers")}>
+          <h2 className="ndv-panel-title">{t("layers")}</h2>
           {drawing && (
-            <ul className="nxdv-tree">
+            <ul className="ndv-tree">
               {drawing.layers.map((layer) => (
                 <li key={layer.name}>
-                  <label className="nxdv-layer">
+                  <label className="ndv-layer">
                     <input
                       type="checkbox"
                       checked={visible[layer.name] ?? true}
                       onChange={(e) => toggle(layer.name, e.target.checked)}
                     />
                     <span
-                      className="nxdv-layer-swatch"
+                      className="ndv-layer-swatch"
                       style={{ background: layer.color }}
                       aria-hidden="true"
                     />

@@ -94,7 +94,7 @@ describe("OfficeView print", { timeout: 30000 }, () => {
     expect(parsed).toEqual([]);
     // The text is carried over as text, and the document's styles come along.
     expect(printed!.text).toContain("Print me </section><b> markup");
-    expect(printed!.styles).toContain(".nxdv-word");
+    expect(printed!.styles).toContain(".ndv-word");
     expect(printed!.scripts).toBe(0);
   });
 });

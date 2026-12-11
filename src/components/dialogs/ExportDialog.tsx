@@ -157,22 +157,22 @@ function ExportForm() {
       wide
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {warnings.length > 0 ? t("close") : t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             disabled={busy}
             onClick={() => void run()}
           >
-            {busy ? <Loader2 size={16} className="nxdv-spin" /> : null}{" "}
+            {busy ? <Loader2 size={16} className="ndv-spin" /> : null}{" "}
             {busy ? t("exporting") : t("export")}
           </button>
         </>
       }
     >
-      <div className="nxdv-form-grid">
+      <div className="ndv-form-grid">
         <Field label={t("fileName")}>
           <input value={effectiveName} onChange={(e) => setName(e.target.value)} />
         </Field>
@@ -202,7 +202,7 @@ function ExportForm() {
           </Field>
         )}
         {format !== "pdf" && (
-          <div className="nxdv-field-row">
+          <div className="ndv-field-row">
             <Field label={t("resolution")}>
               <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))}>
                 {mode === "image" && <option value={72}>100 % (original)</option>}
@@ -226,7 +226,7 @@ function ExportForm() {
             )}
           </div>
         )}
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("pageRange")}</legend>
           <Segmented
             label={t("pageRange")}
@@ -247,7 +247,7 @@ function ExportForm() {
             />
           )}
         </fieldset>
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("annotationsOutput")}</legend>
           <Segmented
             label={t("annotationsOutput")}
@@ -275,7 +275,7 @@ function ExportForm() {
           )}
         </fieldset>
         {format === "pdf" && (
-          <fieldset className="nxdv-fieldset" disabled={!!noProtection}>
+          <fieldset className="ndv-fieldset" disabled={!!noProtection}>
             <legend>
               <label>
                 <input
@@ -287,10 +287,10 @@ function ExportForm() {
                 {t("protect")}
               </label>
             </legend>
-            {noProtection && <p className="nxdv-field-hint">{t(noProtection)}</p>}
+            {noProtection && <p className="ndv-field-hint">{t(noProtection)}</p>}
             {protect && !noProtection && (
               <>
-                <div className="nxdv-field-row">
+                <div className="ndv-field-row">
                   <Field label={t("userPassword")}>
                     <input
                       type="password"
@@ -308,7 +308,7 @@ function ExportForm() {
                     />
                   </Field>
                 </div>
-                <div className="nxdv-checks">
+                <div className="ndv-checks">
                   <label>
                     <input
                       type="checkbox"
@@ -333,12 +333,12 @@ function ExportForm() {
         )}
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error}
         </p>
       )}
       {warnings.length > 0 && (
-        <div className="nxdv-warnings" role="status">
+        <div className="ndv-warnings" role="status">
           <p>{t("exportWarnings")}</p>
           <ul>
             {warnings.map((w, i) => (

@@ -10,7 +10,7 @@ import type {
   VersionContent,
   VersionEntry,
   VersioningHost,
-} from "../components/NxDocViewer/NxDocViewer";
+} from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import { flush, makePdf } from "./renderViewer";
 
 /** 2026-01-02 09:00 UTC and later days, so entries sort and render deterministically. */
@@ -120,11 +120,11 @@ const observers = new Set<{ callback: Callback; targets: Set<Element>; self: Res
 let rootWidth = 1280;
 
 function isViewerRoot(el: Element): boolean {
-  return el.classList.contains("nxdv");
+  return el.classList.contains("ndv");
 }
 
 /**
- * Lets tests decide how wide the viewer root (`.nxdv`) is. The width is reported through
+ * Lets tests decide how wide the viewer root (`.ndv`) is. The width is reported through
  * `ResizeObserver` entries, `clientWidth`, `offsetWidth`, `getBoundingClientRect()` and
  * `window.innerWidth`, so it does not matter which of them the viewer reads. Call at the top of a
  * test file; the default width is 1280 px.

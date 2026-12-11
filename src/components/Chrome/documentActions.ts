@@ -26,7 +26,8 @@ export function hostSave(
   if (!onSave || (s.mode !== "pdf" && s.mode !== "image") || s.hostXfdfClean !== true)
     return undefined;
   // The host reports failures itself (FileViewer's failed-save dialog).
-  return () => void onSave().catch((error) => console.error("NxDocViewer: save failed", error));
+  return () =>
+    void onSave().catch((error) => console.error("NinoxDocumentViewer: save failed", error));
 }
 
 /**

@@ -39,8 +39,8 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
 
   if (loading) {
     return (
-      <div className="nxdv-empty-state" aria-busy="true">
-        <Loader2 size={32} className="nxdv-spin" aria-hidden="true" />
+      <div className="ndv-empty-state" aria-busy="true">
+        <Loader2 size={32} className="ndv-spin" aria-hidden="true" />
         <p>{message || t("loading")}</p>
       </div>
     );
@@ -64,9 +64,9 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
   const Formats = hostPicks ? "details" : "section";
 
   return (
-    <div ref={rootRef} className="nxdv-empty-state" data-compact={compact ? "" : undefined}>
+    <div ref={rootRef} className="ndv-empty-state" data-compact={compact ? "" : undefined}>
       {status === "error" && (
-        <div className="nxdv-error-box" role="alert">
+        <div className="ndv-error-box" role="alert">
           <AlertTriangle size={18} aria-hidden="true" />
           <div>
             <strong>{t("errorTitle")}</strong>
@@ -74,14 +74,14 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
           </div>
         </div>
       )}
-      <div className="nxdv-dropzone">
+      <div className="ndv-dropzone">
         <FileText size={40} aria-hidden="true" />
         <h2>{t("dropTitle")}</h2>
         <p>{t("dropHint")}</p>
         {!hostFile && (
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => void controller.pickAndOpen()}
           >
             <FolderOpen size={16} aria-hidden="true" /> {t("openFile")}
@@ -89,12 +89,12 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
         )}
       </div>
       {samples.length > 0 && !hostFile && (
-        <div className="nxdv-samples">
+        <div className="ndv-samples">
           <h3>{t("samples")}</h3>
           <ul>
             {samples.map((s) => (
               <li key={s.url}>
-                <button type="button" className="nxdv-sample" onClick={() => void openSample(s)}>
+                <button type="button" className="ndv-sample" onClick={() => void openSample(s)}>
                   <FileText size={16} aria-hidden="true" /> {s.name}
                 </button>
               </li>
@@ -102,7 +102,7 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
           </ul>
         </div>
       )}
-      <Formats className="nxdv-formats" aria-labelledby={hostPicks ? undefined : formatsHeadingId}>
+      <Formats className="ndv-formats" aria-labelledby={hostPicks ? undefined : formatsHeadingId}>
         {hostPicks ? (
           <summary>{t("supportedFormats")}</summary>
         ) : (
@@ -137,7 +137,7 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
           </div>
         </dl>
         <h4>{t("formatText")}</h4>
-        <dl className="nxdv-formats-text">
+        <dl className="ndv-formats-text">
           {TEXT_FORMATS.map((format) => (
             <div key={format.language}>
               <dt>{languageLabel(format.language) ?? t("plainText")}</dt>
@@ -155,7 +155,7 @@ export function Toasts() {
   const { store, t } = useViewer();
   const toasts = useViewerState((s) => s.toasts);
   return (
-    <div className="nxdv-toasts" aria-live="polite">
+    <div className="ndv-toasts" aria-live="polite">
       {toasts.map((toast) => (
         <ToastItem
           key={toast.id}
@@ -184,10 +184,10 @@ function ToastItem({
 }) {
   return (
     <div
-      className="nxdv-toast"
+      className="ndv-toast"
       data-kind={kind}
       role={kind === "error" ? "alert" : "status"}
-      onAnimationEnd={(e) => e.animationName === "nxdv-toast-out" && onDone()}
+      onAnimationEnd={(e) => e.animationName === "ndv-toast-out" && onDone()}
     >
       {message}
       <button type="button" aria-label={closeLabel} data-tooltip={closeLabel} onClick={onDone}>

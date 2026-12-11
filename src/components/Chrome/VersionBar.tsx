@@ -13,7 +13,7 @@ function lineCount(text: string): number {
 
 /** Header of a compare pane (U4c): version `n`, or the current version when `n` is absent. */
 export function PaneLabel({ n }: { n?: number }) {
-  return <div className="nxdv-pane-label">{useVersionLabel(n)}</div>;
+  return <div className="ndv-pane-label">{useVersionLabel(n)}</div>;
 }
 
 /**
@@ -48,15 +48,15 @@ export function VersionBar() {
   if (!view || !versioning) return null;
   const show = (next: typeof view | null) => store.setState({ versionView: next });
   return (
-    <div className="nxdv-version-bar">
-      {!view.compare && <span className="nxdv-version-bar-label">{label}</span>}
-      <button type="button" className="nxdv-button" onClick={() => show(null)}>
+    <div className="ndv-version-bar">
+      {!view.compare && <span className="ndv-version-bar-label">{label}</span>}
+      <button type="button" className="ndv-button" onClick={() => show(null)}>
         {view.compare ? t("exitCompare") : t("backToCurrent")}
       </button>
       {view.compare && canSync && (
         <button
           type="button"
-          className="nxdv-button"
+          className="ndv-button"
           aria-pressed={sync}
           onClick={() => store.setState({ compareSync: !sync })}
         >
@@ -67,7 +67,7 @@ export function VersionBar() {
       {view.compare && mode === "text" && versionText !== null && (
         <button
           type="button"
-          className="nxdv-button"
+          className="ndv-button"
           aria-pressed={diffOn}
           disabled={tooLarge}
           data-tooltip={tooLarge ? t("diffTooLarge") : undefined}
@@ -77,14 +77,14 @@ export function VersionBar() {
         </button>
       )}
       {view.compare && diffOn && changes !== null && (
-        <span className="nxdv-version-bar-count" role="status">
+        <span className="ndv-version-bar-count" role="status">
           {t("diffChanges", { count: changes })}
         </span>
       )}
       {!view.compare && wide && comparable && (
         <button
           type="button"
-          className="nxdv-button"
+          className="ndv-button"
           onClick={() => show({ n: view.n, compare: true })}
         >
           {t("compare")}
@@ -93,7 +93,7 @@ export function VersionBar() {
       {versioning.canWrite && (
         <button
           type="button"
-          className="nxdv-button nxdv-button-primary"
+          className="ndv-button ndv-button-primary"
           onClick={() => store.setState({ restoreTarget: view.n, dialog: "restoreVersion" })}
         >
           {t("restore")}
@@ -102,7 +102,7 @@ export function VersionBar() {
       {versioning.canDelete && !locked && (
         <button
           type="button"
-          className="nxdv-button"
+          className="ndv-button"
           onClick={() => store.setState({ restoreTarget: view.n, dialog: "deleteVersion" })}
         >
           {t("delete")}

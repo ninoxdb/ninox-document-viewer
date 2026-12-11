@@ -81,7 +81,7 @@ test.describe("stamps", () => {
     const { download, bytes } = await viewer.download(() =>
       dialog.getByRole("button", { name: "Export", exact: true }).click(),
     );
-    expect(download.suggestedFilename()).toBe("nxdocviewer-stamps.json");
+    expect(download.suggestedFilename()).toBe("ninoxdocumentviewer-stamps.json");
     const json = new TextDecoder().decode(bytes);
     expect(json).toContain("EXPORTED STAMP");
 

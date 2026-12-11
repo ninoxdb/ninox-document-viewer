@@ -2,19 +2,19 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./assets.d.ts" />
 /**
- * NxDocViewer — browser-only PDF, image, DOCX, PPTX, XLSX and text viewer and editor.
+ * NinoxDocumentViewer — browser-only PDF, image, DOCX, PPTX, XLSX and text viewer and editor.
  *
- * React hosts render {@link NxDocViewer}; other frameworks use {@link mountViewer}.
+ * React hosts render {@link NinoxDocumentViewer}; other frameworks use {@link mountViewer}.
  */
-export { NxDocViewer } from "./components/NxDocViewer/NxDocViewer";
+export { NinoxDocumentViewer } from "./components/NinoxDocumentViewer/NinoxDocumentViewer";
 export type {
   DocumentInfo,
-  NxDocViewerHandle,
-  NxDocViewerProps,
+  NinoxDocumentViewerHandle,
+  NinoxDocumentViewerProps,
   VersionContent,
   VersionEntry,
   VersioningHost,
-} from "./components/NxDocViewer/NxDocViewer";
+} from "./components/NinoxDocumentViewer/NinoxDocumentViewer";
 export { mountViewer, type MountedViewer } from "./mount";
 export { parseXfdf, XfdfParseError, type XfdfImport } from "./lib/xfdf/parseXfdf";
 export { serializeXfdf } from "./lib/xfdf/serializeXfdf";

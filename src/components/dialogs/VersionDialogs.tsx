@@ -1,6 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import type { DocumentInfo, StampsReason } from "../NxDocViewer/NxDocViewer";
+import type { DocumentInfo, StampsReason } from "../NinoxDocumentViewer/NinoxDocumentViewer";
 import type { MessageKey } from "../../lib/i18n";
 import { useViewer, useViewerState } from "../context";
 import { formatSize, formatWhen } from "../../lib/format";
@@ -30,7 +30,7 @@ function CreateVersionForm() {
           toast(t("versionCreated", { n }), "success");
           void refreshVersions(store, versioning);
         } catch (error) {
-          console.error("NxDocViewer: the version could not be created", error);
+          console.error("NinoxDocumentViewer: the version could not be created", error);
           toast(t("versionCreateFailed"), "error");
         }
       }}
@@ -59,7 +59,7 @@ function UploadVersionForm({ file }: { file: File }) {
           store.setState({ versionView: null });
           void refreshVersions(store, versioning);
         } catch (error) {
-          console.error("NxDocViewer: the new version could not be uploaded", error);
+          console.error("NinoxDocumentViewer: the new version could not be uploaded", error);
           toast(t("uploadFailed"), "error");
         }
       }}
@@ -95,12 +95,12 @@ function CommentDialog({
       onClose={() => !busy && close()}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close} disabled={busy}>
+          <button type="button" className="ndv-button" onClick={close} disabled={busy}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => {
               setBusy(true);
               void run(comment.slice(0, MAX_COMMENT)).then(close);
@@ -156,7 +156,7 @@ function FlattenConfirm() {
       const bytes = await controller.hostExport("flatten");
       await onFlatten?.(bytes, { keepVersion: keep });
     } catch (error) {
-      console.error("NxDocViewer: the annotations could not be flattened", error);
+      console.error("NinoxDocumentViewer: the annotations could not be flattened", error);
       store.getState().toast(t("flattenFailed"), "error");
     }
     close();
@@ -169,7 +169,7 @@ function FlattenConfirm() {
       toast(t("currentVersionLocked"), "success");
       if (versioning) void refreshVersions(store, versioning);
     } catch (error) {
-      console.error("NxDocViewer: the current state could not be locked", error);
+      console.error("NinoxDocumentViewer: the current state could not be locked", error);
       toast(t("currentVersionLockFailed"), "error");
     }
     close();
@@ -183,13 +183,13 @@ function FlattenConfirm() {
         onClose={() => !busy && close()}
         footer={
           <>
-            <button type="button" className="nxdv-button" onClick={close} disabled={busy}>
+            <button type="button" className="ndv-button" onClick={close} disabled={busy}>
               {t("cancel")}
             </button>
             {canLock && (
               <button
                 type="button"
-                className="nxdv-button nxdv-button-primary"
+                className="ndv-button ndv-button-primary"
                 onClick={() => void lock()}
                 disabled={busy}
               >
@@ -211,12 +211,12 @@ function FlattenConfirm() {
       onClose={() => !busy && close()}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close} disabled={busy}>
+          <button type="button" className="ndv-button" onClick={close} disabled={busy}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => void run()}
             disabled={busy}
           >
@@ -230,7 +230,7 @@ function FlattenConfirm() {
         {kept ? t("flattenKeptAsVersion", { n: current?.n ?? "?" }) : t("flattenCannotUndo")}
       </p>
       {askKeep && (
-        <label className="nxdv-inline-check">
+        <label className="ndv-inline-check">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />{" "}
           {t("flattenKeepVersion")}
         </label>
@@ -284,13 +284,13 @@ export function StampsNotPermanentDialog({
       onClose={() => answer("close", true)}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={() => answer("close")}>
+          <button type="button" className="ndv-button" onClick={() => answer("close")}>
             {t("close")}
           </button>
           {prompt.canLock && (
             <button
               type="button"
-              className="nxdv-button nxdv-button-primary"
+              className="ndv-button ndv-button-primary"
               onClick={() => answer("lock")}
             >
               {t("lockThisVersion")}
@@ -305,7 +305,7 @@ export function StampsNotPermanentDialog({
       {prompt.canLock && (
         <>
           <p>{t("stampsLockHint")}</p>
-          <label className="nxdv-inline-check">
+          <label className="ndv-inline-check">
             <input
               type="checkbox"
               checked={remember}
@@ -352,7 +352,7 @@ export function RestoreVersionDialog() {
       void refreshVersions(store, versioning);
     } catch (error) {
       const verb = { delete: "deleted", lock: "locked", restore: "restored" }[kind];
-      console.error(`NxDocViewer: version ${k} could not be ${verb}`, error);
+      console.error(`NinoxDocumentViewer: version ${k} could not be ${verb}`, error);
       toast(
         kind === "delete"
           ? t("versionDeleteFailed", { n: k })
@@ -381,12 +381,12 @@ export function RestoreVersionDialog() {
       onClose={() => !busy && close()}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close} disabled={busy}>
+          <button type="button" className="ndv-button" onClick={close} disabled={busy}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             onClick={() => void run()}
             disabled={busy}
           >
@@ -465,7 +465,7 @@ function ProtectionRows() {
         <div>
           <dt>{t("infoPermissions")}</dt>
           <dd>
-            <ul className="nxdv-permission-list">
+            <ul className="ndv-permission-list">
               {PERMISSIONS.map(([key, flag]) => {
                 // pdf.js reports null when the file restricts nothing.
                 const allowed = !permissions || permissions.includes(flag);
@@ -507,7 +507,7 @@ function DocumentInfoContent() {
     load().then(
       (loaded) => !cancelled && setInfo(loaded),
       (error: unknown) => {
-        console.error("NxDocViewer: document information could not be loaded", error);
+        console.error("NinoxDocumentViewer: document information could not be loaded", error);
         if (!cancelled) setInfo("error");
       },
     );
@@ -546,7 +546,7 @@ function DocumentInfoContent() {
       ) : info === "error" ? (
         <p>{t("infoUnavailable")}</p>
       ) : (
-        <dl className="nxdv-info-list">
+        <dl className="ndv-info-list">
           {rows.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>

@@ -27,7 +27,7 @@ per-line measuring.
   disclosure button (`aria-expanded`, named after the heading) next to the heading. The collapsed sections live in
   component state; collapse/expand all act on every visible pane. Printing always prints everything expanded.
 - Line numbers are a persisted user setting (`textLineNumbers`, off by default).
-- Highlight colours stay the viewer's `--nx-code-*` CSS variables, so both themes and the AA contrast carry over.
+- Highlight colours stay the viewer's `--ndv-code-*` CSS variables, so both themes and the AA contrast carry over.
 - Tab is not bound in the editor, so keyboard users can leave it (no focus trap). The content element gets an explicit
   `tabindex="0"` so accessibility checkers see focusable content in the scroll container.
 - Split-view scroll sync takes line positions from CodeMirror (`lineBlockAt`) instead of DOM ranges. CodeMirror only

@@ -187,7 +187,7 @@ const slides = [
       { text: "Quarterly Widget Review", sizePt: 40, bold: true, color: "1F4E79" },
     ]) +
       textBox(3, "Subtitle", { x: 80, y: 160, width: 760, height: 200 }, [
-        { text: "Synthetic presentation for the NxDocViewer tests.", sizePt: 24 },
+        { text: "Synthetic presentation for the NinoxDocumentViewer tests.", sizePt: 24 },
         { text: "All names and figures are fictional.", sizePt: 18, color: "595959" },
       ]) +
       picture(4, { x: 900, y: 180, width: IMAGE_WIDTH, height: IMAGE_HEIGHT }, "rIdImage1"),
@@ -302,7 +302,7 @@ const rootRelsXml = relationships([
   ],
 ]);
 
-const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Synthetic PPTX fixture</dc:title><dc:creator>NxDocViewer fixture script</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
+const coreXml = `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Synthetic PPTX fixture</dc:title><dc:creator>NinoxDocumentViewer fixture script</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-01-01T00:00:00Z</dcterms:created></cp:coreProperties>`;
 
 async function main(): Promise<void> {
   const zip = new JSZip();

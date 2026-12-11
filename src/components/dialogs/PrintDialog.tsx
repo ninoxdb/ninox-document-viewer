@@ -50,22 +50,22 @@ export function PrintDialog() {
       onClose={close}
       footer={
         <>
-          <button type="button" className="nxdv-button" onClick={close}>
+          <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
           <button
             type="button"
-            className="nxdv-button nxdv-button-primary"
+            className="ndv-button ndv-button-primary"
             disabled={progress !== null}
             onClick={() => void run()}
           >
-            {progress ? <Loader2 size={16} className="nxdv-spin" /> : null} {progress ?? t("print")}
+            {progress ? <Loader2 size={16} className="ndv-spin" /> : null} {progress ?? t("print")}
           </button>
         </>
       }
     >
-      <div className="nxdv-form-grid">
-        <fieldset className="nxdv-fieldset">
+      <div className="ndv-form-grid">
+        <fieldset className="ndv-fieldset">
           <legend>{t("pageRange")}</legend>
           <Segmented
             label={t("pageRange")}
@@ -86,7 +86,7 @@ export function PrintDialog() {
             />
           )}
         </fieldset>
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("annotationsOutput")}</legend>
           <Segmented
             label={t("annotationsOutput")}
@@ -98,7 +98,7 @@ export function PrintDialog() {
             onChange={setAnnotations}
           />
         </fieldset>
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("orientation")}</legend>
           <Segmented
             label={t("orientation")}
@@ -111,7 +111,7 @@ export function PrintDialog() {
             onChange={setOrientation}
           />
         </fieldset>
-        <fieldset className="nxdv-fieldset">
+        <fieldset className="ndv-fieldset">
           <legend>{t("scaling")}</legend>
           <Segmented
             label={t("scaling")}
@@ -125,7 +125,7 @@ export function PrintDialog() {
         </fieldset>
       </div>
       {error && (
-        <p className="nxdv-error" role="alert">
+        <p className="ndv-error" role="alert">
           {error}
         </p>
       )}

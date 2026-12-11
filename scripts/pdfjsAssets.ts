@@ -16,7 +16,7 @@ const folders = ["cmaps", "standard_fonts", "wasm", "iccs"];
  */
 export function pdfjsAssets(): Plugin {
   return {
-    name: "nxdv-pdfjs-assets",
+    name: "ndv-pdfjs-assets",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const match = /\/pdfjs\/([a-z_]+)\/([^/?#]+)/.exec(req.url ?? "");

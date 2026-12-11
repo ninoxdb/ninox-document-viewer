@@ -112,7 +112,7 @@ describe("buildWorkbookHtml: pages", () => {
         print: { ...DEFAULT_PRINT, horizontalCentered: true, verticalCentered: true },
       }),
     );
-    const sheet = section.querySelector<HTMLElement>(".nxdv-xlsx-sheet");
+    const sheet = section.querySelector<HTMLElement>(".ndv-xlsx-sheet");
 
     expect(sheet?.style.transform).toBe("scale(0.51)");
     expect(sheet?.style.marginLeft).toBe("2.44pt");
@@ -129,8 +129,8 @@ describe("buildWorkbookHtml: pages", () => {
       }),
     );
 
-    expect(shown.querySelector("table")?.className).toBe("nxdv-xlsx-table nxdv-xlsx-view-grid");
-    expect(printed.querySelector("table")?.className).toBe("nxdv-xlsx-table nxdv-xlsx-print-grid");
+    expect(shown.querySelector("table")?.className).toBe("ndv-xlsx-table ndv-xlsx-view-grid");
+    expect(printed.querySelector("table")?.className).toBe("ndv-xlsx-table ndv-xlsx-print-grid");
   });
 
   it("sizes columns and rows", () => {
@@ -320,8 +320,8 @@ describe("buildWorkbookHtml: cells", () => {
     expect(merged.querySelector("div")?.getAttribute("style")).toBe("--h:30pt");
     expect(container.querySelectorAll("tr")[0].querySelectorAll("td")).toHaveLength(2);
     expect(container.querySelectorAll("tr")[1].querySelectorAll("td")).toHaveLength(1);
-    expect(result.css).toContain(".nxdv-xlsx-page .r2{border-right:0.75pt solid #00FF00}");
-    expect(result.css).toContain(".nxdv-xlsx-page .b3{border-bottom:0.75pt solid #00FF00}");
+    expect(result.css).toContain(".ndv-xlsx-page .r2{border-right:0.75pt solid #00FF00}");
+    expect(result.css).toContain(".ndv-xlsx-page .b3{border-bottom:0.75pt solid #00FF00}");
   });
 
   it("shows a merge that crosses a page break once, on the page with its first cell", () => {
@@ -392,10 +392,10 @@ describe("buildWorkbookHtml: stylesheet", () => {
     );
 
     expect(css).toContain(
-      '.nxdv-xlsx-page .x1{font-family:"Arial", "Noto Sans", Arial, sans-serif;font-size:14pt;font-weight:700;font-style:italic;text-decoration:underline line-through double;color:#123456;background-color:#ABCDEF;text-align:right;vertical-align:middle;white-space:pre-wrap;overflow-wrap:break-word;padding-right:16.5pt}',
+      '.ndv-xlsx-page .x1{font-family:"Arial", "Noto Sans", Arial, sans-serif;font-size:14pt;font-weight:700;font-style:italic;text-decoration:underline line-through double;color:#123456;background-color:#ABCDEF;text-align:right;vertical-align:middle;white-space:pre-wrap;overflow-wrap:break-word;padding-right:16.5pt}',
     );
     expect(css).toContain(
-      ".nxdv-xlsx-page .x2{text-decoration:underline;vertical-align:top;padding-left:9pt}",
+      ".ndv-xlsx-page .x2{text-decoration:underline;vertical-align:top;padding-left:9pt}",
     );
     expect(css).not.toContain(".x3");
     expect(css).not.toContain(".x0{");
@@ -406,7 +406,7 @@ describe("buildWorkbookHtml: stylesheet", () => {
 
     expect(css).toContain("table{border-collapse:collapse;table-layout:fixed;font-family:");
     expect(css).toContain(
-      ":where(.nxdv-xlsx-page .nxdv-xlsx-print-grid) td{border:0.5pt solid #bfbfbf}",
+      ":where(.ndv-xlsx-page .ndv-xlsx-print-grid) td{border:0.5pt solid #bfbfbf}",
     );
   });
 

@@ -35,13 +35,13 @@ export function RightSidebar() {
   const tab = tabs.some((item) => item.id === chosen) ? chosen : tabs[0].id;
   return (
     <aside
-      className="nxdv-right"
+      className="ndv-right"
       style={sidebarWidthStyle("right", width)}
       aria-label={t(tabs.find((x) => x.id === tab)!.label)}
     >
       {!isMobile && <ResizeHandle side="right" />}
-      <div className="nxdv-right-header">
-        <div className="nxdv-pill-tabs" role="tablist">
+      <div className="ndv-right-header">
+        <div className="ndv-pill-tabs" role="tablist">
           {tabs.map((item) => (
             <button
               key={item.id}
@@ -62,7 +62,7 @@ export function RightSidebar() {
           onClick={() => store.getState().setRightSidebar({ open: false })}
         />
       </div>
-      <div className="nxdv-panel-scroll" role="tabpanel">
+      <div className="ndv-panel-scroll" role="tabpanel">
         {tab === "style" && <StylePanel />}
         {tab === "comments" && <CommentsPanel />}
         {tab === "form" && <FormPanel />}

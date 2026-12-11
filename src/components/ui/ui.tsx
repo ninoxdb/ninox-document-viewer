@@ -5,7 +5,7 @@ import { ViewerContext } from "../context";
 /** The first 12 characters of a SHA-256 and a button that copies the full hash (sign-record SH5). */
 export function ShortHash({ hash, copyLabel }: { hash: string; copyLabel: string }) {
   return (
-    <span className="nxdv-hash">
+    <span className="ndv-hash">
       <code>{hash.slice(0, 12)}</code>
       <IconButton
         label={copyLabel}
@@ -43,7 +43,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`nxdv-btn${text ? " nxdv-btn-text" : ""}${className ? ` ${className}` : ""}`}
+      className={`ndv-btn${text ? " ndv-btn-text" : ""}${className ? ` ${className}` : ""}`}
       aria-label={text ? undefined : label}
       aria-pressed={pressed}
       data-tooltip={disabledReason ?? (text === label && !shortcut ? undefined : label)}
@@ -145,10 +145,10 @@ export function MenuButton({
   };
 
   return (
-    <div ref={rootRef} className={`nxdv-menu-button${className ? ` ${className}` : ""}`}>
+    <div ref={rootRef} className={`ndv-menu-button${className ? ` ${className}` : ""}`}>
       <button
         type="button"
-        className={`nxdv-btn${text ? " nxdv-btn-text" : ""}`}
+        className={`ndv-btn${text ? " ndv-btn-text" : ""}`}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open !== null}
@@ -169,20 +169,20 @@ export function MenuButton({
       {open && (
         <div
           id={menuId}
-          className={`nxdv-menu${align === "end" ? " nxdv-menu-end" : ""}`}
+          className={`ndv-menu${align === "end" ? " ndv-menu-end" : ""}`}
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
         >
           {items.map((item) => (
             <Fragment key={item.label}>
-              {item.separated && <div className="nxdv-menu-separator" role="separator" />}
+              {item.separated && <div className="ndv-menu-separator" role="separator" />}
               <button
                 type="button"
                 role={item.checked === undefined ? "menuitem" : "menuitemradio"}
                 aria-checked={item.checked}
                 tabIndex={-1}
-                className="nxdv-menu-item"
+                className="ndv-menu-item"
                 disabled={!!item.disabledReason}
                 data-tooltip={item.disabledReason}
                 onClick={() => {
@@ -246,7 +246,7 @@ export function FilterButton({
   return (
     <div
       ref={rootRef}
-      className="nxdv-menu-button"
+      className="ndv-menu-button"
       // Tab out; a click (relatedTarget null on non-focusable spots) is the pointerdown listener's.
       onBlur={(e) => {
         if (e.relatedTarget && !rootRef.current?.contains(e.relatedTarget)) setOpen(false);
@@ -254,7 +254,7 @@ export function FilterButton({
     >
       <button
         type="button"
-        className="nxdv-btn"
+        className="ndv-btn"
         aria-label={label}
         aria-pressed={pressed}
         aria-expanded={open}
@@ -268,7 +268,7 @@ export function FilterButton({
       {open && (
         <div
           id={popoverId}
-          className="nxdv-menu nxdv-filter-menu"
+          className="ndv-menu ndv-filter-menu"
           role="group"
           aria-label={label}
           onKeyDown={(e) => {
@@ -280,15 +280,15 @@ export function FilterButton({
           }}
         >
           {sections.map((section, i) => (
-            <div key={section.title ?? i} className="nxdv-filter-section">
-              {section.title && <p className="nxdv-panel-subtitle">{section.title}</p>}
-              <div className="nxdv-filter-actions">
-                <button type="button" className="nxdv-button" onClick={() => section.onChange([])}>
+            <div key={section.title ?? i} className="ndv-filter-section">
+              {section.title && <p className="ndv-panel-subtitle">{section.title}</p>}
+              <div className="ndv-filter-actions">
+                <button type="button" className="ndv-button" onClick={() => section.onChange([])}>
                   {selectAllLabel}
                 </button>
                 <button
                   type="button"
-                  className="nxdv-button"
+                  className="ndv-button"
                   onClick={() => section.onChange(section.items.map((item) => item.value))}
                 >
                   {deselectAllLabel}
@@ -297,7 +297,7 @@ export function FilterButton({
               {section.items.map((item) => {
                 const checked = !section.excluded.includes(item.value);
                 return (
-                  <label key={item.value} className="nxdv-menu-item">
+                  <label key={item.value} className="ndv-menu-item">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -352,7 +352,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`nxdv-dialog${wide ? " nxdv-dialog-wide" : ""}`}
+      className={`ndv-dialog${wide ? " ndv-dialog-wide" : ""}`}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
@@ -363,17 +363,17 @@ export function Dialog({
       }}
     >
       {open && (
-        <div className="nxdv-dialog-body">
-          <header className="nxdv-dialog-header">
+        <div className="ndv-dialog-body">
+          <header className="ndv-dialog-header">
             <h2 id={titleId}>{title}</h2>
             {closeButton && (
-              <button type="button" className="nxdv-btn" aria-label={closeLabel} onClick={onClose}>
+              <button type="button" className="ndv-btn" aria-label={closeLabel} onClick={onClose}>
                 ×
               </button>
             )}
           </header>
-          <div className="nxdv-dialog-content">{children}</div>
-          {footer && <footer className="nxdv-dialog-footer">{footer}</footer>}
+          <div className="ndv-dialog-content">{children}</div>
+          {footer && <footer className="ndv-dialog-footer">{footer}</footer>}
         </div>
       )}
     </dialog>
@@ -391,10 +391,10 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <label className="nxdv-field">
-      <span className="nxdv-field-label">{label}</span>
+    <label className="ndv-field">
+      <span className="ndv-field-label">{label}</span>
       {children}
-      {hint && <span className="nxdv-field-hint">{hint}</span>}
+      {hint && <span className="ndv-field-hint">{hint}</span>}
     </label>
   );
 }
@@ -413,7 +413,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="nxdv-segmented" role="radiogroup" aria-label={label}>
+    <div className="ndv-segmented" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -465,11 +465,11 @@ export function ColorPicker({
   noneLabel?: string;
 }) {
   return (
-    <div className="nxdv-color" role="group" aria-label={label}>
+    <div className="ndv-color" role="group" aria-label={label}>
       {allowNone && (
         <button
           type="button"
-          className="nxdv-swatch nxdv-swatch-none"
+          className="ndv-swatch ndv-swatch-none"
           aria-label={noneLabel}
           aria-pressed={value === null}
           data-tooltip={noneLabel}
@@ -480,7 +480,7 @@ export function ColorPicker({
         <button
           key={c}
           type="button"
-          className="nxdv-swatch"
+          className="ndv-swatch"
           style={{ background: c }}
           aria-label={c}
           aria-pressed={value?.toUpperCase() === c}
@@ -518,9 +518,9 @@ export function Slider({
   format?: (value: number) => string;
 }) {
   return (
-    <label className="nxdv-slider">
-      <span className="nxdv-field-label">{label}</span>
-      <span className="nxdv-slider-row">
+    <label className="ndv-slider">
+      <span className="ndv-field-label">{label}</span>
+      <span className="ndv-slider-row">
         <input
           type="range"
           min={min}

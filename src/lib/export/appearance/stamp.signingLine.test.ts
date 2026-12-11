@@ -38,7 +38,7 @@ import { textWidth } from "./text";
 
 type SignedStamp = StampAnnotation & { signingLine?: string };
 
-const LINE = "Signed with NxDocViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
+const LINE = "Signed with NinoxDocumentViewer | Anna Berg [u-anna] | 2026-03-04 05:06 UTC";
 const PNG_URL = `data:image/png;base64,${btoa(String.fromCharCode(...TINY_PNG))}`;
 const INK_COLOR = "#1D4ED8";
 
@@ -200,7 +200,7 @@ describe("signing line in the stamp appearance (SL4)", () => {
   });
 
   it("never draws more than two lines, even for a long name in a narrow box", async () => {
-    const long = `Signed with NxDocViewer | ${"W".repeat(60)} [user-${"9".repeat(20)}] | 2026-03-04 05:06 UTC`;
+    const long = `Signed with NinoxDocumentViewer | ${"W".repeat(60)} [user-${"9".repeat(20)}] | 2026-03-04 05:06 UTC`;
 
     const ops = await appearanceOps(signature(INK, { signingLine: long, rect: [0, 0, 60, 40] }));
 

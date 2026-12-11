@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { NxDocViewer, type VersioningHost } from "../components/NxDocViewer/NxDocViewer";
+import {
+  NinoxDocumentViewer,
+  type VersioningHost,
+} from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 
 const base = import.meta.env.BASE_URL;
 const samples = [
@@ -35,7 +38,7 @@ function parseUsers(raw: string | null): { id: string; name: string }[] | undefi
         typeof u?.id === "string" && typeof u?.name === "string",
     );
   } catch (error) {
-    console.warn("NxDocViewer demo: ignoring invalid users parameter", error);
+    console.warn("NinoxDocumentViewer demo: ignoring invalid users parameter", error);
     return undefined;
   }
 }
@@ -46,7 +49,7 @@ const fullscreenChanges: boolean[] = [];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <NxDocViewer
+    <NinoxDocumentViewer
       samples={samples}
       titleBar={titleBar}
       design={design}
@@ -63,12 +66,12 @@ createRoot(document.getElementById("root")!).render(
         params.get("pick") === "1"
           ? async (f) => {
               // eslint-disable-next-line no-console
-              console.log("NxDocViewer demo: picked", f.name, f.bytes.length);
+              console.log("NinoxDocumentViewer demo: picked", f.name, f.bytes.length);
             }
           : undefined
       }
       // End-to-end tests install a fake versioning host here before the app loads.
-      versioning={(window as { __nxdvVersioning?: VersioningHost }).__nxdvVersioning}
+      versioning={(window as { __ndvVersioning?: VersioningHost }).__ndvVersioning}
     />
   </StrictMode>,
 );

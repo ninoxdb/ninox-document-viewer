@@ -19,13 +19,13 @@ function isMultiplied(el: Element): boolean {
     const style = (node as HTMLElement | SVGElement).style;
     if (style?.mixBlendMode === "multiply") return true;
     if (/multiply/.test(node.getAttribute("class") ?? "")) return true;
-    if (node.classList.contains("nxdv-thumb-canvas")) return false;
+    if (node.classList.contains("ndv-thumb-canvas")) return false;
   }
   return false;
 }
 
 function inThumbnail(id: string): Element {
-  const thumb = document.querySelector(".nxdv-thumb-canvas");
+  const thumb = document.querySelector(".ndv-thumb-canvas");
   if (!thumb) throw new Error("No thumbnail rendered");
   const el = thumb.querySelector(`[data-annotation-id="${id}"]`);
   if (!el) throw new Error(`Annotation ${id} not drawn in the thumbnail`);

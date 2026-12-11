@@ -96,12 +96,12 @@ describe("renderMarkdown", () => {
 
     expect(html).toBe(
       "<p>intro</p>\n" +
-        '<section class="nxdv-md-section" data-section="0">\n' +
-        '<div class="nxdv-md-heading"><button type="button" class="nxdv-fold" data-section="0" aria-expanded="true" aria-label="A"></button><h1>A</h1></div>\n' +
+        '<section class="ndv-md-section" data-section="0">\n' +
+        '<div class="ndv-md-heading"><button type="button" class="ndv-fold" data-section="0" aria-expanded="true" aria-label="A"></button><h1>A</h1></div>\n' +
         "<p>text</p>\n" +
         "</section>\n" +
-        '<section class="nxdv-md-section" data-section="1">\n' +
-        '<div class="nxdv-md-heading"><button type="button" class="nxdv-fold" data-section="1" aria-expanded="true" aria-label="B"></button><h1>B</h1></div>\n' +
+        '<section class="ndv-md-section" data-section="1">\n' +
+        '<div class="ndv-md-heading"><button type="button" class="ndv-fold" data-section="1" aria-expanded="true" aria-label="B"></button><h1>B</h1></div>\n' +
         "</section>\n",
     );
   });
@@ -118,8 +118,8 @@ describe("renderMarkdown", () => {
   it("marks collapsed sections and their buttons", () => {
     const html = renderMarkdown("# A\n# B", { foldable: true, collapsed: new Set([1]) });
 
-    expect(html).toContain('<section class="nxdv-md-section" data-section="0">');
-    expect(html).toContain('<section class="nxdv-md-section" data-section="1" data-collapsed>');
+    expect(html).toContain('<section class="ndv-md-section" data-section="0">');
+    expect(html).toContain('<section class="ndv-md-section" data-section="1" data-collapsed>');
     expect(html).toContain('data-section="1" aria-expanded="false" aria-label="B"');
   });
 

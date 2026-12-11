@@ -57,7 +57,7 @@ export function AppearancePreview({
     rotation: 0,
   };
   return (
-    <svg className="nxdv-preview" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg className="ndv-preview" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <g transform={`matrix(1 0 0 -1 0 ${height})`}>
         <AnnotationShape annotation={fake} />
       </g>
@@ -106,7 +106,7 @@ export function LibraryTransfer({ kind }: { kind: LibraryKind }) {
     void import("../../lib/platform/browserPlatform.browser").then((m) =>
       m.browserPlatform.saveFile(
         serializeLibrary(kind, set),
-        `nxdocviewer-${kind}.json`,
+        `ninoxdocumentviewer-${kind}.json`,
         "application/json",
       ),
     );
@@ -114,7 +114,7 @@ export function LibraryTransfer({ kind }: { kind: LibraryKind }) {
   // Without save actions (the apps) the browser's file download and picker are not available.
   if (!allowSave) return null;
   return (
-    <div className="nxdv-library-transfer">
+    <div className="ndv-library-transfer">
       <IconButton
         label={t("importLibrary")}
         text={t("importLibrary")}
@@ -170,7 +170,7 @@ export function LibraryTransfer({ kind }: { kind: LibraryKind }) {
         }
       />
       {choice && (
-        <div className="nxdv-library-choice" role="group" aria-label={choice.label}>
+        <div className="ndv-library-choice" role="group" aria-label={choice.label}>
           <span>{choice.label}</span>
           {[
             ...choice.options,
@@ -179,7 +179,7 @@ export function LibraryTransfer({ kind }: { kind: LibraryKind }) {
             <button
               key={option.label}
               type="button"
-              className="nxdv-btn nxdv-btn-text"
+              className="ndv-btn ndv-btn-text"
               disabled={option.disabled}
               onClick={() => {
                 setChoice(null);
@@ -244,7 +244,7 @@ function DrawPad({
   };
 
   return (
-    <div className="nxdv-drawpad">
+    <div className="ndv-drawpad">
       <canvas
         ref={canvasRef}
         aria-label={t("drawHere")}
@@ -269,9 +269,9 @@ function DrawPad({
           onChange(strokes.current.map((s) => [...s]));
         }}
       />
-      <span className="nxdv-drawpad-line">{t("drawHere")}</span>
+      <span className="ndv-drawpad-line">{t("drawHere")}</span>
       <IconButton
-        className="nxdv-drawpad-clear"
+        className="ndv-drawpad-clear"
         label={t("clear")}
         icon={<Eraser size={16} />}
         onClick={() => {
@@ -465,16 +465,16 @@ function SignatureEditor() {
       footer={
         mode !== "saved" ? (
           <>
-            <label className="nxdv-inline-check">
+            <label className="ndv-inline-check">
               <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />{" "}
               {t("saveSignature")}
             </label>
-            <button type="button" className="nxdv-button" onClick={close}>
+            <button type="button" className="ndv-button" onClick={close}>
               {t("cancel")}
             </button>
             <button
               type="button"
-              className="nxdv-button nxdv-button-primary"
+              className="ndv-button ndv-button-primary"
               onClick={() => void create()}
             >
               {t("useSignature")}
@@ -497,14 +497,14 @@ function SignatureEditor() {
       {mode === "saved" && (
         <>
           {saved.length === 0 ? (
-            <p className="nxdv-empty">{t("noSavedSignatures")}</p>
+            <p className="ndv-empty">{t("noSavedSignatures")}</p>
           ) : (
-            <ul className="nxdv-library-grid">
+            <ul className="ndv-library-grid">
               {saved.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
-                    className="nxdv-library-item"
+                    className="ndv-library-item"
                     onClick={() => void place(item.appearance)}
                     // Named by its visible name; unnamed signatures fall back to the action.
                     aria-label={item.name ? undefined : t("useSignature")}
@@ -538,7 +538,7 @@ function SignatureEditor() {
       )}
       {signingLine && (
         <div>
-          <label className="nxdv-inline-check">
+          <label className="ndv-inline-check">
             <input
               type="checkbox"
               checked={addLine}
@@ -547,22 +547,22 @@ function SignatureEditor() {
             />{" "}
             {t("addSigningLine")}
           </label>
-          {addLine && <p className="nxdv-field-hint">{t("signingLineNote")}</p>}
+          {addLine && <p className="ndv-field-hint">{t("signingLineNote")}</p>}
         </div>
       )}
       {mode !== "saved" && (
-        <div className="nxdv-signature-editor">
-          <div className="nxdv-field-row">
+        <div className="ndv-signature-editor">
+          <div className="ndv-field-row">
             <Field label={t("signatureName")}>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder={author} />
             </Field>
             <Field label={t("color")}>
-              <span className="nxdv-color">
+              <span className="ndv-color">
                 {["#1F2A6B", "#111827", "#1D4ED8", "#B91C1C"].map((c) => (
                   <button
                     key={c}
                     type="button"
-                    className="nxdv-swatch"
+                    className="ndv-swatch"
                     style={{ background: c }}
                     aria-label={c}
                     data-tooltip={c}
@@ -577,13 +577,13 @@ function SignatureEditor() {
           {mode === "type" && (
             <>
               <input
-                className="nxdv-typed-input"
+                className="ndv-typed-input"
                 value={typed}
                 placeholder={t("typeYourName")}
                 aria-label={t("typeYourName")}
                 onChange={(e) => setTyped(e.target.value)}
               />
-              <div className="nxdv-typed-options" role="radiogroup" aria-label={t("font")}>
+              <div className="ndv-typed-options" role="radiogroup" aria-label={t("font")}>
                 {SCRIPT_FONTS.map((f) => (
                   <button
                     key={f}
@@ -600,7 +600,7 @@ function SignatureEditor() {
             </>
           )}
           {mode === "image" && (
-            <div className="nxdv-image-pick">
+            <div className="ndv-image-pick">
               <input
                 type="file"
                 accept="image/png,image/jpeg"
@@ -613,7 +613,10 @@ function SignatureEditor() {
                   downscaleImage(file).then(
                     (dataUrl) => (dataUrl ? setImage(dataUrl) : setImageError(t("imageTooLarge"))),
                     (error: unknown) => {
-                      console.error("NxDocViewer: signature image could not be read", error);
+                      console.error(
+                        "NinoxDocumentViewer: signature image could not be read",
+                        error,
+                      );
                       setImageError(t("errorTitle"));
                     },
                   );
@@ -621,7 +624,7 @@ function SignatureEditor() {
               />
               {image && <img src={image} alt="" />}
               {imageError && (
-                <p className="nxdv-error" role="alert">
+                <p className="ndv-error" role="alert">
                   {imageError}
                 </p>
               )}

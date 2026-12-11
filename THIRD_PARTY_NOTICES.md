@@ -1,6 +1,6 @@
 # Third-party software
 
-NxDocViewer ships the following open-source packages (production dependencies, resolved versions).
+NinoxDocumentViewer ships the following open-source packages (production dependencies, resolved versions).
 All licences permit use in closed-source commercial products. Apache-2.0 packages (pdf.js, docx-preview, pptx-renderer, ECharts)
 require their licence and NOTICE files to be passed on with distributions; OFL-1.1 fonts may be embedded and
 bundled but not sold on their own.
@@ -194,7 +194,7 @@ package is a fork maintained by Andrew Dillon that publishes no copyright notice
 the upstream project.
 
 `@pdf-lib/fontkit` ships a prebuilt `dist/fontkit.es.js` in which rollup inlined its devDependencies. Their code is in
-`nxdocviewer.js` although none of them is a dependency of this package; they are not in the tables above. Checked with
+`ninoxdocumentviewer.js` although none of them is a dependency of this package; they are not in the tables above. Checked with
 the source map of the build (2026-12-11): at least part of each of them is in the build. The versions are the ranges
 the fork declares, not the versions it built with.
 

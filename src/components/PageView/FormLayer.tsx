@@ -120,7 +120,7 @@ export function FormLayer({ page, scale }: { page: PageRef; scale: number }) {
   };
 
   return (
-    <div className="nxdv-form-layer" data-design={design || undefined}>
+    <div className="ndv-form-layer" data-design={design || undefined}>
       {widgets.map((w) => {
         const box = pdfRectToPageSpace(page, scale, w.rect);
         const style: React.CSSProperties = {
@@ -142,7 +142,7 @@ export function FormLayer({ page, scale }: { page: PageRef; scale: number }) {
           return (
             <div
               key={w.id}
-              className="nxdv-widget nxdv-widget-design"
+              className="ndv-widget ndv-widget-design"
               data-selected={selected || undefined}
               data-type={w.type}
               style={style}
@@ -166,10 +166,10 @@ export function FormLayer({ page, scale }: { page: PageRef; scale: number }) {
               onPointerMove={onDesignPointerMove}
               onPointerUp={onDesignPointerUp}
             >
-              <span className="nxdv-widget-label">{w.type === "label" ? w.text : w.name}</span>
+              <span className="ndv-widget-label">{w.type === "label" ? w.text : w.name}</span>
               {selected && units.length === 1 && (
                 <span
-                  className="nxdv-widget-resize"
+                  className="ndv-widget-resize"
                   data-handle="se"
                   onPointerDown={(e) => onDesignPointerDown(e, w, "resize")}
                   onPointerMove={onDesignPointerMove}
@@ -182,7 +182,7 @@ export function FormLayer({ page, scale }: { page: PageRef; scale: number }) {
         if (w.type === "label") {
           // FD3: fixed text, not focusable, not editable, not a tab stop.
           return (
-            <div key={w.id} className="nxdv-label-field" style={style}>
+            <div key={w.id} className="ndv-label-field" style={style}>
               {w.text}
             </div>
           );
@@ -239,7 +239,7 @@ function FieldInput({
   const locked = w.readOnly || viewerReadOnly;
   const onChange = locked ? () => undefined : change;
   const common = {
-    className: "nxdv-widget",
+    className: "ndv-widget",
     style,
     required: w.required,
     "aria-disabled": locked || undefined,
@@ -283,7 +283,7 @@ function FieldInput({
         <input
           {...common}
           type="radio"
-          name={`nxdv-${w.name}`}
+          name={`ndv-${w.name}`}
           checked={value === w.exportValue}
           onChange={() => onChange(w.exportValue)}
         />
@@ -336,7 +336,7 @@ function FieldInput({
         <button
           {...common}
           type="button"
-          className="nxdv-widget nxdv-sign-field"
+          className="ndv-widget ndv-sign-field"
           onClick={locked ? undefined : onSign}
         >
           ✍ {signLabel}
@@ -383,7 +383,7 @@ function EditableCombo({
     return () => document.removeEventListener("pointerdown", onPointerDown, true);
   }, [open]);
 
-  // `.nxdv-page` clips (overflow: hidden): choose the side that fits the whole list. offset*
+  // `.ndv-page` clips (overflow: hidden): choose the side that fits the whole list. offset*
   // values are in the form layer's own (unrotated) axes, so this holds on rotated pages.
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -434,7 +434,7 @@ function EditableCombo({
   return (
     <div
       ref={rootRef}
-      className="nxdv-combo"
+      className="ndv-combo"
       style={{ left, top, width, height }}
       // Tab out; a click (relatedTarget null on non-focusable spots) is the pointerdown listener's.
       onBlur={(e) => {
@@ -455,7 +455,7 @@ function EditableCombo({
       />
       <button
         type="button"
-        className="nxdv-combo-toggle"
+        className="ndv-combo-toggle"
         aria-label={t("showOptions")}
         tabIndex={-1}
         disabled={locked}
@@ -471,7 +471,7 @@ function EditableCombo({
           ref={listRef}
           id={listId}
           role="listbox"
-          className="nxdv-combo-list"
+          className="ndv-combo-list"
           data-above={place.above || undefined}
           style={{ maxHeight: place.maxHeight }}
         >

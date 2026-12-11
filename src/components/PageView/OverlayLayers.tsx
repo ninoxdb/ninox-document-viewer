@@ -69,7 +69,7 @@ export function LinkLayer({ page, scale }: { page: PageRef; scale: number }) {
   if (links.length === 0 || tool !== "select" || !doc) return null;
   const sourceKey = page.source.kind === "pdf" ? page.source.sourceKey : "";
   return (
-    <div className="nxdv-link-layer">
+    <div className="ndv-link-layer">
       {links.map((link, i) => {
         const box = pdfRectToPageSpace(page, scale, link.rect);
         const style = { left: box.left, top: box.top, width: box.width, height: box.height };
@@ -179,7 +179,7 @@ export function SearchLayer({
 
   if (boxes.length === 0) return null;
   return (
-    <div className="nxdv-search-layer" aria-hidden="true">
+    <div className="ndv-search-layer" aria-hidden="true">
       {boxes.map(({ box, active }, i) => (
         <span
           key={i}

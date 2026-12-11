@@ -440,7 +440,7 @@ describe("buildPdf", () => {
     const doc = await PDFDocument.load(result.bytes, { updateMetadata: false });
     expect(doc.getTitle()).toBe("Quarterly report");
     expect(doc.getAuthor()).toBe("Jane Example");
-    expect(doc.getProducer()).toBe("NxDocViewer");
+    expect(doc.getProducer()).toBe("NinoxDocumentViewer");
   });
 
   it.each([

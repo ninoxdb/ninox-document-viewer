@@ -77,7 +77,7 @@ async function seed(viewer: RenderedViewer, list: Annotation[]) {
 }
 
 const panel = () => {
-  const el = document.querySelector<HTMLElement>(".nxdv-comments-panel");
+  const el = document.querySelector<HTMLElement>(".ndv-comments-panel");
   if (!el) throw new Error("Comments panel not rendered");
   return el;
 };
@@ -88,7 +88,7 @@ function expandAll() {
 
 /** Comment texts of the listed cards, in list order. */
 function listed(): string[] {
-  return [...panel().querySelectorAll<HTMLElement>(".nxdv-comment-list > li")].map(
+  return [...panel().querySelectorAll<HTMLElement>(".ndv-comment-list > li")].map(
     (li) => within(li).getByRole<HTMLTextAreaElement>("textbox", { name: "Add a comment…" }).value,
   );
 }

@@ -22,7 +22,7 @@ function LayerList({
   const { store } = useViewer();
   const overrides = useViewerState((s) => selectDoc(s)?.layerVisibility[source.sourceKey]);
   return (
-    <ul className="nxdv-tree">
+    <ul className="ndv-tree">
       {nodes.map((node, i) => {
         if (node.kind === "label") {
           // pdf.js collects layers the file's order leaves out under an unnamed label.
@@ -35,7 +35,7 @@ function LayerList({
           }
           return (
             <li key={i}>
-              <div className="nxdv-layer-label" style={{ paddingInlineStart: depth * 14 }}>
+              <div className="ndv-layer-label" style={{ paddingInlineStart: depth * 14 }}>
                 {node.name}
               </div>
               <LayerList source={source} nodes={node.children} depth={depth + 1} />
@@ -46,7 +46,7 @@ function LayerList({
         if (!group) return null;
         return (
           <li key={node.id}>
-            <label className="nxdv-layer" style={{ paddingInlineStart: depth * 14 + 4 }}>
+            <label className="ndv-layer" style={{ paddingInlineStart: depth * 14 + 4 }}>
               <input
                 type="checkbox"
                 checked={isLayerVisible(group, overrides)}
@@ -76,7 +76,7 @@ export function LayersPanel() {
   const shown = layers.filter((l) =>
     doc?.pages.some((p) => p.source.kind === "pdf" && p.source.sourceKey === l.sourceKey),
   );
-  if (shown.length === 0) return <p className="nxdv-empty">{t("noLayers")}</p>;
+  if (shown.length === 0) return <p className="ndv-empty">{t("noLayers")}</p>;
   const setAll = (visible: boolean) =>
     store
       .getState()
@@ -95,7 +95,7 @@ export function LayersPanel() {
       );
   return (
     <div>
-      <div className="nxdv-panel-toolbar">
+      <div className="ndv-panel-toolbar">
         <IconButton
           label={t("showAllLayers")}
           text={t("showAllLayers")}
@@ -111,7 +111,7 @@ export function LayersPanel() {
       </div>
       {shown.map((source) => (
         <section key={source.sourceKey} aria-label={source.fileName}>
-          {shown.length > 1 && <h3 className="nxdv-panel-heading">{source.fileName}</h3>}
+          {shown.length > 1 && <h3 className="ndv-panel-heading">{source.fileName}</h3>}
           <LayerList source={source} nodes={source.tree} depth={0} />
         </section>
       ))}

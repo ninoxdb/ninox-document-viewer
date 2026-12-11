@@ -47,8 +47,8 @@ function WidgetProperties({ widget: w }: { widget: FormWidget }) {
 
   return (
     // Field edits are structural changes (D-6); a disabled fieldset disables every control in it.
-    <fieldset className="nxdv-form-props" disabled={blocked !== undefined} data-tooltip={blocked}>
-      <p className="nxdv-panel-subtitle">{t(toolLabel(`field-${w.type}`))}</p>
+    <fieldset className="ndv-form-props" disabled={blocked !== undefined} data-tooltip={blocked}>
+      <p className="ndv-panel-subtitle">{t(toolLabel(`field-${w.type}`))}</p>
       {isLabel && (
         <Field label={t("labelText")}>
           <input
@@ -162,7 +162,7 @@ function WidgetProperties({ widget: w }: { widget: FormWidget }) {
               onKeyDown={(e) => e.stopPropagation()}
             />
           </Field>
-          <div className="nxdv-checks">
+          <div className="ndv-checks">
             <label>
               <input
                 type="checkbox"
@@ -267,7 +267,7 @@ function WidgetProperties({ widget: w }: { widget: FormWidget }) {
           </Field>
         </>
       )}
-      <div className="nxdv-panel-actions">
+      <div className="ndv-panel-actions">
         <IconButton
           label={t("delete")}
           text={t("delete")}
@@ -299,10 +299,10 @@ function MultiProperties({ ids }: { ids: string[] }) {
   const design = useViewerState((s) => s.formDesign);
   const state = store.getState;
   return (
-    <fieldset className="nxdv-form-props" disabled={blocked !== undefined} data-tooltip={blocked}>
-      <p className="nxdv-panel-subtitle">{t("fieldsSelected", { count: ids.length })}</p>
+    <fieldset className="ndv-form-props" disabled={blocked !== undefined} data-tooltip={blocked}>
+      <p className="ndv-panel-subtitle">{t("fieldsSelected", { count: ids.length })}</p>
       {design && (
-        <div className="nxdv-panel-actions" role="toolbar" aria-label={t("align")}>
+        <div className="ndv-panel-actions" role="toolbar" aria-label={t("align")}>
           {ALIGNMENTS.map(([how, label, Icon]) => (
             <IconButton
               key={how}
@@ -314,7 +314,7 @@ function MultiProperties({ ids }: { ids: string[] }) {
           ))}
         </div>
       )}
-      <div className="nxdv-panel-actions">
+      <div className="ndv-panel-actions">
         <IconButton
           label={t("delete")}
           text={t("delete")}
@@ -355,8 +355,8 @@ export function FormPanel() {
   const setFilters = (patch: Partial<typeof filters>) =>
     store.setState({ listFilters: { ...store.getState().listFilters, ...patch } });
   return (
-    <div className="nxdv-form-panel">
-      <label className="nxdv-switch">
+    <div className="ndv-form-panel">
+      <label className="ndv-switch">
         <input
           type="checkbox"
           checked={design}
@@ -369,11 +369,11 @@ export function FormPanel() {
       ) : selected ? (
         <WidgetProperties key={selected.id} widget={selected} />
       ) : doc.fields.length === 0 ? (
-        <p className="nxdv-empty">{t("noFields")}</p>
+        <p className="ndv-empty">{t("noFields")}</p>
       ) : (
         <>
-          <h3 className="nxdv-panel-heading">{t("fieldsInDocument")}</h3>
-          <div className="nxdv-list-filter">
+          <h3 className="ndv-panel-heading">{t("fieldsInDocument")}</h3>
+          <div className="ndv-list-filter">
             <input
               type="text"
               aria-label={t("searchFields")}
@@ -399,16 +399,16 @@ export function FormPanel() {
             />
           </div>
           {listed.length === 0 ? (
-            <p className="nxdv-empty">{t("noMatchingFields")}</p>
+            <p className="ndv-empty">{t("noMatchingFields")}</p>
           ) : (
-            <ul className="nxdv-list">
+            <ul className="ndv-list">
               {listed.map((w) => {
                 const index = doc.pages.findIndex((p) => p.id === w.pageId);
                 return (
-                  <li key={w.id} className="nxdv-list-item">
+                  <li key={w.id} className="ndv-list-item">
                     <button
                       type="button"
-                      className="nxdv-list-label"
+                      className="ndv-list-label"
                       onClick={() => {
                         store.setState({
                           formDesign: true,

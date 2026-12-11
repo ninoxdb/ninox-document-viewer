@@ -2,7 +2,7 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import { pushHistory, redoHistory, undoHistory, type History } from "../lib/history";
 import type { ViewerIdentity } from "../lib/annotations/ownership";
 import type { StampAppearance, DocumentModel } from "../lib/model/types";
-import type { VersionEntry } from "../components/NxDocViewer/NxDocViewer";
+import type { VersionEntry } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import type { ViewerController } from "./controller.browser";
 import type { SourceLayers } from "../lib/pdf/layers";
 import type { SearchMatch, SearchOptions } from "../lib/search";

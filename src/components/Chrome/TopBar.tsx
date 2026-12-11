@@ -17,7 +17,7 @@ import { CloseButton, FullscreenButton, InfoButton, SaveButton } from "./MainMen
 
 /** Neutral document mark. */
 function Logo() {
-  return <FileText className="nxdv-logo" aria-hidden="true" />;
+  return <FileText className="ndv-logo" aria-hidden="true" />;
 }
 
 /** Title bar with file name and document-level actions. */
@@ -39,8 +39,8 @@ export function TopBar() {
   const state = store.getState;
 
   return (
-    <header className="nxdv-topbar">
-      <div className="nxdv-topbar-start">
+    <header className="ndv-topbar">
+      <div className="ndv-topbar-start">
         {hasDoc && (
           <IconButton
             label={t("toggleLeftSidebar")}
@@ -51,14 +51,14 @@ export function TopBar() {
         )}
         <SaveButton />
         <Logo />
-        <div className="nxdv-title">
-          <span className="nxdv-app-name">{appName ?? t("appName")}</span>
+        <div className="ndv-title">
+          <span className="ndv-app-name">{appName ?? t("appName")}</span>
           {fileName && (
-            <span className="nxdv-file-name" data-tooltip={fileName} data-tooltip-overflow>
+            <span className="ndv-file-name" data-tooltip={fileName} data-tooltip-overflow>
               {fileName}
               {dirty && (
                 <span
-                  className="nxdv-dirty"
+                  className="ndv-dirty"
                   role="img"
                   aria-label={t("unsaved")}
                   data-tooltip={t("unsaved")}
@@ -68,7 +68,7 @@ export function TopBar() {
           )}
         </div>
       </div>
-      <div className="nxdv-topbar-end">
+      <div className="ndv-topbar-end">
         {hasDoc && (
           <IconButton
             label={t("search")}
@@ -109,7 +109,7 @@ export function TopBar() {
         />
         {mode !== null && allowSave && (
           <IconButton
-            className="nxdv-btn-primary"
+            className="ndv-btn-primary"
             label={t("saveAs")}
             shortcut={saveShown ? "Ctrl+Shift+S" : "Ctrl+S"}
             text={saveShown ? t("saveAs") : t("save")}
