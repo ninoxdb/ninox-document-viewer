@@ -41,7 +41,7 @@ npm version, not of the version we ship. _Maintained_:
 | @codemirror/language         | 6.13.1       | MIT                                                | https://github.com/codemirror/language                  | Yes            | 2026-10-07   |
 | @codemirror/legacy-modes     | 6.5.5        | MIT                                                | https://github.com/codemirror/legacy-modes              | Yes            | 2026-10-07   |
 | @codemirror/merge            | 6.12.3       | MIT                                                | https://github.com/codemirror/merge                     | Yes            | 2026-10-19   |
-| @codemirror/lint             | 6.9.7        | MIT                                                | https://github.com/codemirror/lint                      | Yes            | 2026-06-09   |
+| @codemirror/lint             | 6.9.8        | MIT                                                | https://github.com/codemirror/lint                      | Yes            | 2026-06-09   |
 | @codemirror/state            | 6.7.6        | MIT                                                | https://github.com/codemirror/state                     | Yes            | 2026-09-22   |
 | @codemirror/streamparser     | 6.0.0        | MIT                                                | https://github.com/codemirror/streamparser              | Yes            | 2026-10-07   |
 | @codemirror/view             | 6.43.15      | MIT                                                | https://github.com/codemirror/view                      | Yes            | 2026-10-19   |
@@ -54,7 +54,7 @@ npm version, not of the version we ship. _Maintained_:
 | @fontsource/noto-sans        | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-sans                  | Yes            | 2026-07-19   |
 | @fontsource/noto-sans-mono   | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-sans-mono             | Yes            | 2026-07-19   |
 | @fontsource/noto-serif       | 5.3.0        | OFL-1.1                                            | https://fontsource.org/fonts/noto-serif                 | Yes            | 2026-07-19   |
-| @lezer/common                | 1.5.4        | MIT                                                | https://github.com/lezer-parser/common                  | Yes            | 2026-10-22   |
+| @lezer/common                | 1.5.5        | MIT                                                | https://github.com/lezer-parser/common                  | Yes            | 2026-10-22   |
 | @lezer/css                   | 1.3.9        | MIT                                                | https://github.com/lezer-parser/css                     | Yes            | 2026-10-07   |
 | @lezer/go                    | 1.0.1        | MIT                                                | https://github.com/lezer-parser/go#readme               | Yes            | 2025-05-12   |
 | @lezer/highlight             | 1.2.5        | MIT                                                | https://github.com/lezer-parser/highlight               | Yes            | 2026-09-28   |
@@ -62,7 +62,7 @@ npm version, not of the version we ship. _Maintained_:
 | @lezer/java                  | 1.1.5        | MIT                                                | https://github.com/lezer-parser/java                    | Yes            | 2026-10-07   |
 | @lezer/javascript            | 1.5.6        | MIT                                                | https://github.com/lezer-parser/javascript              | Yes            | 2026-10-01   |
 | @lezer/json                  | 1.0.3        | MIT                                                | https://github.com/lezer-parser/json#readme             | Yes            | 2024-12-29   |
-| @lezer/lr                    | 1.4.11       | MIT                                                | https://github.com/lezer-parser/lr                      | Yes            | 2026-10-07   |
+| @lezer/lr                    | 1.4.12       | MIT                                                | https://github.com/lezer-parser/lr                      | Yes            | 2026-10-07   |
 | @lezer/markdown              | 1.8.1        | MIT                                                | https://github.com/lezer-parser/markdown                | Yes            | 2026-10-19   |
 | @lezer/php                   | 1.0.6        | MIT                                                | https://github.com/lezer-parser/php                     | Yes            | 2026-08-31   |
 | @lezer/python                | 1.1.19       | MIT                                                | https://github.com/lezer-parser/python                  | Yes            | 2026-05-28   |
@@ -75,12 +75,12 @@ npm version, not of the version we ship. _Maintained_:
 | @types/stats.js              | 0.17.4       | MIT                                                | https://github.com/DefinitelyTyped/DefinitelyTyped      | Yes            | 2025-05-05   |
 | @types/three                 | 0.186.0      | MIT                                                | https://github.com/DefinitelyTyped/DefinitelyTyped      | Yes            | 2026-09-11   |
 | @types/webxr                 | 0.5.24       | MIT                                                | https://github.com/DefinitelyTyped/DefinitelyTyped      | Yes            | 2025-09-29   |
-| argparse                     | 3.0.3        | PSF-2.0                                            | https://github.com/nodeca/argparse#readme               | Yes            | 2026-10-15   |
+| argparse                     | 3.0.4        | PSF-2.0                                            | https://github.com/nodeca/argparse#readme               | Yes            | 2026-10-15   |
 | core-util-is                 | 1.0.3        | MIT                                                | https://github.com/isaacs/core-util-is#readme           | Low activity   | 2021-08-31   |
 | crelt                        | 1.0.7        | MIT                                                | https://code.haverbeke.berlin/marijn/crelt              | Yes            | 2026-06-27   |
 | culori                       | 4.0.2        | MIT                                                | https://github.com/Evercoder/culori#readme              | Yes            | 2025-06-27   |
 | docx-preview                 | 0.4.1        | Apache-2.0                                         | https://github.com/VolodymyrBaydalka/docxjs#readme      | Yes            | 2026-09-21   |
-| dxf-viewer                   | 1.0.50       | MPL-2.0                                            | https://github.com/vagran/dxf-viewer#readme             | Yes            | 2026-10-17   |
+| dxf-viewer                   | 1.0.51       | MPL-2.0                                            | https://github.com/vagran/dxf-viewer#readme             | Yes            | 2026-10-17   |
 | earcut                       | 3.2.4        | ISC                                                | https://github.com/mapbox/earcut#readme                 | Yes            | 2026-09-28   |
 | echarts                      | 6.1.0        | Apache-2.0                                         | https://echarts.apache.org                              | Yes            | 2026-05-19   |
 | entities                     | 8.1.0        | BSD-2-Clause                                       | https://github.com/fb55/entities#readme                 | Yes            | 2026-09-07   |
@@ -94,15 +94,15 @@ npm version, not of the version we ship. _Maintained_:
 | lie                          | 3.3.0        | MIT                                                | https://github.com/calvinmetcalf/lie#readme             | No             | 2018-03-06   |
 | linkify-it                   | 6.1.0        | MIT                                                | https://github.com/markdown-it/linkify-it#readme        | Yes            | 2026-07-22   |
 | loglevel                     | 1.9.2        | MIT                                                | https://github.com/pimterry/loglevel                    | Yes            | 2024-09-06   |
-| lucide-react                 | 1.61.0       | ISC                                                | https://lucide.dev                                      | Yes            | 2026-10-21   |
+| lucide-react                 | 1.73.0       | ISC                                                | https://lucide.dev                                      | Yes            | 2026-10-21   |
 | markdown-it                  | 15.0.3       | MIT                                                | https://github.com/markdown-it/markdown-it#readme       | Yes            | 2026-10-16   |
 | mdurl                        | 2.1.0        | MIT                                                | https://github.com/markdown-it/mdurl#readme             | Yes            | 2026-07-22   |
 | meshoptimizer                | 1.1.1        | MIT                                                | https://github.com/zeux/meshoptimizer                   | Yes            | 2026-09-25   |
-| mtx-decompressor             | 1.8.0        | MPL-2.0                                            | https://github.com/ChristopherVR/mtx-decompressor       | Yes            | 2026-09-27   |
+| mtx-decompressor             | 1.9.0        | MPL-2.0                                            | https://github.com/ChristopherVR/mtx-decompressor       | Yes            | 2026-09-27   |
 | node-html-better-parser      | 1.5.9        | MIT                                                | https://github.com/Sharcoux/node-html-parser            | Yes            | 2026-07-29   |
 | opentype.js                  | 1.3.4        | MIT                                                | https://github.com/opentypejs/opentype.js#readme        | Yes, old major | 2026-05-06   |
 | pako                         | 1.0.11       | (MIT AND Zlib)                                     | https://github.com/nodeca/pako                          | Yes, old major | 2026-09-12   |
-| pdfjs-dist                   | 6.4.299      | Apache-2.0                                         | https://mozilla.github.io/pdf.js/                       | Yes            | 2026-10-03   |
+| pdfjs-dist                   | 6.5.438      | Apache-2.0                                         | https://mozilla.github.io/pdf.js/                       | Yes            | 2026-10-03   |
 | process-nextick-args         | 2.0.1        | MIT                                                | https://github.com/calvinmetcalf/process-nextick-args   | No             | 2019-06-19   |
 | punycode.js                  | 2.3.1        | MIT                                                | https://mths.be/punycode                                | Low activity   | 2023-10-30   |
 | react                        | 19.3.1       | MIT                                                | https://react.dev/                                      | Yes            | 2026-10-14   |
@@ -123,7 +123,7 @@ npm version, not of the version we ship. _Maintained_:
 | w3c-keyname                  | 2.2.8        | MIT                                                | https://github.com/marijnh/w3c-keyname#readme           | Low activity   | 2023-06-07   |
 | zod                          | 4.6.7        | MIT                                                | https://zod.dev                                         | Yes            | 2026-10-12   |
 | zrender                      | 6.1.0        | BSD-3-Clause                                       | https://github.com/ecomfe/zrender#readme                | Yes            | 2026-05-04   |
-| zustand                      | 5.0.15       | MIT                                                | https://github.com/pmndrs/zustand                       | Yes            | 2026-10-22   |
+| zustand                      | 5.1.0        | MIT                                                | https://github.com/pmndrs/zustand                       | Yes            | 2026-10-22   |
 
 Three packages are forks published under a different npm name. The table rates the fork we ship, not the original
 project:

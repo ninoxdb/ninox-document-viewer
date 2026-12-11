@@ -10,6 +10,12 @@ All notable changes to this project are documented here. The format follows
 
 - `allowPrint` prop (default `true`). `allowPrint={false}` hides the Print button and menu item, makes Ctrl/Cmd+P show "Printing is not allowed in this document", disables PNG/JPEG export and prints only that notice via `@media print`, in every document mode. It is a UI control, not a security boundary: the browser menu, screenshots and PDF export (`allowSave`) remain host concerns.
 
+### Changed
+
+- The package is licensed under MIT (copyright Ninox Software GmbH). `LICENSE` is included in the package.
+- The package is published with public access. Releases use npm trusted publishing with provenance instead of a token.
+- Contributions need a DCO sign-off (`git commit -s`), checked on every pull request.
+
 ## [0.2.5] - 2026-12-09
 
 ### Fixed

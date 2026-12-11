@@ -2,10 +2,10 @@
   "name": "@ninox/nx-document-viewer",
   "description": "Browser-only viewer and editor for PDF, images, DOCX, PPTX, XLSX, DXF and text files.",
   "version": "0.2.5",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
-    "access": "restricted"
+    "access": "public"
   },
   "repository": {
     "type": "git",
@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && npm run build:lib",
-    "build:lib": "vite build --mode lib && vite build --mode node && tsc -p tsconfig.lib.json",
+    "build:lib": "vite build --mode lib && vite build --mode node && tsc -p tsconfig.lib.json && node scripts/third-party-licenses.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
@@ -123,6 +123,7 @@
     "./style.css": "./dist/lib/nxdocviewer.css"
   },
   "files": [
+    "LICENSE",
     "dist/lib",
     "dist/types",
     "THIRD_PARTY_NOTICES.md"

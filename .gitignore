@@ -9,3 +9,4 @@ test-results/
 .tools/
 public/samples/
 tests/fixtures/generated/
+_site/
