@@ -19,9 +19,30 @@ function locate(name, fromDir) {
   }
 }
 
+// Packages that ship no licence file: the text of the upstream licence, so it still travels with the package.
+// @pdf-lib/fontkit is a fork of foliojs/fontkit (MIT); the copyright line is the one of that project's LICENSE file.
+const MIT = (holder) => `MIT License
+
+Copyright (c) ${holder}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
+const FALLBACK_TEXT = { "@pdf-lib/fontkit": MIT("2014-present Devon Govett") };
+
 function licenseFiles(dir) {
   const files = [];
-  for (const sub of ["", "licenses", "standard_fonts"]) {
+  // cmaps, standard_fonts, wasm and iccs are the pdf.js runtime assets that scripts/pdfjsAssets.ts copies into the package.
+  for (const sub of ["", "licenses", "cmaps", "standard_fonts", "wasm", "iccs"]) {
     const base = join(dir, sub);
     if (!existsSync(base)) continue;
     for (const f of readdirSync(base)) {
@@ -52,11 +73,21 @@ for (const [dir, pkg] of [...seen].sort((a, b) => a[1].name.localeCompare(b[1].n
     ? files
         .map((f) => `\n--- ${f.slice(dir.length + 1)}\n${readFileSync(f, "utf8").trim()}\n`)
         .join("")
-    : "\n(no licence file in the package; see the licence field above)\n";
+    : FALLBACK_TEXT[pkg.name]
+      ? `\n--- (no licence file in the package; text of the upstream licence)\n${FALLBACK_TEXT[pkg.name]}\n`
+      : "\n(no licence file in the package; see the licence field above)\n";
 }
 
 // Self-check: the packages whose licences demand a notice must be in the file with their text.
-for (const must of ["pdfjs-dist@", "echarts@", "@aiden0z/pptx-renderer@", "Apache License"]) {
+for (const must of [
+  "pdfjs-dist@",
+  "echarts@",
+  "@aiden0z/pptx-renderer@",
+  "Apache License",
+  "wasm/LICENSE_OPENJPEG",
+  "cmaps/LICENSE",
+  "Copyright (c) 2014-present Devon Govett",
+]) {
   if (!text.includes(must)) throw new Error(`third-party licences: missing "${must}"`);
 }
 mkdirSync(dirname(out), { recursive: true });
