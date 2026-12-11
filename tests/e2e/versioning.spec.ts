@@ -149,11 +149,14 @@ test("sync scrolling moves the other pane to the same page without ping-pong (sp
   await expect(sync).toHaveAttribute("aria-pressed", "true");
 
   await left.hover();
-  await page.mouse.wheel(0, 2500);
   // The wheel scroll is animated and can rest on page 2 for a while; 2500 px is past the end of the
-  // three pages, so wait for the settled last page before checking the other pane.
+  // three pages, so wait for the settled last page before checking the other pane. On a slow runner
+  // WebKit sometimes stayed on page 2 for the whole timeout, so the wheel is repeated until it lands.
   const leftPage = "3";
-  await expect(pageInput(left)).toHaveValue(leftPage);
+  await expect(async () => {
+    await page.mouse.wheel(0, 2500);
+    await expect(pageInput(left)).toHaveValue(leftPage, { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(pageInput(right)).toHaveValue(leftPage);
 
   // Both page inputs stay stable for ~300 ms: no feedback loop between the panes.
