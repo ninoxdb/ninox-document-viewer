@@ -20,7 +20,7 @@ npm cannot configure a trusted publisher for a package that is not on the regist
 3. Add the trusted publisher on npmjs.com (see above).
 4. Push the next tag so that `ci.yml` publishes with provenance. npm drops a trusted publisher that has had no CI publish for about 48 hours (reported in community issues, not confirmed in the npm documentation).
 
-The hand-published version cannot be published again, so the next version must be higher. Agree the approach with IT (it@ninox.com) before step 2.
+The hand-published version cannot be published again, so the next version must be higher. Agree the approach with IT before step 2.
 
 Consumers install with `npm install @ninox/ninox-document-viewer`. No `.npmrc` is needed.
 
