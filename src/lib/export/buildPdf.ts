@@ -223,8 +223,8 @@ function flattenOutput(ctx: ExportContext, roots: ReadonlySet<PDFRef>): void {
     if (roots.has(ref)) return true;
     const parent = annot.get(PDFName.of("IRT"));
     if (parent instanceof PDFRef && (roots.has(parent) || burned.has(parent))) return "remove";
-    // Only model stamps carry /NxStamp; the thread follows its stamp in /Annots.
-    if (burn && subtype === "Stamp" && annot.has(PDFName.of("NxStamp")) && !threaded.has(ref)) {
+    // Only model stamps carry /NdvStamp; the thread follows its stamp in /Annots.
+    if (burn && subtype === "Stamp" && annot.has(PDFName.of("NdvStamp")) && !threaded.has(ref)) {
       burned.add(ref);
       const id = textOf(annot.get(PDFName.of("NM")));
       if (id) burnedIds.push(id);
@@ -247,17 +247,17 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
- * Records the ids of burned stamps in the private catalog key `/NxBurned`, so the importer drops
+ * Records the ids of burned stamps in the private catalog key `/NdvBurned`, so the importer drops
  * a stale `.xfdf` or PDF copy of them (LC9). Ids from earlier saves are kept after the new ones.
  */
 function writeBurnedIds(doc: PDFDocument, ids: string[]): void {
-  const previous = doc.catalog.lookupMaybe(PDFName.of("NxBurned"), PDFArray);
+  const previous = doc.catalog.lookupMaybe(PDFName.of("NdvBurned"), PDFArray);
   const old = (previous?.asArray() ?? []).map((item) => textOf(doc.context.lookup(item)));
   const list = [...new Set([...ids, ...old])]
     .filter((id): id is string => !!id && id.length <= MAX_BURNED_ID_LENGTH)
     .slice(0, MAX_BURNED_IDS);
   doc.catalog.set(
-    PDFName.of("NxBurned"),
+    PDFName.of("NdvBurned"),
     doc.context.obj(list.map((id) => PDFHexString.fromText(id))),
   );
 }

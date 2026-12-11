@@ -397,7 +397,7 @@ export interface SourceFile {
   encrypted?: boolean;
   /** pdf.js `getPermissions()` of an encrypted PDF: the allowed `PermissionFlag`s, null for no restriction (LC12). */
   permissions?: number[] | null;
-  /** Ids of stamps already drawn into the pages (`/NxBurned`, LC9); stored annotations with them are dropped. */
+  /** Ids of stamps already drawn into the pages (`/NdvBurned`, LC9); stored annotations with them are dropped. */
   burned?: ReadonlySet<string>;
   /**
    * Form values as read from the file at open. The export writes only values that differ, so an

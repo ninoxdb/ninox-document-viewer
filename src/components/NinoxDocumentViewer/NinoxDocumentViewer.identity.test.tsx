@@ -23,14 +23,14 @@ async function commentWithReplyAsAnna() {
   return viewer;
 }
 
-/** Text value of a `/NxAuthorId` entry of every annotation dict on page 1, keyed by `/NM`. */
+/** Text value of a `/NdvAuthorId` entry of every annotation dict on page 1, keyed by `/NM`. */
 async function authorIdsInPdf(bytes: Uint8Array): Promise<Record<string, string | undefined>> {
   const doc = await PDFDocument.load(bytes);
   const result: Record<string, string | undefined> = {};
   for (const ref of doc.getPage(0).node.Annots()?.asArray() ?? []) {
     const dict = doc.context.lookup(ref, PDFDict);
     const name = dict.lookupMaybe(PDFName.of("NM"), PDFString, PDFHexString)?.decodeText();
-    const id = dict.lookupMaybe(PDFName.of("NxAuthorId"), PDFString, PDFHexString)?.decodeText();
+    const id = dict.lookupMaybe(PDFName.of("NdvAuthorId"), PDFString, PDFHexString)?.decodeText();
     if (name) result[name] = id;
   }
   return result;
@@ -57,7 +57,7 @@ describe("NinoxDocumentViewer author id", { timeout: 30000 }, () => {
     expect(viewer.doc()!.annotations[0].authorId).toBeUndefined();
   });
 
-  it("writes the author id as /NxAuthorId on the annotation and its reply", async () => {
+  it("writes the author id as /NdvAuthorId on the annotation and its reply", async () => {
     const viewer = await commentWithReplyAsAnna();
     const [comment] = viewer.doc()!.annotations;
 

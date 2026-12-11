@@ -1,7 +1,7 @@
 // @vitest-environment node
 // pdf.js runs with its fake worker in Node; jsdom would make it try a real Worker.
 /**
- * Spec sign-record SL5 (PDF side): `signingLine` survives the PDF embed (`/NxStamp`) and the
+ * Spec sign-record SL5 (PDF side): `signingLine` survives the PDF embed (`/NdvStamp`) and the
  * import (`stampEntry`). From an untrusted PDF a value longer than 300 characters is dropped and the
  * stamp is still imported (`stampEntry` must not reject the whole payload for it).
  */
@@ -76,11 +76,11 @@ async function reopen(bytes: Uint8Array): Promise<SignedStamp[]> {
   }
 }
 
-/** Rewrites the `/NxStamp` payload of the only stamp, like a foreign or tampered PDF would. */
+/** Rewrites the `/NdvStamp` payload of the only stamp, like a foreign or tampered PDF would. */
 async function withPayload(bytes: Uint8Array, payload: Record<string, unknown>) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const dict: PDFDict = annotDicts(doc, 0).find((d) => subtypeOf(d) === "Stamp")!;
-  dict.set(PDFName.of("NxStamp"), PDFString.of(JSON.stringify(payload)));
+  dict.set(PDFName.of("NdvStamp"), PDFString.of(JSON.stringify(payload)));
   return doc.save({ useObjectStreams: false });
 }
 

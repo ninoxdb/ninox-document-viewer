@@ -327,33 +327,33 @@ describe("readBaseAnnotation", () => {
 });
 
 describe("readAnnotationElement", () => {
-  it("applies nx-data overrides", () => {
-    const xml = `<square ${COMMON}>${customData({ "nx-data": JSON.stringify({ sourceId: "5R", dash: [1] }) })}</square>`;
+  it("applies ndv-data overrides", () => {
+    const xml = `<square ${COMMON}>${customData({ "ndv-data": JSON.stringify({ sourceId: "5R", dash: [1] }) })}</square>`;
     expect(readAnnotationElement(xfdfElement(xml), "page-1", vi.fn())).toMatchObject({
       sourceId: "5R",
       dash: [1],
     });
   });
 
-  it("warns about invalid and malformed nx-data and keeps the standard values", () => {
+  it("warns about invalid and malformed ndv-data and keeps the standard values", () => {
     const warn = vi.fn();
-    const invalid = `<square ${COMMON}>${customData({ "nx-data": JSON.stringify({ strokeWidth: "x" }) })}</square>`;
+    const invalid = `<square ${COMMON}>${customData({ "ndv-data": JSON.stringify({ strokeWidth: "x" }) })}</square>`;
     expect(readAnnotationElement(xfdfElement(invalid), "page-1", warn)).toMatchObject({
       strokeWidth: 1,
     });
-    expect(warn).toHaveBeenCalledWith('Ignored invalid nx-data properties on "a1": strokeWidth.');
-    const malformed = `<square ${COMMON}>${customData({ "nx-data": "{" })}</square>`;
+    expect(warn).toHaveBeenCalledWith('Ignored invalid ndv-data properties on "a1": strokeWidth.');
+    const malformed = `<square ${COMMON}>${customData({ "ndv-data": "{" })}</square>`;
     expect(readAnnotationElement(xfdfElement(malformed), "page-1", warn)).not.toBeNull();
-    expect(warn).toHaveBeenCalledWith('Ignored malformed nx-data on "a1".');
+    expect(warn).toHaveBeenCalledWith('Ignored malformed ndv-data on "a1".');
   });
 
-  it("warns about stamps without image, icon or nx-data appearance", () => {
+  it("warns about stamps without image, icon or ndv-data appearance", () => {
     const warn = vi.fn();
     readAnnotationElement(xfdfElement('<stamp rect="0,0,1,1" name="s1"/>'), "page-1", warn);
     expect(warn).toHaveBeenCalledWith('Stamp "s1" has no image or icon; shown as text stamp.');
     warn.mockClear();
     const appearance = { kind: "text", label: "PAID", color: "#000000" };
-    const withData = `<stamp rect="0,0,1,1">${customData({ "nx-data": JSON.stringify({ appearance }) })}</stamp>`;
+    const withData = `<stamp rect="0,0,1,1">${customData({ "ndv-data": JSON.stringify({ appearance }) })}</stamp>`;
     expect(readAnnotationElement(xfdfElement(withData), "page-1", warn)).toMatchObject({
       appearance,
     });
@@ -397,19 +397,19 @@ describe("readBaseReply", () => {
 });
 
 describe("readReplyElement", () => {
-  it("applies nx-data overrides to replies", () => {
-    const xml = `<text name="r1">${customData({ "nx-data": JSON.stringify({ createdAt: "2026-01-01T00:00:00.123Z" }) })}</text>`;
+  it("applies ndv-data overrides to replies", () => {
+    const xml = `<text name="r1">${customData({ "ndv-data": JSON.stringify({ createdAt: "2026-01-01T00:00:00.123Z" }) })}</text>`;
     expect(readReplyElement(xfdfElement(xml), vi.fn()).createdAt).toBe("2026-01-01T00:00:00.123Z");
   });
 
   it("warns about invalid reply overrides", () => {
     const warn = vi.fn();
-    const xml = `<text name="r1">${customData({ "nx-data": JSON.stringify({ author: 1 }) })}</text>`;
+    const xml = `<text name="r1">${customData({ "ndv-data": JSON.stringify({ author: 1 }) })}</text>`;
     expect(readReplyElement(xfdfElement(xml), warn).author).toBe("");
-    expect(warn).toHaveBeenCalledWith('Ignored invalid nx-data properties on reply "r1": author.');
+    expect(warn).toHaveBeenCalledWith('Ignored invalid ndv-data properties on reply "r1": author.');
   });
 
-  it("returns the base reply without nx-data", () => {
+  it("returns the base reply without ndv-data", () => {
     expect(readReplyElement(xfdfElement('<text name="r2"/>'), vi.fn()).id).toBe("r2");
   });
 });

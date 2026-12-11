@@ -140,7 +140,7 @@ describe("updateForm", () => {
     expect(byName("new.sign")[0]).toMatchObject({ fieldType: "Sig", hasAppearance: true });
     const doc = await PDFDocument.load(bytes);
     const acroForm = doc.catalog.lookup(PDFName.of("AcroForm"));
-    expect(acroForm?.toString()).toContain("/NxSans");
+    expect(acroForm?.toString()).toContain("/NdvSans");
   });
 
   it("adds new widgets to an existing field of the same name and type", async () => {

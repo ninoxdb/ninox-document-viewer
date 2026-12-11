@@ -18,8 +18,8 @@ import {
   applyAnnotationOverrides,
   applyReplyOverrides,
   isStampAppearance,
-  NX_DATA_KEY,
-} from "./nxData";
+  NDV_DATA_KEY,
+} from "./ndvData";
 import {
   boundingRect,
   fontFaceFromName,
@@ -406,7 +406,7 @@ function defaultColor(type: AnnotationType): HexColor {
 
 /**
  * Reads an annotation element using only standard XFDF attributes, ignoring any
- * `nx-data` overrides. Review status and replies are left empty.
+ * `ndv-data` overrides. Review status and replies are left empty.
  *
  * @param element - Annotation element such as `<square>`.
  * @param pageId - Model page the annotation belongs to.
@@ -470,7 +470,7 @@ export function readBaseAnnotation(
 }
 
 /**
- * Reads an annotation element including its `nx-data` overrides.
+ * Reads an annotation element including its `ndv-data` overrides.
  *
  * @param element - Annotation element such as `<square>`.
  * @param pageId - Model page the annotation belongs to.
@@ -484,10 +484,10 @@ export function readAnnotationElement(
 ): Annotation | null {
   const base = readBaseAnnotation(element, pageId, warn);
   if (!base) return null;
-  const overrides = readNxData(element, warn);
+  const overrides = readNdvData(element, warn);
   const { result, rejected } = applyAnnotationOverrides(base, overrides);
   if (rejected.length > 0) {
-    warn(`Ignored invalid nx-data properties on "${base.id}": ${rejected.join(", ")}.`);
+    warn(`Ignored invalid ndv-data properties on "${base.id}": ${rejected.join(", ")}.`);
   }
   const overrideImage = (overrides as { appearance?: { kind?: unknown } } | null)?.appearance;
   if (base.type === "stamp" && rejected.includes("appearance") && overrideImage?.kind === "image") {
@@ -502,13 +502,13 @@ export function readAnnotationElement(
   return result;
 }
 
-function readNxData(element: Element, warn: WarningSink): unknown {
-  const raw = readCustomData(element)[NX_DATA_KEY];
+function readNdvData(element: Element, warn: WarningSink): unknown {
+  const raw = readCustomData(element)[NDV_DATA_KEY];
   if (typeof raw !== "string") return undefined;
   try {
     return JSON.parse(raw) as unknown;
   } catch {
-    warn(`Ignored malformed nx-data on "${element.getAttribute("name") ?? ""}".`);
+    warn(`Ignored malformed ndv-data on "${element.getAttribute("name") ?? ""}".`);
     return undefined;
   }
 }
@@ -532,7 +532,7 @@ export function readBaseReply(element: Element): Reply {
 }
 
 /**
- * Reads a reply including its `nx-data` overrides.
+ * Reads a reply including its `ndv-data` overrides.
  *
  * @param element - Reply element.
  * @param warn - Receives a message for rejected overrides.
@@ -540,11 +540,11 @@ export function readBaseReply(element: Element): Reply {
  */
 export function readReplyElement(element: Element, warn: WarningSink): Reply {
   const base = readBaseReply(element);
-  const overrides = readNxData(element, warn);
+  const overrides = readNdvData(element, warn);
   if (overrides === undefined) return base;
   const { result, rejected } = applyReplyOverrides(base, overrides);
   if (rejected.length > 0) {
-    warn(`Ignored invalid nx-data properties on reply "${base.id}": ${rejected.join(", ")}.`);
+    warn(`Ignored invalid ndv-data properties on reply "${base.id}": ${rejected.join(", ")}.`);
   }
   return result;
 }

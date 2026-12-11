@@ -5,7 +5,7 @@ import type { Annotation, AnnotationType, Reply } from "../model/types";
  * standard XFDF attributes cannot express (or express only lossily).
  * Readers that do not know the key keep it, so the payload survives their round trip.
  */
-export const NX_DATA_KEY = "nx-data";
+export const NDV_DATA_KEY = "ndv-data";
 
 type Guard = (value: unknown) => boolean;
 
@@ -61,7 +61,7 @@ const isFont: Guard = (value) =>
  * Whether an untrusted value is a valid stamp appearance. Image data URLs must be PNG or JPEG
  * base64, so no SVG (scripts) or other URL scheme reaches an `<img>` or the PDF writer.
  *
- * @param value - Parsed, untrusted value (XFDF `nx-data`, PDF `/NxStamp`).
+ * @param value - Parsed, untrusted value (XFDF `ndv-data`, PDF `/NdvStamp`).
  * @returns True when the value can be used as `StampAnnotation.appearance`.
  */
 export const isStampAppearance: Guard = (value) => {
@@ -188,7 +188,7 @@ function diff(
  * @param original - Annotation from the model.
  * @param reparsed - What the parser reads from the element without overrides,
  *   or `null` when it could not read it at all.
- * @returns Property overrides to store under {@link NX_DATA_KEY}; empty when the
+ * @returns Property overrides to store under {@link NDV_DATA_KEY}; empty when the
  *   standard attributes are lossless.
  */
 export function diffAnnotation(
@@ -228,13 +228,13 @@ function applyOverrides<T extends object>(
 }
 
 /**
- * Applies validated overrides from an `nx-data` payload.
+ * Applies validated overrides from an `ndv-data` payload.
  *
  * Only properties that belong to the annotation's type and pass a type check are
  * applied; everything else is reported back so the caller can warn.
  *
  * @param annotation - Annotation read from the standard XFDF attributes.
- * @param overrides - Parsed `nx-data` JSON value (untrusted).
+ * @param overrides - Parsed `ndv-data` JSON value (untrusted).
  * @returns The annotation with overrides applied and the names of rejected keys.
  */
 export function applyAnnotationOverrides(
@@ -248,10 +248,10 @@ export function applyAnnotationOverrides(
 }
 
 /**
- * Applies validated overrides from an `nx-data` payload to a reply.
+ * Applies validated overrides from an `ndv-data` payload to a reply.
  *
  * @param reply - Reply read from the standard XFDF attributes.
- * @param overrides - Parsed `nx-data` JSON value (untrusted).
+ * @param overrides - Parsed `ndv-data` JSON value (untrusted).
  * @returns The reply with overrides applied and the names of rejected keys.
  */
 export function applyReplyOverrides(

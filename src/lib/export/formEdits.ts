@@ -23,7 +23,7 @@ import type { PlacedWidget } from "./widgets";
  * the check box or radio button it is the caption of. Other tools ignore it and show a read-only
  * text field.
  */
-export const LABEL_KEY = "NxLabel";
+export const LABEL_KEY = "NdvLabel";
 
 const EDITABLE = [
   "fontSize",

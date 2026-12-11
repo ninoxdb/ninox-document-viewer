@@ -27,7 +27,7 @@ import type {
   ReviewStatus,
   StampAnnotation,
 } from "../model/types";
-import { isSigningLine, isStampAppearance } from "../xfdf/nxData";
+import { isSigningLine, isStampAppearance } from "../xfdf/ndvData";
 import {
   fontFaceFromName,
   parseDefaultAppearance,
@@ -117,13 +117,13 @@ export interface PdfAnnotationExtras {
   defaultStyle?: string;
   /** `/DA` default appearance. */
   defaultAppearance?: string;
-  /** `/NxAuthorId`, the host user id this viewer writes next to the author name `/T`. */
+  /** `/NdvAuthorId`, the host user id this viewer writes next to the author name `/T`. */
   authorId?: string;
   /** `/BS /W` or `/Border [h v w]`; distinguishes an explicit 0 from a missing entry. */
   borderWidth?: number;
   /** `/Subtype`, e.g. `Stamp` or `Widget`. */
   subtype?: string;
-  /** Valid `/NxStamp` payload of a stamp this viewer wrote (EF7); without it the stamp stays with pdf.js. */
+  /** Valid `/NdvStamp` payload of a stamp this viewer wrote (EF7); without it the stamp stays with pdf.js. */
   stamp?: Pick<StampAnnotation, "appearance" | "isSignature" | "rotation" | "signingLine">;
   /** `/CL` callout line of a free text, 4 or 6 numbers. */
   callout?: number[];
@@ -138,9 +138,9 @@ export interface PdfAnnotationExtras {
    * would change how it looks, so it must not be embedded and is flattened on structural save.
    */
   foreign?: boolean;
-  /** `/NM` is listed in the catalog's `/NxBurned`: already drawn into the page (LC9), so dropped. */
+  /** `/NM` is listed in the catalog's `/NdvBurned`: already drawn into the page (LC9), so dropped. */
   burned?: true;
-  /** `/NxLabel` of a widget this viewer wrote as a label: `true`, or the pdf.js id of the captioned box (FD3/FD4). */
+  /** `/NdvLabel` of a widget this viewer wrote as a label: `true`, or the pdf.js id of the captioned box (FD3/FD4). */
   label?: true | string;
 }
 
@@ -693,7 +693,7 @@ function reviewStatus(item: PdfJsAnnotation): ReviewStatus | null {
  * Imported: text markup, ink, line, square, circle, polygon, polyline, free text,
  * sticky notes with their replies and review state, and text, checkbox, radio,
  * combo box, list box and signature widgets, and stamps this viewer wrote (valid
- * `/NxStamp`). Everything else (other stamps, links, file attachments, push buttons,
+ * `/NdvStamp`). Everything else (other stamps, links, file attachments, push buttons,
  * unknown types) is left for pdf.js to render and is not listed in `importedIds`. Popups of imported annotations are listed so they
  * are stripped together with their parent.
  *
@@ -907,7 +907,7 @@ function readExtras(dict: PDFDict): PdfAnnotationExtras {
     defaultStyle: textEntry(dict, "DS"),
     defaultAppearance: textEntry(dict, "DA"),
     borderWidth: borderWidthEntry(dict),
-    authorId: textEntry(dict, "NxAuthorId"),
+    authorId: textEntry(dict, "NdvAuthorId"),
     stamp: stampEntry(dict),
     subtype: subtypeEntry instanceof PDFName ? subtypeEntry.decodeText() : undefined,
     callout: numberList(dict.lookup(PDFName.of("CL"))),
@@ -923,19 +923,19 @@ function readExtras(dict: PDFDict): PdfAnnotationExtras {
   return extras;
 }
 
-/** `/NxLabel` (FD3/FD4): a reference names the captioned box widget, any other value a plain label. */
+/** `/NdvLabel` (FD3/FD4): a reference names the captioned box widget, any other value a plain label. */
 function labelEntry(dict: PDFDict): PdfAnnotationExtras["label"] {
-  const value = dict.get(PDFName.of("NxLabel"));
+  const value = dict.get(PDFName.of("NdvLabel"));
   if (value instanceof PDFRef) return refKey(value);
   return value === undefined ? undefined : true;
 }
 
 /**
- * The ids in the catalog's private `/NxBurned` array (untrusted): at most 1 000 strings of at
+ * The ids in the catalog's private `/NdvBurned` array (untrusted): at most 1 000 strings of at
  * most 64 characters, anything else is ignored.
  */
 function burnedIds(document: PDFDocument): Set<string> {
-  const value = document.catalog.lookup(PDFName.of("NxBurned"));
+  const value = document.catalog.lookup(PDFName.of("NdvBurned"));
   const ids = new Set<string>();
   if (!(value instanceof PDFArray)) return ids;
   for (const item of value.asArray().slice(0, 1000)) {
@@ -947,12 +947,12 @@ function burnedIds(document: PDFDocument): Set<string> {
   return ids;
 }
 
-/** Largest `/NxStamp` string read; a bigger one leaves the stamp to pdf.js. */
+/** Largest `/NdvStamp` string read; a bigger one leaves the stamp to pdf.js. */
 const MAX_STAMP_PAYLOAD = 1024 * 1024;
 
-/** The validated `/NxStamp` payload (untrusted PDF content), or undefined. */
+/** The validated `/NdvStamp` payload (untrusted PDF content), or undefined. */
 function stampEntry(dict: PDFDict): PdfAnnotationExtras["stamp"] {
-  const value = dict.lookup(PDFName.of("NxStamp"));
+  const value = dict.lookup(PDFName.of("NdvStamp"));
   if (!(value instanceof PDFString || value instanceof PDFHexString)) return undefined;
   // Decoded here: pdf-lib's decodeText spreads every character into one call and overflows the stack.
   const bytes = value.asBytes();
@@ -1007,10 +1007,10 @@ function passThrough(dict: PDFDict): PdfExtras | undefined {
  * shortcut: one allowlist for all subtypes, not one per subtype; split it if a subtype-specific key misleads.
  */
 const REPRODUCIBLE_KEYS = new Set([
-  ...["Type", "Subtype", "Rect", "P", "NM", "T", "NxAuthorId", "Contents", "CreationDate", "M"],
+  ...["Type", "Subtype", "Rect", "P", "NM", "T", "NdvAuthorId", "Contents", "CreationDate", "M"],
   ...["CA", "AP", "Subj", "F", "C", "BS", "Border", "IC", "InkList", "L", "LE", "Name", "Open"],
   ...["DA", "DS", "Q", "QuadPoints", "Vertices", "Popup", "IRT", "RT", "StateModel", "State"],
-  ...["RC", "IT", "RD", "StructParent", "NxStamp", "CL", "Sy"],
+  ...["RC", "IT", "RD", "StructParent", "NdvStamp", "CL", "Sy"],
 ]);
 
 /** Border styles the writer draws: solid and dashed (`/BS /S`). */
@@ -1037,7 +1037,7 @@ function hasForeignDetail(dict: PDFDict): boolean {
  * @param bytes - PDF file contents.
  * @param password - Password of an encrypted PDF.
  * @returns Extras by pdf.js id (`"12R"`) for every indirect annotation on every page, whether
- * pdf-lib found the file encrypted, and the burned ids of `/NxBurned` (LC9).
+ * pdf-lib found the file encrypted, and the burned ids of `/NdvBurned` (LC9).
  * @throws When pdf-lib cannot parse the file or the password is wrong.
  */
 export async function readAnnotationExtras(

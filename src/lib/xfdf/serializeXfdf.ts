@@ -9,7 +9,7 @@ import type {
   Reply,
   StampAnnotation,
 } from "../model/types";
-import { diffAnnotation, diffReply, NX_DATA_KEY } from "./nxData";
+import { diffAnnotation, diffReply, NDV_DATA_KEY } from "./ndvData";
 import { iconFromStampLabel, PREVIEW_KEY, readBaseAnnotation, readBaseReply } from "./readElement";
 import {
   formatDefaultAppearance,
@@ -300,7 +300,7 @@ function annotationNode(annotation: Annotation, pageIndex: number): XmlNode | nu
   // opens read-only instead of saving the callout back as a plain text box (AP2.5).
   if (annotation.type === "freetext" && annotation.callout) overrides.callout = annotation.callout;
   if (Object.keys(overrides).length === 0) return plain;
-  customData[NX_DATA_KEY] = JSON.stringify(overrides);
+  customData[NDV_DATA_KEY] = JSON.stringify(overrides);
   return build();
 }
 
@@ -342,7 +342,7 @@ function replyNode(reply: Reply, parent: Annotation, pageIndex: number): XmlNode
   const overrides = diffReply(reply, readBaseReply(reparse(writeXml(plain))));
   return Object.keys(overrides).length === 0
     ? plain
-    : build({ [NX_DATA_KEY]: JSON.stringify(overrides) });
+    : build({ [NDV_DATA_KEY]: JSON.stringify(overrides) });
 }
 
 const STATE_NAMES: Record<Annotation["status"], string> = {
@@ -431,7 +431,7 @@ function fieldNodes(tree: FieldTreeNode): XmlNode[] {
  * `<text inreplyto>` elements and review status a state annotation
  * (`statemodel="Review"`). Model properties that standard XFDF cannot express
  * (ink or text stamp appearances, signature flag, sub-second timestamps, `sourceId`…)
- * are stored as JSON under the `nx-data` key of `<trn-custom-data>`, so
+ * are stored as JSON under the `ndv-data` key of `<trn-custom-data>`, so
  * `parseXfdf(serializeXfdf(model), model.pages, model.fields)` returns every
  * annotation unchanged. Annotations on pages missing from `model.pages`, and
  * annotations without usable geometry (non-finite rect), are skipped.

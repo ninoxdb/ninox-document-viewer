@@ -1,7 +1,7 @@
 /**
  * spec AP2.5 and AP3.5: XFDF for callouts and carets.
  * - Callout: `<freetext intent="FreeTextCallout" callout="x1,y1,x2,y2[,x3,y3]" head="…" fringe="…">`
- *   with the usual freetext attributes; the geometry is mirrored in `nx-data` (key `callout`), which
+ *   with the usual freetext attributes; the geometry is mirrored in `ndv-data` (key `callout`), which
  *   the new reader accepts (no warning) and an older reader rejects (→ read-only).
  * - Caret: `<caret symbol="None|P" fringe="…">` with its comment and replies; a replace mark is the
  *   caret plus a `<strikeout inreplyto=<caret id> replyType="group">` and reads back as ONE caret
@@ -72,13 +72,13 @@ describe("callout XFDF (AP2.5)", () => {
     expect(element.getElementsByTagNameNS(XFDF_NAMESPACE, "defaultappearance")).toHaveLength(1);
   });
 
-  it("mirrors the callout geometry in nx-data under the key callout", () => {
+  it("mirrors the callout geometry in ndv-data under the key callout", () => {
     const [callout] = parseXfdf(CALLOUT_XFDF, pages).annotations;
     const [element] = annotElements(roundTrip([callout]).xml);
 
-    const nxData = readCustomData(element)["nx-data"];
-    expect(typeof nxData, "nx-data present").toBe("string");
-    expect(Object.keys(JSON.parse(nxData as string))).toContain("callout");
+    const ndvData = readCustomData(element)["ndv-data"];
+    expect(typeof ndvData, "ndv-data present").toBe("string");
+    expect(Object.keys(JSON.parse(ndvData as string))).toContain("callout");
   });
 
   it("round-trips a callout losslessly and the reader accepts its own mirror", () => {

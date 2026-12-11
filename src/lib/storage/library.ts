@@ -44,7 +44,7 @@ export type LibraryKind = "signatures" | "stamps";
 /** A stored library list: a file kind or the workspace's shared stamps (storage key `library:workspace-stamps`). */
 export type LibraryList = LibraryKind | "workspace-stamps";
 
-const FORMAT = "nxdocviewer-library";
+const FORMAT = "ninoxdocumentviewer-library";
 
 /** Raised when an imported library file is not valid. */
 export class LibraryFormatError extends Error {

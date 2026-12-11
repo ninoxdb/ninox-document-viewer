@@ -4,7 +4,7 @@
  *   page 1 with the longest side 96 px, for pdf, image and converted Office; nothing for text, and
  *   nothing for a PDF opened with a password (an owner-password-only PDF still gets one).
  * - LC9 burn-in export: stamps and signatures drawn into a PDF (other annotations embedded,
- *   `/NxBurned` lists the drawn ids), images keep their format and pixel size, every export
+ *   `/NdvBurned` lists the drawn ids), images keep their format and pixel size, every export
  *   re-derives from the opened source (one drawn stamp after a mid-session save), and stored
  *   `.xfdf` annotations with a burned id are dropped on open.
  *
@@ -206,7 +206,7 @@ function text(value: unknown): string {
 const nmOf = (dict: { get(key: PDFName): unknown }) => text(dict.get(PDFName.of("NM")));
 
 function burnedIds(doc: PDFDocument): string[] | undefined {
-  const array = doc.catalog.lookupMaybe(PDFName.of("NxBurned"), PDFArray);
+  const array = doc.catalog.lookupMaybe(PDFName.of("NdvBurned"), PDFArray);
   return array?.asArray().map((item) => text(doc.context.lookup(item)));
 }
 
@@ -323,7 +323,7 @@ describe("LC8 versionThumbnail()", { timeout: 30000 }, () => {
 });
 
 describe("LC9 burn-in export", { timeout: 30000 }, () => {
-  it("draws the stamp into the PDF, keeps the square embedded and lists the stamp in /NxBurned", async () => {
+  it("draws the stamp into the PDF, keeps the square embedded and lists the stamp in /NdvBurned", async () => {
     const viewer = await open({ bytes: await makePdf(), name: "doc.pdf" });
     addStampAndSquare(viewer);
 
@@ -439,7 +439,7 @@ describe("LC9 burn-in export", { timeout: 30000 }, () => {
 
   it("drops a stored .xfdf stamp whose id the PDF lists as burned, keeps the other annotations", async () => {
     const doc = await PDFDocument.load(await makePdf());
-    doc.catalog.set(PDFName.of("NxBurned"), doc.context.obj([PDFString.of("host-stamp")]));
+    doc.catalog.set(PDFName.of("NdvBurned"), doc.context.obj([PDFString.of("host-stamp")]));
     const bytes = await doc.save({ useObjectStreams: false });
     const xfdf = xfdfDocument(
       '<stamp page="0" rect="300,300,400,350" name="host-stamp" title="Stored" icon="Approved" />' +
@@ -453,7 +453,7 @@ describe("LC9 burn-in export", { timeout: 30000 }, () => {
     expect(ids).not.toContain("host-stamp");
   });
 
-  it("imports the same .xfdf stamp when the PDF has no /NxBurned (guard)", async () => {
+  it("imports the same .xfdf stamp when the PDF has no /NdvBurned (guard)", async () => {
     const xfdf = xfdfDocument(
       '<stamp page="0" rect="300,300,400,350" name="host-stamp" title="Stored" icon="Approved" />',
     );

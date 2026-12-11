@@ -2,7 +2,7 @@
 /**
  * Spec LC9 (live-check batch 1): the mixed export that burns stamps and signatures into the page
  * content while every other annotation stays embedded, and records the burned `/NM` ids in the
- * private catalog key `/NxBurned` (at most 1 000 ids, each at most 64 characters).
+ * private catalog key `/NdvBurned` (at most 1 000 ids, each at most 64 characters).
  *
  * The spec leaves the export option open; these tests assume a third value of
  * `PdfExportOptions.annotations` (see {@link BURN_STAMPS}), next to "include" and "flatten".
@@ -94,9 +94,9 @@ function nm(dict: PDFDict): string | undefined {
     : undefined;
 }
 
-/** The `/NxBurned` ids of the catalog, or undefined when the key is missing. */
+/** The `/NdvBurned` ids of the catalog, or undefined when the key is missing. */
 function burnedIds(doc: PDFDocument): string[] | undefined {
-  const array = doc.catalog.lookupMaybe(PDFName.of("NxBurned"), PDFArray);
+  const array = doc.catalog.lookupMaybe(PDFName.of("NdvBurned"), PDFArray);
   if (!array) return undefined;
   return array.asArray().map((item) => {
     const value = doc.context.lookup(item);
@@ -134,13 +134,13 @@ describe("LC9 mixed export (burn stamps and signatures)", { timeout: 60000 }, ()
     expect(others.map(nm).sort()).toEqual(["ink-1", "square-1"]);
   });
 
-  it("lists the burned ids in /NxBurned and no id of an annotation that stays", async () => {
+  it("lists the burned ids in /NdvBurned and no id of an annotation that stays", async () => {
     const burned = await exportWith(mixedModel(), BURN_STAMPS);
 
     expect(burnedIds(burned)?.sort()).toEqual(["signature-1", "stamp-1"]);
   });
 
-  it("writes no /NxBurned key when nothing is burned (guard: include mode)", async () => {
+  it("writes no /NdvBurned key when nothing is burned (guard: include mode)", async () => {
     const included = await exportWith(mixedModel(), "include");
 
     expect(burnedIds(included)).toBeUndefined();
@@ -164,7 +164,7 @@ describe("LC9 mixed export (burn stamps and signatures)", { timeout: 60000 }, ()
     ]);
   });
 
-  it("caps /NxBurned at 1 000 ids", async () => {
+  it("caps /NdvBurned at 1 000 ids", async () => {
     const stamps = Array.from({ length: 1001 }, (_, i) => inkStamp(`stamp-${i}`, false, 10));
     const burned = await exportWith(makeModel({ pages: [page], annotations: stamps }), BURN_STAMPS);
 

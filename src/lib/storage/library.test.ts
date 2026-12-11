@@ -15,7 +15,7 @@ import {
 
 const libraryFile = (overrides: Record<string, unknown> = {}) =>
   JSON.stringify({
-    format: "nxdocviewer-library",
+    format: "ninoxdocumentviewer-library",
     version: 1,
     kind: "stamps",
     items: [],
@@ -39,7 +39,7 @@ describe("serializeLibrary", () => {
     const json = serializeLibrary("signatures", [item]);
 
     expect(JSON.parse(json)).toEqual({
-      format: "nxdocviewer-library",
+      format: "ninoxdocumentviewer-library",
       version: 1,
       kind: "signatures",
       items: [item],

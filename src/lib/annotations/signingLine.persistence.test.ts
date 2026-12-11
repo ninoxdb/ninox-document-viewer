@@ -1,6 +1,6 @@
 /**
  * Spec sign-record SL5 (model and `.xfdf` side): a stamp's `signingLine` survives undo/redo and the
- * `.xfdf` round trip (nx-data); an untrusted nx-data value longer than 300 characters is dropped
+ * `.xfdf` round trip (ndv-data); an untrusted ndv-data value longer than 300 characters is dropped
  * while the stamp is kept; paste drops the line like replies and status (r1 finding 2).
  * The PDF embed/import side is in `src/lib/export/stampReimport.signingLine.test.ts`.
  */
@@ -81,12 +81,12 @@ describe("signingLine persistence (SL5)", () => {
     expect((parseXfdf(xml, model.pages).annotations[0] as SignedStamp).signingLine).toBeUndefined();
   });
 
-  describe("untrusted nx-data from a foreign .xfdf", () => {
+  describe("untrusted ndv-data from a foreign .xfdf", () => {
     const COMMON = `page="0" rect="10,20,130,66" name="s1" title="Anna Berg" subject="Signature"`;
     const read = (signingLine: unknown) => {
       const warn = vi.fn();
       const xml = `<stamp ${COMMON}>${customData({
-        "nx-data": JSON.stringify({ appearance: APPEARANCE, isSignature: true, signingLine }),
+        "ndv-data": JSON.stringify({ appearance: APPEARANCE, isSignature: true, signingLine }),
       })}</stamp>`;
       return readAnnotationElement(xfdfElement(xml), "page-1", warn) as SignedStamp | null;
     };

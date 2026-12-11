@@ -1,6 +1,6 @@
 /**
  * spec-edit-flatten-upload EF7: the shared stamp appearance guard (`isStampAppearance` in
- * `nxData.ts`) accepts image data URLs only as `data:image/png|jpeg;base64,`. The XFDF import uses
+ * `ndvData.ts`) accepts image data URLs only as `data:image/png|jpeg;base64,`. The XFDF import uses
  * the same guard, so an XFDF stamp with another image data URL never reaches the model as that
  * image and the import reports it through the warning path.
  */
@@ -20,7 +20,7 @@ function readStamp(inner: string) {
   return { result, warn };
 }
 
-const nxData = (appearance: unknown) => customData({ "nx-data": JSON.stringify({ appearance }) });
+const ndvData = (appearance: unknown) => customData({ "ndv-data": JSON.stringify({ appearance }) });
 
 const imageUrlOf = (result: ReturnType<typeof readStamp>["result"]) =>
   result?.type === "stamp" && result.appearance.kind === "image"
@@ -34,8 +34,8 @@ describe("XFDF stamp appearance guard (EF7)", () => {
     ["webp", "data:image/webp;base64,UklGRg=="],
     ["javascript:", "javascript:alert(1)"],
     ["png without base64", "data:image/png,raw"],
-  ])("rejects an nx-data image appearance with a %s URL and warns", (_label, dataUrl) => {
-    const { result, warn } = readStamp(nxData({ kind: "image", dataUrl }));
+  ])("rejects an ndv-data image appearance with a %s URL and warns", (_label, dataUrl) => {
+    const { result, warn } = readStamp(ndvData({ kind: "image", dataUrl }));
 
     expect(imageUrlOf(result)).not.toBe(dataUrl);
     expect(warn).toHaveBeenCalled();
@@ -53,8 +53,8 @@ describe("XFDF stamp appearance guard (EF7)", () => {
   it.each([
     ["png", "data:image/png;base64,AAAA"],
     ["jpeg", "data:image/jpeg;base64,/9j/"],
-  ])("keeps an nx-data image appearance with a %s data URL", (_label, dataUrl) => {
-    const { result, warn } = readStamp(nxData({ kind: "image", dataUrl }));
+  ])("keeps an ndv-data image appearance with a %s data URL", (_label, dataUrl) => {
+    const { result, warn } = readStamp(ndvData({ kind: "image", dataUrl }));
 
     expect(imageUrlOf(result)).toBe(dataUrl);
     expect(warn).not.toHaveBeenCalled();
