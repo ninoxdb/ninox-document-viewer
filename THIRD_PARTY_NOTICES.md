@@ -116,7 +116,7 @@ npm version, not of the version we ship. _Maintained_:
 | style-mod                    | 4.1.4        | MIT                                                | https://code.haverbeke.berlin/marijn/style-mod          | Yes            | 2026-09-18   |
 | three                        | 0.186.1      | MIT                                                | https://threejs.org/                                    | Yes            | 2026-09-24   |
 | tiny-inflate                 | 1.0.3        | MIT                                                | https://github.com/devongovett/tiny-inflate             | No             | 2019-11-17   |
-| tslib                        | 2.8.1, 2.3.0 | 0BSD                                               | https://www.typescriptlang.org/                         | Yes            | 2024-10-31   |
+| tslib                        | 2.9.1, 2.3.0 | 0BSD                                               | https://www.typescriptlang.org/                         | Yes            | 2026-10-30   |
 | uc.micro                     | 3.0.0        | MIT                                                | https://github.com/markdown-it/uc.micro#readme          | Yes            | 2026-07-22   |
 | utif2                        | 4.1.0        | MIT                                                | https://github.com/photopea/UTIF.js                     | Low activity   | 2023-05-06   |
 | util-deprecate               | 1.0.2        | MIT                                                | https://github.com/TooTallNate/util-deprecate           | No             | 2015-10-07   |
@@ -173,6 +173,23 @@ was last pushed to on 2026-11-12.
 `browser` field resolves to its prebuilt `dist/jszip.min.js`, which contains no stream code, so none of these packages
 reach the bundle. The installed `lie`, `immediate` and `setimmediate` are not bundled either; `jszip.min.js` ships its
 own embedded copies of them and of `pako`. Verified on 2026-10-23 with a source-mapped `vite build`.
+
+pdf.js loads fonts, character maps, image decoders and colour profiles at run time. `scripts/pdfjsAssets.ts` copies them from
+`pdfjs-dist` 6.5.438 into `dist/lib/pdfjs/`, each folder with its licence files, and `THIRD_PARTY_LICENSES.txt` carries
+the same texts. These assets are separate works with their own licences; they are not listed in the table above:
+
+| Folder           | Asset                              | Licence                                            | Licence file in `pdfjs-dist`                                          |
+| ---------------- | ---------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
+| `cmaps`          | Adobe CMaps (168 `.bcmap` files)   | BSD-3-Clause (Adobe)                               | `cmaps/LICENSE`                                                       |
+| `standard_fonts` | Foxit fonts (10 `.pfb` files)      | BSD-3-Clause (PDFium Authors)                      | `standard_fonts/LICENSE_FOXIT`                                        |
+| `wasm`           | OpenJPEG decoder                   | BSD-2-Clause                                       | `wasm/LICENSE_OPENJPEG`; wrapper `wasm/LICENSE_PDFJS_OPENJPEG` (BSD)  |
+| `wasm`           | JBIG2 decoder (PDFium)             | BSD-3-Clause; the file also holds Apache-2.0 texts | `wasm/LICENSE_JBIG2`; wrapper `wasm/LICENSE_PDFJS_JBIG2` (Apache-2.0) |
+| `wasm`           | qcms                               | MIT                                                | `wasm/LICENSE_QCMS`; wrapper `wasm/LICENSE_PDFJS_QCMS` (MIT)          |
+| `wasm`           | QuickJS                            | MIT                                                | `wasm/LICENSE_QUICKJS`; wrapper `wasm/LICENSE_PDFJS_QUICKJS` (MIT)    |
+| `iccs`           | ICC colour profile (1 `.icc` file) | CC0-1.0                                            | `iccs/LICENSE`                                                        |
+
+`@pdf-lib/fontkit` has no licence file in its npm package. `scripts/third-party-licenses.mjs` adds the MIT text of
+the upstream project (foliojs/fontkit, Copyright (c) 2014-present Devon Govett) to `THIRD_PARTY_LICENSES.txt`.
 
 Development-only tools (not shipped) include Vite, Vitest, Playwright (Apache-2.0), `@axe-core/playwright`
 (MPL-2.0) and, for PDF/A validation, veraPDF (GPL-3.0/MPL-2.0, downloaded into `.tools/` by `scripts/verapdf.sh`, never bundled).
