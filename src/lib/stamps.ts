@@ -34,15 +34,17 @@ export function stampSubLabel(author: string, date: Date, locale: string): strin
 }
 
 /**
- * Size of a text stamp in PDF units, based on its label length.
+ * Size of a text stamp in PDF units, wide enough for the label and the second line.
  *
  * @param label - Main text.
- * @param hasSubLabel - Whether a second line is shown.
+ * @param subLabel - Second line (author and date), if shown.
  * @returns Width and height.
  */
-export function textStampSize(
-  label: string,
-  hasSubLabel: boolean,
-): { width: number; height: number } {
-  return { width: Math.max(90, label.length * 13 + 30), height: hasSubLabel ? 44 : 32 };
+export function textStampSize(label: string, subLabel?: string): { width: number; height: number } {
+  // About 4.6 pt per character of the 8.8 pt second line (0.2 × the 44 pt height).
+  const subWidth = subLabel ? subLabel.length * 4.6 + 24 : 0;
+  return {
+    width: Math.max(90, label.length * 13 + 30, subWidth),
+    height: subLabel ? 44 : 32,
+  };
 }

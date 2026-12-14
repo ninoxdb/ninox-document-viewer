@@ -56,18 +56,23 @@ describe("stampSubLabel", () => {
 
 describe("textStampSize", () => {
   it("grows the width with the label length", () => {
-    expect(textStampSize("CONFIDENTIAL", false)).toEqual({ width: 12 * 13 + 30, height: 32 });
+    expect(textStampSize("CONFIDENTIAL")).toEqual({ width: 12 * 13 + 30, height: 32 });
   });
 
   it("uses the minimum width of 90 for short labels", () => {
-    expect(textStampSize("OK", false).width).toBe(90);
+    expect(textStampSize("OK").width).toBe(90);
   });
 
   it("uses the minimum width for an empty label", () => {
-    expect(textStampSize("", false)).toEqual({ width: 90, height: 32 });
+    expect(textStampSize("")).toEqual({ width: 90, height: 32 });
   });
 
   it("is taller when a second line is shown", () => {
-    expect(textStampSize("PAID", true).height).toBe(44);
+    expect(textStampSize("PAID", "A").height).toBe(44);
+  });
+
+  it("is wide enough for a long second line", () => {
+    const sub = "Anna Berg (Ninox), 12/14/26, 8:12 PM";
+    expect(textStampSize("PAID", sub).width).toBe(sub.length * 4.6 + 24);
   });
 });

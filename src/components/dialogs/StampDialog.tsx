@@ -34,7 +34,7 @@ export function StampDialog() {
     let width: number;
     let height: number;
     if (appearance.kind === "text") {
-      ({ width, height } = textStampSize(appearance.label, Boolean(appearance.subLabel)));
+      ({ width, height } = textStampSize(appearance.label, appearance.subLabel));
     } else {
       width = 150;
       height = width / (await appearanceAspect(appearance));
@@ -47,7 +47,7 @@ export function StampDialog() {
   const preview = (appearance: StampAppearance) => {
     const size =
       appearance.kind === "text"
-        ? textStampSize(appearance.label, Boolean(appearance.subLabel))
+        ? textStampSize(appearance.label, appearance.subLabel)
         : { width: 150, height: 50 };
     return <AppearancePreview appearance={appearance} width={size.width} height={size.height} />;
   };
