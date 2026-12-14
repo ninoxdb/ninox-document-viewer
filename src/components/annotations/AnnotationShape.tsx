@@ -206,6 +206,12 @@ function Stamp({ a }: { a: StampAnnotation }) {
   }
   const border = Math.max(1.5, height * 0.06);
   const labelSize = ap.subLabel ? height * 0.42 : height * 0.55;
+  // Shrink the second line to the box width, as `stamp.ts` does in the PDF.
+  const maxWidth = Math.max(width - 2 * (border + height * 0.12), 1);
+  const subUnit = ap.subLabel
+    ? measureText(ap.subLabel, { family: "Helvetica", size: 1, bold: false, italic: false })
+    : 0;
+  const subSize = subUnit > 0 ? Math.min(height * 0.2, maxWidth / subUnit) : height * 0.2;
   return (
     <g transform={topDown(a) + rotate}>
       <rect
@@ -235,7 +241,7 @@ function Stamp({ a }: { a: StampAnnotation }) {
           y={height * 0.8}
           textAnchor="middle"
           fill={ap.color}
-          style={{ font: `${height * 0.2}px ${FONT_STACKS.Helvetica}` }}
+          style={{ font: `${subSize}px ${FONT_STACKS.Helvetica}` }}
         >
           {ap.subLabel}
         </text>
