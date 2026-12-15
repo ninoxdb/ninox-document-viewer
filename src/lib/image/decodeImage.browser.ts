@@ -1,5 +1,8 @@
 import type { ImageFormat } from "../fileType";
+import { ImageDecodeError } from "./decodeError";
 import { readJpegOrientation } from "./exif";
+
+export { ImageDecodeError };
 
 /** An image ready to be shown and embedded into a PDF. */
 export interface DecodedImage {
@@ -7,14 +10,6 @@ export interface DecodedImage {
   mimeType: "image/png" | "image/jpeg";
   width: number;
   height: number;
-}
-
-/** Thrown when the browser can't decode an image format (typically HEIC outside Safari). */
-export class ImageDecodeError extends Error {
-  constructor(readonly format: ImageFormat) {
-    super(`Cannot decode ${format} image`);
-    this.name = "ImageDecodeError";
-  }
 }
 
 async function canvasToBytes(canvas: HTMLCanvasElement, type: string, quality?: number) {
