@@ -152,7 +152,7 @@ src/
   state/        per-instance store (zustand), runtime (file bytes, pdf.js docs), controller (open/export/print/search)
   lib/          pure logic: model + mutations, geometry, history, search, tools, XFDF, annotation import,
                 PDF export (appearance streams, forms, page assembly, PDF/A, encryption), DOCX, PPTX, XLSX, text, storage, i18n
-  index.ts      package entry; mount.tsx for non-React hosts
+  index.ts      package entry; mount.tsx for non-React hosts; thumbnail.ts and core.ts the Node.js entries
 docs/adr/       architecture decisions
 tests/          fixtures and Playwright E2E specs
 ```
@@ -171,7 +171,8 @@ Key decisions: [pdf.js + pdf-lib stack](docs/adr/0001-pdf-rendering-and-editing-
 [PDF layers](docs/adr/0012-pdf-optional-content.md) ·
 [client-side DXF, no DWG](docs/adr/0013-dxf-client-side-no-dwg.md) ·
 [UI languages](docs/adr/0014-ui-languages.md) ·
-[optional title bar](docs/adr/0015-optional-title-bar.md)
+[optional title bar](docs/adr/0015-optional-title-bar.md) ·
+[headless core](docs/adr/0018-headless-core.md)
 
 ### Adding a UI language
 
@@ -211,6 +212,75 @@ if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);
   should call it in a worker thread or child process with a timeout.
 - Needs Node.js 22.23.4 or later and the optional dependency `@napi-rs/canvas`, which npm installs by default. The entry is an
   ES module.
+
+### Headless core in Node.js (PDF and images)
+
+`@ninox/ninox-document-viewer/core` gives a host the viewer's document logic on a server, without a browser, so it can
+build its own tools on it, for example tools AI agents call to read, annotate, comment on, fill, export and render
+documents. Results are the same as in the viewer: the viewer calls the same functions to open files, import and export
+XFDF and build the host save. Storage, versions, permissions and tool definitions stay with the host
+([ADR 0018](docs/adr/0018-headless-core.md)).
+
+```ts
+import {
+  openDocument,
+  applyXfdf,
+  toXfdf,
+  exportPdf,
+  renderPage,
+  mutations,
+  create,
+  diff,
+} from "@ninox/ninox-document-viewer/core";
+
+const doc = await openDocument(bytes, { name: "contract.pdf", password, xfdf: storedXfdf });
+const text = (await doc.pageText(0)).text;
+const [hit] = await doc.search("termination", { caseSensitive: false, wholeWord: true });
+const who = { author: "Review agent", authorId: "agent-42" }; // required for annotations and replies
+
+let model = mutations.addAnnotations(doc.model, [
+  create.textMarkup({
+    ...who,
+    pageId: doc.model.pages[hit.pageIndex].id,
+    type: "highlight",
+    quadPoints: hit.quadPoints,
+  }),
+  create.note({
+    ...who,
+    pageId: doc.model.pages[0].id,
+    at: { x: 72, y: 760 },
+    contents: "Please check @Jane Doe",
+  }),
+]);
+model = mutations.setFormValue(model, "customer.name", "Jane Doe");
+
+const xfdf = toXfdf(doc, model); // as the viewer's exportXfdf(), with <delete> records
+const { bytes: pdf } = await exportPdf(doc, model); // as exportAnnotatedPdf(); options: flatten, burnStamps, PDF/A, protection, pages
+const png = await renderPage(doc, model, 0, { maxSize: 1600, format: "png" }); // page image with annotations
+const changes = diff(doc.model, model); // added/changed/removed annotations, replies, values, fields, pages; `structural`
+await doc.close();
+```
+
+- `openDocument` reads the kind from the content: PDF or image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF; not HEIC). It
+  returns the model, `outline`, `attachments` (with bytes), `layers`, `signatureFields` and `warnings`; `pageText`,
+  `search` (with `quadPoints` for text markup) and `textQuads` read the text. Wrong or missing passwords throw
+  `PdfPasswordError`.
+- `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
+  insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature
+  fields), bookmarks and blank pages. `author` and `authorId` are required. There is no factory for handwritten
+  signatures or signing lines: signing is the user's act in the viewer.
+- `mutations` are the viewer's pure model changes (annotations, replies, review status, form values, form design, pages,
+  bookmarks, attachments, layer visibility); `insertFile` and `attachFile` also register the bytes with the document.
+- `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,
+  rejected on any warning: `CoreError` `EXPORT_WARNINGS`); `canEmbedAnnotations(doc, model)` tells whether it may
+  replace the opened file. `exportImage` returns an image with stamps (`burnStamps`) or all annotations drawn, as
+  `exportBurnedIn()` does.
+- Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
+  `ThumbnailTooLargeError`); recoverable problems come back as `warnings` and nothing is logged.
+- Untrusted input: as for `renderThumbnail`, the core runs on the calling thread and a crafted file can keep it busy, so
+  servers call it in a worker thread or child process with a timeout. `maxPixels` (default 100 000 000) limits decoded
+  images. Images and `renderPage` need the optional dependency `@napi-rs/canvas`. Office and DXF files are not supported.
+- `npm run test:smoke` imports the built `.`, `./thumbnail` and `./core` in plain Node.js (run after `npm run build`).
 
 ## Known limitations
 

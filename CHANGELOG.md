@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Headless core: a Node.js entry `@ninox/ninox-document-viewer/core` for PDF and images, without React or a DOM, so hosts can build server-side tools (for example for AI agents) on the viewer's document logic. `openDocument` (model, page text, search with text quads, outline, attachments, layers, signature fields, passwords, stored XFDF), `applyXfdf` and `toXfdf`, `exportPdf` (the host save of `exportAnnotatedPdf()` by default; flatten, burn stamps, exclude, pages, PDF versions, PDF/A, protection), `exportImage`, `canEmbedAnnotations`, `renderPage` (any page as JPEG or PNG with annotations drawn), `insertFile`, `attachFile`, `mutations`, `create` factories (author and author id required; no factory for handwritten signatures) and `diff`. Errors are typed (`CoreError`), warnings are returned. See ADR 0018.
+- `nodeFontProvider` for `buildPdf` in Node.js, using the bundled Noto fonts.
+- `npm run test:smoke` imports the built `.`, `./thumbnail` and `./core` entries in plain Node.js; CI runs it after the build.
+
+### Changed
+
+- XFDF is read without `DOMParser` (a small built-in XML reader), so `parseXfdf` and `serializeXfdf` work in Node.js and workers. A DOCTYPE with an internal subset is refused.
+- The viewer opens PDFs, imports and exports XFDF and builds the host save through the same functions as the headless core. Its behaviour does not change.
+
 ### Fixed
 
 - The author and date line of a text stamp no longer runs past the stamp's border. Stamps with short labels (DRAFT, PAID, COPY) are created wide enough for it, and on screen the line shrinks to the box width as it already did in the exported PDF.

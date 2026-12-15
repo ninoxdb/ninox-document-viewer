@@ -1,0 +1,79 @@
+# 0018 — Headless core for PDF and images
+
+- Status: accepted
+- Date: 2026-12-15
+
+## Context
+
+Hosts want AI agents working in their client to use the viewer's document features — read, annotate, comment, fill,
+export, render — on the host's server, without a browser, with the same results the viewer gives a user. Until now
+these features were reachable only inside the React viewer: opening a PDF into a `DocumentModel`, applying and writing
+XFDF, and the host save lived in the viewer's controller, XFDF needed `DOMParser`, and the only font provider for Node
+was a test fixture. The host owns the agent tools, permissions, storage and versions (ADR 0016); the package should
+provide the document logic.
+
+## Decision
+
+- A new entry `@ninox/ninox-document-viewer/core` (`src/core.ts`), an ES module for Node.js without React or DOM, built
+  like `./thumbnail` (`vite build --mode node`, shared chunks in `dist/lib/node`, dependencies stay imports).
+- **Scope: PDF and images.** `openDocument` (model, page text, search with text quads, outline, attachments, layers,
+  signature fields, password handling, stored XFDF), `applyXfdf`/`toXfdf`, `exportPdf` (the host save by default; also
+  flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection), `exportImage` (an image with stamps
+  or all annotations drawn), `canEmbedAnnotations`, `renderPage`, `insertFile`, `attachFile`, the model `mutations`,
+  `create` factories and `diff`.
+- **One implementation.** The controller calls the same functions (`src/lib/core/loadPdf.ts`, `xfdf.ts`, `export.ts`,
+  `pdfExtras.ts`) for opening, XFDF import and export, the host save and `canEmbedAnnotations`; only the pdf.js setup,
+  fonts and rasterizer differ per environment and are passed in. An agent's save and a user's save produce the same file.
+- **XFDF without `DOMParser`**: a small XML reader (`src/lib/xfdf/xml.ts`, no new dependency) covers exactly what the
+  XFDF reader uses. A DOCTYPE with an internal subset is refused, so uploaded XFDF cannot declare entities. The ADR 0005
+  round-trip tests also run in a Node environment.
+- **Fonts**: `nodeFontProvider` reads the bundled `@fontsource` files the export already maps (moved from the test
+  fixtures into the package).
+- **Rendering**: `renderPage` exports the page in memory with annotations and form values flattened and renders it with
+  the `renderThumbnail` renderer (`@napi-rs/canvas`, optional dependency, loaded only when an image is decoded or a page
+  rendered). Office and DXF rendering stay browser-only.
+- **No handwritten signatures from the core** (owner decision). The `create` factories have no signature or signing
+  line factory; every stamp they make has `isSignature: false`. A signature is the user's act through the viewer's
+  signature dialog. Signatures already in a document are read and written back unchanged. The core may create
+  signature _fields_ for a user to sign.
+- **Authorship required.** Factories that create annotations or replies take `author` and `authorId` and throw
+  `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
+  mark agent-written content.
+- **Typed errors, returned warnings.** `CoreError` with a `code`; `PdfPasswordError`, `XfdfParseError`, `ExportError`,
+  `ImageDecodeError`, `ThumbnailTooLargeError` pass through. Recoverable problems are returned (`warnings`), never logged.
+- **Functional state.** Models in, models out; no undo history, no view state. `diff(a, b)` reports what changed and
+  whether it is structural (pages, attachments, form fields), which in the viewer needs `structuralSave` and its
+  confirmations.
+
+## What stays in the host
+
+Storage of files, XFDF and versions; locks, retention and permissions; which user or agent may do what; tool
+definitions and their exposure to agents (for example through MCP); confirmation of structural changes; resolving
+`@` mentions to users and notifying them.
+
+## Untrusted input
+
+Hosts run the core on uploaded files on a server. As for `renderThumbnail`: parsing, export and rendering run on the
+calling thread, and a crafted file can keep it busy for long, so servers call the core in a worker thread or child
+process with a timeout. `maxPixels` (default 100 000 000) limits decoded images, checked on the header; pdf.js runs
+without XFA.
+
+## Consequences
+
+- `src/lib/core` is pure logic plus Node-only modules (`document.ts`, `pdfjs.node.ts`, `fonts.node.ts`); it is covered
+  by unit tests in the Node environment (ADR 0006).
+- `scripts/smoke-node.mjs` imports the built `.`, `./thumbnail` and `./core` by package name in plain Node; CI runs it
+  after the build.
+- Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; `textQuads` interpolates
+  character positions inside a text item (exact per item); page text of image pages is empty (no OCR).
+
+## Alternatives considered
+
+- **`@xmldom/xmldom` for XFDF:** a new runtime dependency for a few hundred lines of parsing; the XFDF subset is small and
+  well tested.
+- **Running the viewer headless (jsdom or a headless browser):** heavy, slow and fragile on servers; drags React and the
+  UI into a server process.
+- **A separate package:** would duplicate the model and the export, or need the same refactor anyway; one package keeps
+  the viewer and the core on the same version.
+- **Tool definitions (MCP) in the package:** couples the package to one protocol and to host permissions; tools are the
+  host's.
