@@ -4,6 +4,7 @@ import type { ViewerIdentity } from "../lib/annotations/ownership";
 import type { StampAppearance, DocumentModel } from "../lib/model/types";
 import type { VersionEntry } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import type { ViewerController } from "./controller.browser";
+import type { OutlineNode } from "../lib/core/pdfExtras";
 import type { SourceLayers } from "../lib/pdf/layers";
 import type { SearchMatch, SearchOptions } from "../lib/search";
 import {
@@ -59,16 +60,7 @@ export type DialogKind =
   | "discard"
   | "radioOptions";
 
-/** An entry of the document outline (table of contents). */
-export interface OutlineNode {
-  title: string;
-  /** Zero-based page index in the original source, or null for external links. */
-  pageIndex: number | null;
-  url: string | null;
-  bold: boolean;
-  italic: boolean;
-  children: OutlineNode[];
-}
+export type { OutlineNode };
 
 /** A file embedded in the source PDF. */
 export interface EmbeddedFile {

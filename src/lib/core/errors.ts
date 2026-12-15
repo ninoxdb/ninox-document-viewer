@@ -1,0 +1,48 @@
+/** A recoverable problem the core reports instead of logging it. */
+export interface CoreWarning {
+  /** Stable identifier, e.g. `ANNOTATION_DETAILS`. */
+  code: string;
+  /** Human-readable description (English). */
+  message: string;
+  /** The underlying error, if any. */
+  cause?: unknown;
+}
+
+/** Codes of {@link CoreError}. */
+export type CoreErrorCode =
+  /** The bytes are neither a PDF nor a supported image. */
+  | "UNSUPPORTED_FILE"
+  /** A page index is outside the document. */
+  | "PAGE_OUT_OF_RANGE"
+  /** Flattening or burning stamps into an encrypted PDF would drop its encryption (LC10). */
+  | "PROTECTED_PDF"
+  /** A strict export produced warnings; see {@link CoreError.warnings}. */
+  | "EXPORT_WARNINGS"
+  /** The operation needs the optional dependency `@napi-rs/canvas`, which is not installed. */
+  | "CANVAS_MISSING"
+  /** The operation needs a different document kind (e.g. an image raster of a PDF). */
+  | "WRONG_KIND"
+  /** A factory got no `author` or `authorId`. */
+  | "AUTHOR_REQUIRED"
+  /** The document was closed. */
+  | "CLOSED";
+
+/**
+ * Error thrown by the headless core. Other typed errors pass through unchanged:
+ * `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`, `ThumbnailTooLargeError`.
+ */
+export class CoreError extends Error {
+  /**
+   * @param code - What went wrong.
+   * @param message - Description.
+   * @param warnings - Export warnings for `EXPORT_WARNINGS`.
+   */
+  constructor(
+    readonly code: CoreErrorCode,
+    message: string,
+    readonly warnings: readonly { message: string }[] = [],
+  ) {
+    super(message);
+    this.name = "CoreError";
+  }
+}

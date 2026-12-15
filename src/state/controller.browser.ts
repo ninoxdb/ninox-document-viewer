@@ -1,5 +1,9 @@
 import { zipSync } from "fflate";
-import { AnnotationType, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { assertNoWarnings, canEmbedAnnotations, hostPdfRequest } from "../lib/core/export";
+import { loadPdf, type LoadedPdf, type PageFile, type PdfOpener } from "../lib/core/loadPdf";
+import { readEmbeddedFiles, readOutline } from "../lib/core/pdfExtras";
+import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "../lib/core/xfdf";
 import { buildPdf, ExportError } from "../lib/export";
 import { browserFontProvider } from "../lib/export/fonts.browser";
 import { sourceProtection } from "../lib/export/protect";
@@ -9,33 +13,18 @@ import { viewSize } from "../lib/geometry";
 import type { Translate } from "../lib/i18n";
 import { decodeImage, ImageDecodeError } from "../lib/image/decodeImage.browser";
 import { createId } from "../lib/model/id";
-import {
-  addAnnotations,
-  addAttachment,
-  insertPages,
-  setFormValue,
-  type InsertedContent,
-} from "../lib/model/mutations";
+import { addAttachment, insertPages } from "../lib/model/mutations";
 import type {
-  Annotation,
   DocumentModel,
-  FieldValue,
-  FormWidget,
   PageRef,
   PdfExportOptions,
   PdfProtection,
-  Rotation,
   SourceFile,
 } from "../lib/model/types";
-import {
-  importPageAnnotations,
-  readAnnotationExtras,
-  type PdfAnnotationExtras,
-} from "../lib/pdf/importAnnotations";
 import { closePdf, openPdf, PdfPasswordError } from "../lib/pdf/pdfjs.browser";
 import { rasterizePdf } from "../lib/pdf/rasterize.browser";
 import { isSignedPdf, readSignatureInfo } from "../lib/pdf/signatureInfo";
-import { createDisplayPdf, parsePdfJsRef } from "../lib/pdf/stripAnnotations";
+import { parsePdfJsRef } from "../lib/pdf/stripAnnotations";
 import type { PlatformAdapter } from "../lib/platform/types";
 import { findMatches, type SearchOptions } from "../lib/search";
 import type { KeyValueStore } from "../lib/storage/kvStore";
@@ -49,8 +38,6 @@ import { SETTINGS_KEY, type ViewerSettings } from "../lib/storage/settings";
 import { decodeText, encodeText } from "../lib/text/decode";
 import { TEXT_FILE_ACCEPT, textLanguageFor } from "../lib/text/languages";
 import { isFieldTool, restoredTool } from "../lib/tools";
-import { parseXfdf, type XfdfImport } from "../lib/xfdf/parseXfdf";
-import { serializeXfdf } from "../lib/xfdf/serializeXfdf";
 import type { ViewerRuntime } from "./runtime.browser";
 import {
   isOfficeMode,
@@ -58,7 +45,6 @@ import {
   MIN_ZOOM,
   NO_LIST_FILTERS,
   selectDoc,
-  type OutlineNode,
   type ViewerStore,
 } from "./store";
 import { STRUCTURAL_MAX_BYTES, type StructuralInputs } from "./structural";
@@ -94,21 +80,8 @@ export interface PageSize {
   height: number;
 }
 
-interface LoadedPdf {
-  source: SourceFile;
-  display: PDFDocumentProxy;
-  content: InsertedContent;
-  /** Files attached to pages through FileAttachment annotations. */
-  pageFiles: Array<{ pageIndex: number; name: string; description: string; bytes: Uint8Array }>;
-  /** Model ids of imported annotations with foreign detail (D-5). */
-  foreignIds: string[];
-}
-
 /** File kinds `onPickFile` may receive: those the viewer can display. */
 const HOST_PICKABLE = new Set<FileKind>(["pdf", "image", "docx", "pptx", "xlsx", "dxf", "text"]);
-
-/** LC9/C3: stamps and signatures burned into an image; one with a comment thread stays an annotation. */
-const isBurnableStamp = (a: Annotation) => a.type === "stamp" && a.replies.length === 0;
 
 /** Space goToPage leaves above a page top, in CSS pixels. */
 const TOP_INSET = 8;
@@ -117,40 +90,8 @@ const ZOOM_STEPS = [
   0.1, 0.25, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8,
 ];
 
-/** The page annotations the PDF importer left to pdf.js, as kept on the source (NinoxDocumentViewerMergeXfdf MX6). */
-function skippedAnnotations(
-  extras: ReadonlyMap<string, PdfAnnotationExtras> | undefined,
-  importedIds: readonly string[],
-): Pick<SourceFile, "skippedNames" | "unnamedSkipped"> {
-  const imported = new Set(importedIds);
-  const skipped = [...(extras ?? [])].filter(
-    ([key, entry]) => !imported.has(key) && entry.subtype !== "Widget",
-  );
-  return {
-    skippedNames: skipped.flatMap(([, entry]) => (entry.name ? [entry.name] : [])),
-    unnamedSkipped: skipped.some(
-      ([, entry]) => !entry.name && entry.subtype !== "Popup" && entry.subtype !== "Link",
-    ),
-  };
-}
-
-/**
- * Whether writing `xfdf` into the source PDF could duplicate an annotation: it names (or deletes) one
- * the importer skipped, so both would end up with the same `/NM`, or the PDF has annotations without
- * `/NM` the XFDF may hold an unrecognisable copy of.
- */
-function mayDuplicate(xfdf: XfdfImport, source: SourceFile | undefined): boolean {
-  if (!source) return false;
-  const named = new Set([
-    ...xfdf.annotations.flatMap((a) => [a.id, ...a.replies.map((r) => r.id)]),
-    ...xfdf.deletedIds,
-  ]);
-  return (
-    !!source.unnamedSkipped ||
-    !!source.skippedNames?.some((name) => named.has(name)) ||
-    !!source.unnamedIds?.some((id) => !named.has(id))
-  );
-}
+/** The browser pdf.js setup, as the shared loader takes it. */
+const BROWSER_PDF: PdfOpener = { open: openPdf, close: closePdf };
 
 /**
  * Orchestrates everything that needs more than a state change: opening files,
@@ -520,135 +461,15 @@ export class ViewerController {
     existingIds: ReadonlySet<string> = new Set(),
   ): Promise<LoadedPdf> {
     this.store.setState({ loadingMessage: this.t("loadingPages") });
-    const doc = await openPdf(file.bytes, password);
-    const key = createId();
-    let extras: Awaited<ReturnType<typeof readAnnotationExtras>> | undefined;
-    try {
-      extras = await readAnnotationExtras(file.bytes, password);
-    } catch (error) {
-      // pdf.js can open some damaged files pdf-lib can't; we only lose /NM, /Subj, /IC then.
-      console.warn("NinoxDocumentViewer: reading annotation details failed", error);
-    }
-    const pages: PageRef[] = [];
-    const annotations: Annotation[] = [];
-    const fields: FormWidget[] = [];
-    const formValues: Record<string, FieldValue> = {};
-    const importedIds: string[] = [];
-    const unnamedIds: string[] = [];
-    const pageFiles: LoadedPdf["pageFiles"] = [];
-    const readPage = async (i: number) => {
-      const page = await doc.getPage(i);
-      const [x1, y1, x2, y2] = page.view;
-      const ref: PageRef = {
-        id: createId(),
-        source: { kind: "pdf", sourceKey: key, index: i - 1 },
-        width: x2 - x1,
-        height: y2 - y1,
-        originX: x1,
-        originY: y1,
-        baseRotation: (((page.rotate % 360) + 360) % 360) as Rotation,
-        rotation: 0,
-      };
-      const items = await page.getAnnotations({ intent: "display" });
-      const files = (
-        items as Array<{
-          annotationType: number;
-          file?: { filename: string; content: Uint8Array; description?: string };
-        }>
-      )
-        .filter((a) => a.annotationType === AnnotationType.FILEATTACHMENT && a.file)
-        .map((a) => ({
-          pageIndex: i - 1,
-          name: a.file!.filename,
-          description: a.file!.description ?? "",
-          bytes: a.file!.content,
-        }));
-      return {
-        ref,
-        files,
-        imported: importPageAnnotations(items as unknown[], ref.id, ref, extras),
-      };
-    };
-    // The worker answers requests concurrently; batches keep large files fast without flooding it.
-    const BATCH = 16;
-    for (let start = 1; start <= doc.numPages; start += BATCH) {
-      const end = Math.min(doc.numPages, start + BATCH - 1);
-      const batch = await Promise.all(
-        Array.from({ length: end - start + 1 }, (_, k) => readPage(start + k)),
-      );
-      for (const { ref, imported, files } of batch) {
-        pages.push(ref);
-        pageFiles.push(...files);
-        annotations.push(...imported.annotations);
-        fields.push(...imported.widgets);
-        Object.assign(formValues, imported.formValues);
-        importedIds.push(...imported.importedIds);
-        unnamedIds.push(...imported.unnamedIds);
-      }
-      if (doc.numPages > BATCH) {
-        this.store.setState({ loadingMessage: `${this.t("loadingPages")} ${end}/${doc.numPages}` });
-      }
-    }
-    // Ids must be unique across pages and documents; /NM values are not always.
-    const taken = new Set(existingIds);
-    for (let i = 0; i < annotations.length; i++) {
-      if (taken.has(annotations[i].id)) {
-        annotations[i] = { ...annotations[i], id: createId() };
-        // A fresh id is as unrecognisable as a missing /NM for an .xfdf copy (NinoxDocumentViewerMergeXfdf gate).
-        unnamedIds.push(annotations[i].id);
-      }
-      taken.add(annotations[i].id);
-    }
-    for (let i = 0; i < fields.length; i++) {
-      if (taken.has(fields[i].id)) fields[i] = { ...fields[i], id: createId() };
-      taken.add(fields[i].id);
-    }
-    // Read before `doc` may be closed below; the display copy has pdf-lib's producer.
-    const info = (await doc.getMetadata().catch(() => null))?.info as
-      { Producer?: unknown } | undefined;
-    // pdf.js reports permissions only for encrypted files, also those with an owner password only (D-3);
-    // pdf-lib's flag covers a failing pdf.js call.
-    const permissions = await doc.getPermissions().catch(() => null);
-    const encrypted = password !== undefined || !!extras?.encrypted || permissions !== null;
-    let display = doc;
-    if (importedIds.length > 0 || password !== undefined) {
-      try {
-        const bytes = await createDisplayPdf(file.bytes, password, importedIds);
-        display = await openPdf(bytes);
-        void closePdf(doc);
-      } catch (error) {
-        // The file still opens; pdf.js then also draws the imported annotations.
-        console.warn("NinoxDocumentViewer: creating the display copy failed", error);
-      }
-    }
-    const source: SourceFile = {
-      key,
-      kind: "pdf",
-      name: file.name,
-      mimeType: "application/pdf",
-      bytes: file.bytes,
+    const loaded = await loadPdf(file, BROWSER_PDF, {
       password,
-      importedIds,
-      producer: typeof info?.Producer === "string" ? info.Producer : undefined,
-      stableIds: extras !== undefined,
-      ...skippedAnnotations(extras, importedIds),
-      unnamedIds,
-      encrypted,
-      permissions: permissions ? [...permissions] : null,
-      ...(extras?.burned.size ? { burned: extras.burned } : {}),
-      openedFormValues: { ...formValues },
-      openedFields: [...fields],
-    };
-    const foreignIds = annotations
-      .filter((a) => a.sourceId !== undefined && extras?.get(a.sourceId)?.foreign)
-      .map((a) => a.id);
-    return {
-      source,
-      display,
-      content: { pages, annotations, fields, formValues },
-      pageFiles,
-      foreignIds,
-    };
+      existingIds,
+      onProgress: (done, total) =>
+        this.store.setState({ loadingMessage: `${this.t("loadingPages")} ${done}/${total}` }),
+    });
+    for (const warning of loaded.warnings)
+      console.warn(`NinoxDocumentViewer: ${warning.message}`, warning.cause);
+    return loaded;
   }
 
   /**
@@ -738,63 +559,24 @@ export class ViewerController {
   private async loadPdfExtras(
     source: SourceFile,
     display: PDFDocumentProxy,
-    pageFiles: LoadedPdf["pageFiles"],
+    pageFiles: PageFile[],
   ): Promise<void> {
     try {
-      const outline = await display.getOutline();
-      const toNodes = async (items: NonNullable<typeof outline>): Promise<OutlineNode[]> =>
-        Promise.all(
-          items.map(async (item) => {
-            let pageIndex: number | null = null;
-            try {
-              const dest =
-                typeof item.dest === "string" ? await display.getDestination(item.dest) : item.dest;
-              const target = Array.isArray(dest) ? dest[0] : null;
-              if (typeof target === "number") pageIndex = target;
-              else if (target && typeof target === "object")
-                pageIndex = await display.getPageIndex(target as never);
-            } catch {
-              pageIndex = null;
-            }
-            return {
-              title: item.title,
-              pageIndex,
-              url: item.url ?? null,
-              bold: item.bold,
-              italic: item.italic,
-              children: item.items?.length ? await toNodes(item.items) : [],
-            };
-          }),
-        );
-      // pdf.js 6 returns a Map and may leave `content` out; it is then fetched by id.
-      const attachments = await display.getAttachments();
-      const embeddedFiles: Array<{ name: string; description: string; size: number; key: string }> =
-        [];
-      for (const [id, a] of attachments ?? []) {
-        const content = a.content ?? (await display.getAttachmentContent(id));
-        if (!content) continue;
-        const key = `${source.key}:${id}`;
-        this.runtime.embeddedFiles.set(key, { name: a.filename, bytes: content });
-        embeddedFiles.push({
-          name: a.filename,
-          description: a.description ?? "",
-          size: content.byteLength,
-          key,
-        });
-      }
-      pageFiles.forEach((f, i) => {
-        const key = `${source.key}:page-file:${i}`;
-        this.runtime.embeddedFiles.set(key, { name: f.name, bytes: f.bytes });
-        embeddedFiles.push({
+      const outline = await readOutline(display);
+      const files = await readEmbeddedFiles(display, source.key, pageFiles);
+      const embeddedFiles = files.map((f) => {
+        this.runtime.embeddedFiles.set(f.key, { name: f.name, bytes: f.bytes });
+        return {
           name: f.name,
-          description: [`${this.t("page")} ${f.pageIndex + 1}`, f.description]
-            .filter(Boolean)
-            .join(" · "),
+          description:
+            f.pageIndex === undefined
+              ? f.description
+              : [`${this.t("page")} ${f.pageIndex + 1}`, f.description].filter(Boolean).join(" · "),
           size: f.bytes.byteLength,
-          key,
-        });
+          key: f.key,
+        };
       });
-      this.store.setState({ outline: outline ? await toNodes(outline) : [], embeddedFiles });
+      this.store.setState({ outline, embeddedFiles });
     } catch (error) {
       console.warn("NinoxDocumentViewer: reading outline or attachments failed", error);
     }
@@ -1029,23 +811,8 @@ export class ViewerController {
     const doc = selectDoc(state);
     if (!doc) return false;
     try {
-      const result = parseXfdf(xml, doc.pages, doc.fields);
-      // LC9: a stamp the PDF already shows drawn (a half-failed save, an old client) is not shown twice.
-      const burned = this.firstSource()?.burned;
-      if (burned) result.annotations = result.annotations.filter((a) => !burned.has(a.id));
-      const deleted = new Set(result.deletedIds);
-      const incoming = new Map(result.annotations.map((a) => [a.id, a]));
-      state.commit((d) => {
-        // Same name = same annotation (XFDF modify semantics): replace it.
-        let next: DocumentModel = {
-          ...d,
-          annotations: d.annotations.filter((a) => !incoming.has(a.id) && !deleted.has(a.id)),
-        };
-        next = addAnnotations(next, result.annotations);
-        for (const [name, value] of Object.entries(result.formValues))
-          next = setFormValue(next, name, value);
-        return next;
-      }, force);
+      const result = readXfdf(doc, xml, this.firstSource()?.burned);
+      state.commit((d) => mergeXfdf(d, result), force);
       state.toast(
         this.t("xfdfImported", { count: result.annotations.length }) +
           (result.warnings.length > 0
@@ -1055,7 +822,7 @@ export class ViewerController {
       );
       if (result.warnings.length > 0)
         console.warn("NinoxDocumentViewer: XFDF import notes", result.warnings);
-      return result.warnings.length === 0 && !mayDuplicate(result, this.firstSource());
+      return result.warnings.length === 0 && !xfdfMayDuplicate(result, this.firstSource());
     } catch (error) {
       state.toast(error instanceof Error ? error.message : String(error), "error");
       return false;
@@ -1071,14 +838,11 @@ export class ViewerController {
   exportXfdf(withoutStamps = false): string {
     const doc = selectDoc(this.store.getState());
     if (!doc) return "";
-    const present = new Set(doc.annotations.map((a) => a.id));
-    const deleted = [...this.runtime.sourcedIds.values()]
-      .flatMap((ids) => [...ids])
-      .filter((id) => !present.has(id));
-    const annotations = withoutStamps
-      ? doc.annotations.filter((a) => !isBurnableStamp(a))
-      : doc.annotations;
-    return serializeXfdf({ ...doc, annotations }, deleted);
+    return writeXfdf(
+      doc,
+      [...this.runtime.sourcedIds.values()].flatMap((ids) => [...ids]),
+      withoutStamps,
+    );
   }
 
   async downloadXfdf(): Promise<void> {
@@ -1174,32 +938,9 @@ export class ViewerController {
   ): Promise<Uint8Array> {
     const doc = selectDoc(this.store.getState());
     if (!doc) throw new Error("No document");
-    // LC10: this export carries no protection, so drawing into a protected PDF would strip its encryption.
-    if (annotations !== "include" && doc.kind === "pdf" && this.firstSource()?.encrypted)
-      throw new Error("A protected PDF cannot be flattened");
-    // An image's other annotations stay in its .xfdf, so only its stamps are drawn.
-    const stampsOnly = doc.kind === "image" && annotations === "burnStamps";
-    const { bytes, warnings } = await this.buildPdf(
-      {
-        version: "1.7",
-        pageIndices: doc.pages.map((_, i) => i),
-        annotations: stampsOnly ? "flatten" : annotations,
-        flattenForms: false,
-        protection,
-        // Empty: the source's Info title and author are kept.
-        title: "",
-        author: "",
-      },
-      // Every open starts without overrides: the file's own layer state. Every export re-derives
-      // from the opened source, so stamps burned by an earlier save of this session are drawn once.
-      {
-        ...doc,
-        layerVisibility: {},
-        ...(stampsOnly && { annotations: doc.annotations.filter(isBurnableStamp) }),
-      },
-    );
-    if (warnings.length > 0)
-      throw new Error(`Export warnings: ${warnings.map((w) => w.message).join("; ")}`);
+    const request = hostPdfRequest(doc, this.firstSource(), annotations, protection);
+    const { bytes, warnings } = await this.buildPdf(request.options, request.model);
+    assertNoWarnings(warnings);
     if (annotations === "include" || doc.kind !== "image") return bytes;
     const jpeg = /\.(jpe?g|jfif)$/i.test(this.store.getState().fileName);
     // Image pages are created one point per pixel, so 72 dpi gives the native size.
@@ -1289,29 +1030,13 @@ export class ViewerController {
   async canEmbedAnnotations(): Promise<boolean> {
     const doc = selectDoc(this.store.getState());
     const source = this.firstSource();
-    if (!doc || doc.kind !== "pdf" || source?.kind !== "pdf") return false;
-    // Rewriting an encrypted file would drop its encryption (D-3).
-    if (source.password !== undefined || source.encrypted || !source.stableIds) return false;
-    // Rewriting an annotation with foreign detail would change how it looks (D-5).
-    const foreign = this.store.getState().structuralInputs?.foreignIds;
-    if (doc.annotations.some((a) => !a.flatten && foreign?.has(a.id))) return false;
-    const pageCount = this.runtime.pdfDocs.get(source.key)?.numPages;
-    const pagesAsOpened =
-      doc.pages.length === pageCount &&
-      doc.pages.every(
-        (p, i) =>
-          p.rotation === 0 &&
-          p.source.kind === "pdf" &&
-          p.source.sourceKey === source.key &&
-          p.source.index === i,
-      );
-    if (!pagesAsOpened) return false;
-    try {
-      // Read here: the store's signatureFields are filled only after open resolved, and list AcroForm fields only.
-      return !(await isSignedPdf(source.bytes, source.password));
-    } catch {
-      return false;
-    }
+    if (!doc || !source) return false;
+    return canEmbedAnnotations({
+      model: doc,
+      source,
+      foreignIds: this.store.getState().structuralInputs?.foreignIds,
+      pageCount: this.runtime.pdfDocs.get(source.key)?.numPages,
+    });
   }
 
   /** Runs an export and saves the result. Returns warnings to show. */
