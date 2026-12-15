@@ -1,0 +1,216 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { createCanvas } from "@napi-rs/canvas";
+import { describe, expect, it, vi } from "vitest";
+import { buildSourcePdf } from "../../../tests/fixtures/export/builders";
+import { makeModel, makePage, makeSource, makeSquare } from "../../../tests/fixtures/factories";
+import { exifPayload, ORIENTATION_TAG, segment } from "../../../tests/fixtures/jpeg";
+import { closePdfNode, openPdfNode } from "../pdf/pdfjs.node";
+import { decodeImageForPdf } from "../thumbnail/renderThumbnail";
+import { ThumbnailTooLargeError } from "../thumbnail/errors";
+import { canEmbedAnnotations, hostPdfRequest } from "./export";
+import { loadPdf, type PdfOpener } from "./loadPdf";
+import { quadsForRange } from "./textGeometry";
+import { readXfdf, xfdfMayDuplicate } from "./xfdf";
+import { makeAnnotation } from "../../../tests/fixtures/factories";
+import type { StampAnnotation } from "../model/types";
+import { mergeXfdf } from "./xfdf";
+
+describe("loadPdf", () => {
+  it("returns warnings instead of logging when details cannot be read", async () => {
+    const real = await buildSourcePdf();
+    // pdf.js opens the real file; pdf-lib gets bytes it cannot parse.
+    const opener: PdfOpener = { open: () => openPdfNode(real), close: closePdfNode };
+    const loaded = await loadPdf({ bytes: new Uint8Array([1, 2, 3]), name: "x.pdf" }, opener, {
+      password: "",
+    });
+    expect(loaded.warnings.map((w) => w.code)).toEqual(["ANNOTATION_DETAILS", "DISPLAY_COPY"]);
+    expect(loaded.warnings[0].cause).toBeInstanceOf(Error);
+    expect(loaded.source.stableIds).toBe(false);
+    await closePdfNode(loaded.display);
+  });
+
+  it("reports progress for files with more than one batch of pages", async () => {
+    const bytes = await buildSourcePdf({ sizes: Array.from({ length: 20 }, () => [100, 100]) });
+    const progress = vi.fn();
+    const loaded = await loadPdf(
+      { bytes, name: "long.pdf" },
+      { open: (b, p) => openPdfNode(b, p), close: closePdfNode },
+      { onProgress: progress },
+    );
+    expect(loaded.content.pages).toHaveLength(20);
+    expect(progress.mock.calls).toEqual([
+      [16, 20],
+      [20, 20],
+    ]);
+    await closePdfNode(loaded.display);
+  });
+});
+
+describe("xfdf helpers", () => {
+  const page = makePage({ id: "p" });
+  const model = makeModel({ pages: [page] });
+  const xfdf = `<xfdf xmlns="http://ns.adobe.com/xfdf/"><annots><square page="0" rect="0,0,10,10" name="a"/><square page="0" rect="0,0,10,10" name="burned"/></annots><delete><id>gone</id></delete></xfdf>`;
+
+  it("drops burned stamps and merges by name", () => {
+    const imported = readXfdf(model, xfdf, new Set(["burned"]));
+    expect(imported.annotations.map((a) => a.id)).toEqual(["a"]);
+    const merged = mergeXfdf(
+      {
+        ...model,
+        annotations: [
+          makeSquare({ id: "a", pageId: "p" }),
+          makeSquare({ id: "gone", pageId: "p" }),
+        ],
+      },
+      imported,
+    );
+    expect(merged.annotations.map((a) => a.id)).toEqual(["a"]);
+    expect(readXfdf(model, xfdf, undefined).annotations).toHaveLength(2);
+  });
+
+  it("tells when embedding could duplicate an annotation", () => {
+    const imported = readXfdf(model, xfdf, undefined);
+    const source = makeSource(new Uint8Array());
+    expect(xfdfMayDuplicate(imported, undefined)).toBe(false);
+    expect(xfdfMayDuplicate(imported, source)).toBe(false);
+    expect(xfdfMayDuplicate(imported, { ...source, unnamedSkipped: true })).toBe(true);
+    expect(xfdfMayDuplicate(imported, { ...source, skippedNames: ["gone"] })).toBe(true);
+    expect(xfdfMayDuplicate(imported, { ...source, unnamedIds: ["a"] })).toBe(false);
+    expect(xfdfMayDuplicate(imported, { ...source, unnamedIds: ["other"] })).toBe(true);
+  });
+});
+
+describe("host export helpers", () => {
+  const stamp = makeAnnotation<StampAnnotation>({
+    type: "stamp",
+    id: "st",
+    appearance: { kind: "text", label: "OK", color: "#000000" },
+    isSignature: false,
+    rotation: 0,
+  });
+
+  it("burns only stamps into an image", () => {
+    const image = makeModel({
+      kind: "image",
+      annotations: [stamp, makeSquare()],
+      layerVisibility: { s: { a: false } },
+    });
+    const request = hostPdfRequest(image, undefined, "burnStamps", null);
+    expect(request.options.annotations).toBe("flatten");
+    expect(request.model.annotations).toEqual([stamp]);
+    expect(request.model.layerVisibility).toEqual({});
+    expect(hostPdfRequest(image, undefined, "include", null).model.annotations).toHaveLength(2);
+  });
+
+  it("checks whether annotations can be embedded", async () => {
+    const bytes = await buildSourcePdf({ sizes: [[100, 100]] });
+    const page = makePage({ source: { kind: "pdf", sourceKey: "k", index: 0 } });
+    const model = makeModel({ pages: [page], annotations: [makeSquare({ id: "f" })] });
+    const source = makeSource(bytes, { key: "k", stableIds: true });
+    const inputs = { model, source, foreignIds: new Set<string>(), pageCount: 1 };
+    expect(await canEmbedAnnotations(inputs)).toBe(true);
+    expect(await canEmbedAnnotations({ ...inputs, model: { ...model, kind: "image" } })).toBe(
+      false,
+    );
+    expect(await canEmbedAnnotations({ ...inputs, source: undefined })).toBe(false);
+    expect(await canEmbedAnnotations({ ...inputs, source: { ...source, stableIds: false } })).toBe(
+      false,
+    );
+    expect(await canEmbedAnnotations({ ...inputs, foreignIds: new Set(["f"]) })).toBe(false);
+    expect(
+      await canEmbedAnnotations({
+        ...inputs,
+        foreignIds: new Set(["f"]),
+        model: { ...model, annotations: [makeSquare({ id: "f", flatten: true })] },
+      }),
+    ).toBe(true);
+    expect(await canEmbedAnnotations({ ...inputs, pageCount: 2 })).toBe(false);
+    expect(
+      await canEmbedAnnotations({
+        ...inputs,
+        model: { ...model, pages: [{ ...page, rotation: 90 }] },
+      }),
+    ).toBe(false);
+    expect(
+      await canEmbedAnnotations({ ...inputs, source: { ...source, bytes: new Uint8Array([1]) } }),
+    ).toBe(false);
+  });
+});
+
+describe("quadsForRange", () => {
+  const text = {
+    text: "abcd\nxy",
+    itemStarts: [0, 5, 7],
+    items: [
+      { transform: [10, 0, 0, 10, 100, 200], width: 40, height: 10, length: 4 },
+      // Rotated 90° (text running up), height taken from the matrix.
+      { transform: [0, 10, -10, 0, 50, 50], width: 20, height: 0, length: 2 },
+      { transform: [0, 0, 0, 0, 0, 0], width: 0, height: 0, length: 0 },
+    ],
+  };
+
+  it("interpolates inside an item", () => {
+    expect(quadsForRange(text, 1, 3)).toEqual([110, 208, 130, 208, 110, 198, 130, 198]);
+  });
+
+  it("follows the text direction", () => {
+    const quad = quadsForRange(text, 5, 7).map((n) => Math.round(n));
+    expect(quad).toEqual([42, 50, 42, 70, 52, 50, 52, 70]);
+  });
+
+  it("skips items outside the range and empty items", () => {
+    expect(quadsForRange(text, 4, 5)).toEqual([]);
+    expect(quadsForRange(text, 7, 9)).toEqual([]);
+  });
+});
+
+describe("decodeImageForPdf", () => {
+  const draw = (mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp") => {
+    const canvas = createCanvas(4, 3);
+    canvas.getContext("2d").fillRect(0, 0, 2, 3);
+    return new Uint8Array(canvas.toBuffer(mime as "image/png"));
+  };
+
+  it("keeps PNG and upright JPEG files as they are", async () => {
+    const png = draw("image/png");
+    expect(await decodeImageForPdf(png, 1e8)).toEqual({
+      bytes: png,
+      mimeType: "image/png",
+      width: 4,
+      height: 3,
+    });
+    const jpeg = draw("image/jpeg");
+    expect((await decodeImageForPdf(jpeg, 1e8))!.bytes).toBe(jpeg);
+  });
+
+  it("converts other formats to PNG", async () => {
+    const webp = await decodeImageForPdf(draw("image/webp"), 1e8);
+    expect(webp).toMatchObject({ mimeType: "image/png", width: 4, height: 3 });
+    const tiff = await decodeImageForPdf(
+      new Uint8Array(readFileSync("tests/fixtures/tiff/lzw.tif")),
+      1e8,
+    );
+    expect(tiff?.mimeType).toBe("image/png");
+    expect(
+      await decodeImageForPdf(new Uint8Array(readFileSync("tests/fixtures/tiff/cmyk.tif")), 1e8),
+    ).toBeNull();
+  });
+
+  it("turns rotated JPEG photos upright as JPEG", async () => {
+    const plain = draw("image/jpeg");
+    const exif = segment(0xffe1, exifPayload({ tags: [{ tag: ORIENTATION_TAG, value: 6 }] }));
+    // SOI, then the EXIF segment, then the rest of the canvas JPEG.
+    const rotated = new Uint8Array([...plain.subarray(0, 2), ...exif, ...plain.subarray(2)]);
+    const result = await decodeImageForPdf(rotated, 1e8);
+    expect(result).toMatchObject({ mimeType: "image/jpeg", width: 3, height: 4 });
+    expect(result!.bytes).not.toBe(rotated);
+  });
+
+  it("refuses large and unknown images", async () => {
+    await expect(decodeImageForPdf(draw("image/png"), 2)).rejects.toBeInstanceOf(
+      ThumbnailTooLargeError,
+    );
+    expect(await decodeImageForPdf(new Uint8Array([1, 2, 3]), 1e8)).toBeNull();
+  });
+});
