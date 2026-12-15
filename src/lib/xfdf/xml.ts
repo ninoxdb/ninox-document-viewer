@@ -54,7 +54,9 @@ class Node implements XmlElement {
   }
 
   get textContent(): string {
-    return this.content.map((part) => (typeof part === "string" ? part : part.textContent)).join("");
+    return this.content
+      .map((part) => (typeof part === "string" ? part : part.textContent))
+      .join("");
   }
 
   getAttribute(name: string): string | null {
@@ -91,7 +93,7 @@ class Reader {
 
   constructor(xml: string) {
     // XML parsers report CR LF and lone CR as LF (XML 1.0 §2.11).
-    this.text = xml.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+    this.text = xml.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     const bad = INVALID_CHAR.exec(this.text);
     if (bad) this.fail("Invalid character", bad.index);
   }
@@ -153,7 +155,8 @@ class Reader {
       if (this.text.startsWith("</", this.pos)) {
         this.pos += 2;
         const start = this.pos;
-        if (this.name() !== node.name) this.fail(`Closing tag does not match <${node.name}>`, start);
+        if (this.name() !== node.name)
+          this.fail(`Closing tag does not match <${node.name}>`, start);
         this.space();
         this.expect(">");
         return;

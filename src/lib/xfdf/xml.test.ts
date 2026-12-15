@@ -5,7 +5,7 @@ import { parseXml, XmlSyntaxError } from "./xml";
 describe("parseXml", () => {
   it("reads elements, attributes and text like the DOM", () => {
     const root = parseXml(
-      `﻿<?xml version="1.0" encoding="UTF-8"?>\n<!-- note -->\n<!DOCTYPE xfdf>\n<x:xfdf xmlns:x="ns" a='1' b = "two"><annots><square name="s"/><text>Hi <b>there</b><![CDATA[ <raw> ]]><?pi x?><!-- c --></text></annots></x:xfdf>\n<!-- end -->`,
+      `\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<!-- note -->\n<!DOCTYPE xfdf>\n<x:xfdf xmlns:x="ns" a='1' b = "two"><annots><square name="s"/><text>Hi <b>there</b><![CDATA[ <raw> ]]><?pi x?><!-- c --></text></annots></x:xfdf>\n<!-- end -->`,
     );
     expect(root.localName).toBe("xfdf");
     expect(root.getAttribute("a")).toBe("1");

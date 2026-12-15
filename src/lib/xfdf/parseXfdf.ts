@@ -216,7 +216,11 @@ function readFieldValue(field: XmlElement): FieldValue | null {
   return values.length === 1 ? values[0] : values;
 }
 
-function collectFields(parent: XmlElement, prefix: string, values: Record<string, FieldValue>): void {
+function collectFields(
+  parent: XmlElement,
+  prefix: string,
+  values: Record<string, FieldValue>,
+): void {
   for (const field of Array.from(parent.children)) {
     if (field.localName !== "field") continue;
     const name = field.getAttribute("name") ?? "";

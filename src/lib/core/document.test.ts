@@ -1,0 +1,458 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  buildOutlinedPdf,
+  buildSourcePdf,
+  TINY_PNG,
+} from "../../../tests/fixtures/export/builders";
+import { buildLayeredPdf } from "../../../tests/fixtures/layeredPdf";
+import { buildSignedPdf } from "../../../tests/fixtures/signedPdf";
+import { HOST_SAMPLE_XFDF } from "../../../tests/fixtures/xfdf/hostSample";
+import { buildAnnotatedPdf, buildFormPdf } from "../../../tests/fixtures/xfdf/syntheticPdf";
+import { ImageDecodeError } from "../image/decodeError";
+import { PdfPasswordError } from "../pdf/errors";
+import { ThumbnailTooLargeError } from "../thumbnail/errors";
+import { XfdfParseError } from "../xfdf/parseXfdf";
+import {
+  applyXfdf,
+  attachFile,
+  canEmbedAnnotations,
+  CoreDocument,
+  exportImage,
+  exportPdf,
+  insertFile,
+  openDocument,
+  renderPage,
+  toXfdf,
+} from "./document";
+import { CoreError } from "./errors";
+import * as create from "./factories";
+import * as mutations from "./mutations";
+
+const author = { author: "Review agent", authorId: "agent-1", now: "2026-12-15T10:00:00.000Z" };
+const opened: CoreDocument[] = [];
+
+async function open(bytes: Uint8Array, options: Parameters<typeof openDocument>[1] = {}) {
+  const doc = await openDocument(bytes, options);
+  opened.push(doc);
+  return doc;
+}
+
+afterEach(async () => {
+  await Promise.all(opened.splice(0).map((doc) => doc.close()));
+});
+
+async function pdfInfo(bytes: Uint8Array) {
+  const task = getDocument({ data: bytes.slice(), verbosity: 0 });
+  const doc = await task.promise;
+  const annotations = await (await doc.getPage(1)).getAnnotations();
+  const pages = doc.numPages;
+  await task.destroy();
+  return { pages, annotations };
+}
+
+describe("openDocument", () => {
+  it("opens a PDF with pages, text, search and quads", async () => {
+    const doc = await open(await buildSourcePdf({ embeddedText: true }), { name: "two.pdf" });
+    expect(doc.kind).toBe("pdf");
+    expect(doc.model.name).toBe("two.pdf");
+    expect(doc.model.pages).toHaveLength(2);
+    expect(doc.firstSource.name).toBe("two.pdf");
+    expect(doc.sources.size).toBe(1);
+    expect((await doc.pageText(1)).text).toContain("Page 2");
+    // Cached.
+    expect(doc.pageText(1)).toBe(doc.pageText(doc.model.pages[1]));
+    const matches = await doc.search("page 2");
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({ pageIndex: 1, pageId: doc.model.pages[1].id });
+    expect(matches[0].excerpt.hit).toBe("Page 2");
+    expect(matches[0].quadPoints).toHaveLength(8);
+    const [x1, y1, x2] = matches[0].quadPoints;
+    expect(x1).toBeCloseTo(72, 0);
+    expect(x2).toBeGreaterThan(x1);
+    expect(y1).toBeGreaterThan(841.89 - 72);
+    expect(await doc.search("Page", { caseSensitive: true, wholeWord: true })).toHaveLength(2);
+    expect(await doc.textQuads(0, 0, 4)).toHaveLength(8);
+    expect(await doc.textQuads(0, 100, 200)).toEqual([]);
+    await expect(doc.pageText(5)).rejects.toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
+    expect(doc.warnings).toEqual([]);
+    expect(doc.xfdf).toBeNull();
+  });
+
+  it("reads annotations, replies and the ids an XFDF export deletes", async () => {
+    const { bytes } = await buildAnnotatedPdf();
+    const doc = await open(bytes, { name: "a.pdf" });
+    expect(doc.model.annotations.length).toBeGreaterThan(5);
+    expect(doc.sourcedIds.size).toBe(doc.model.annotations.filter((a) => a.sourceId).length);
+    const [first] = doc.model.annotations;
+    const model = mutations.deleteAnnotations(doc.model, [first.id]);
+    const xfdf = toXfdf(doc, model);
+    expect(xfdf).toContain(`<delete><id>${first.id}</id></delete>`);
+    const back = applyXfdf(doc, doc.model, xfdf);
+    expect(back.model.annotations.map((a) => a.id)).not.toContain(first.id);
+    expect(back.deletedIds).toEqual([first.id]);
+  });
+
+  it("reads form fields and values and fills them", async () => {
+    const { bytes } = await buildFormPdf();
+    const doc = await open(bytes, { name: "form.pdf" });
+    expect(doc.model.formValues["person.name"]).toBe("Jane Example");
+    expect(doc.model.fields.map((f) => f.type)).toEqual(
+      expect.arrayContaining(["text", "checkbox", "radio", "combobox", "listbox", "signature"]),
+    );
+    let model = mutations.setFormValue(doc.model, "person.name", "Max Example");
+    model = mutations.setFormValue(model, "optOut", true);
+    model = mutations.setFormValue(model, "choice", "A");
+    model = mutations.setFormValue(model, "languages", ["de"]);
+    const { bytes: pdf } = await exportPdf(doc, model);
+    const again = await open(pdf);
+    expect(again.model.formValues).toMatchObject({
+      "person.name": "Max Example",
+      optOut: true,
+      choice: "A",
+      languages: ["de"],
+    });
+    expect(doc.signatureFields.map((s) => s.fieldName)).toContain("signature");
+  });
+
+  it("asks for the password of an encrypted PDF", async () => {
+    const { bytes } = await buildFormPdf("fixture-only-password");
+    await expect(openDocument(bytes)).rejects.toBeInstanceOf(PdfPasswordError);
+    await expect(openDocument(bytes, { password: "wrong" })).rejects.toMatchObject({
+      incorrect: true,
+    });
+    const doc = await open(bytes, { password: "fixture-only-password" });
+    expect(doc.firstSource.encrypted).toBe(true);
+    expect(await canEmbedAnnotations(doc, doc.model)).toBe(false);
+    await expect(exportPdf(doc, doc.model, { annotations: "flatten" })).rejects.toMatchObject({
+      code: "PROTECTED_PDF",
+    });
+    // The page renders from the decrypted copy.
+    const page = await renderPage(doc, doc.model, 0, { maxSize: 100 });
+    expect(page.mimeType).toBe("image/jpeg");
+  });
+
+  it("reads the outline, attachments and layers", async () => {
+    const outlined = await open(await buildOutlinedPdf());
+    expect(outlined.outline.length).toBeGreaterThan(0);
+    const layered = await buildLayeredPdf({
+      layers: [
+        { name: "Walls", color: [1, 0, 0], rect: [10, 10, 50, 50] },
+        { name: "Notes", color: [0, 0, 1], rect: [60, 10, 50, 50] },
+      ],
+    });
+    const doc = await open(layered.bytes, { name: "plan.pdf" });
+    expect(doc.layers).toHaveLength(1);
+    expect(doc.layers[0].groups.map((g) => g.name)).toEqual(["Walls", "Notes"]);
+    const hidden = mutations.setLayerVisibility(doc.model, doc.layers[0].sourceKey, {
+      [layered.ids[0]]: false,
+    });
+    const { bytes } = await exportPdf(doc, hidden, { layers: "model" });
+    expect(bytes.byteLength).toBeGreaterThan(0);
+    const attached = attachFile(doc, doc.model, {
+      name: "notes.txt",
+      bytes: new TextEncoder().encode("hello"),
+      now: new Date("2026-12-15T10:00:00Z"),
+    });
+    expect(attached.attachments[0]).toMatchObject({
+      name: "notes.txt",
+      mimeType: "application/octet-stream",
+      relationship: "Supplement",
+      createdAt: "2026-12-15T10:00:00.000Z",
+    });
+    const reopened = await open((await exportPdf(doc, attached)).bytes);
+    expect(reopened.attachments.map((a) => a.name)).toEqual(["notes.txt"]);
+    expect(new TextDecoder().decode(reopened.attachments[0].bytes)).toBe("hello");
+    const typed = attachFile(doc, doc.model, {
+      name: "data.json",
+      bytes: new Uint8Array(1),
+      mimeType: "application/json",
+      description: "d",
+      relationship: "Data",
+      now: "2026-01-01T00:00:00.000Z",
+    });
+    expect(typed.attachments[0]).toMatchObject({
+      mimeType: "application/json",
+      relationship: "Data",
+    });
+    expect(
+      attachFile(doc, doc.model, { name: "x", bytes: new Uint8Array(1) }).attachments[0].createdAt,
+    ).toMatch(/^\d{4}-/);
+  });
+
+  it("reports signed PDFs as not embeddable", async () => {
+    const doc = await open(await buildSignedPdf());
+    expect(doc.signatureFields.some((s) => s.signed)).toBe(true);
+    expect(await canEmbedAnnotations(doc, doc.model)).toBe(false);
+  });
+
+  it("applies stored XFDF on open", async () => {
+    const doc = await open(await buildSourcePdf(), { xfdf: HOST_SAMPLE_XFDF });
+    expect(doc.model.annotations.length).toBeGreaterThan(0);
+    expect(doc.xfdf).toMatchObject({ deletedIds: [] });
+    expect(typeof doc.xfdf!.exact).toBe("boolean");
+    const blank = await open(await buildSourcePdf(), { xfdf: "  " });
+    expect(blank.xfdf).toBeNull();
+    await expect(openDocument(await buildSourcePdf(), { xfdf: "<xfdf>" })).rejects.toBeInstanceOf(
+      XfdfParseError,
+    );
+  });
+
+  it("opens images and exports them with stamps burned in", async () => {
+    const doc = await open(TINY_PNG, { name: "scan.png" });
+    expect(doc.kind).toBe("image");
+    expect(doc.model.pages).toHaveLength(1);
+    expect((await doc.pageText(0)).text).toBe("");
+    expect(await canEmbedAnnotations(doc, doc.model)).toBe(false);
+    const pageId = doc.model.pages[0].id;
+    const model = mutations.addAnnotations(doc.model, [
+      create.mark({ ...author, pageId, kind: "check", center: { x: 1, y: 1 } }),
+    ]);
+    const png = await exportImage(doc, model);
+    expect(png.mimeType).toBe("image/png");
+    expect([png.width, png.height]).toEqual([doc.model.pages[0].width, doc.model.pages[0].height]);
+    const jpeg = await exportImage(doc, { ...model, name: "scan.jpg" }, { annotations: "flatten" });
+    expect(jpeg.mimeType).toBe("image/jpeg");
+    const pdf = await open(await buildSourcePdf());
+    await expect(exportImage(pdf, pdf.model)).rejects.toMatchObject({ code: "WRONG_KIND" });
+  });
+
+  it("refuses files it cannot open", async () => {
+    await expect(openDocument(new TextEncoder().encode("hello"))).rejects.toMatchObject({
+      code: "UNSUPPORTED_FILE",
+    });
+    const heic = new Uint8Array([
+      0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0, 0x6d, 0x69, 0x66,
+      0x31, 0x68, 0x65, 0x69, 0x63,
+    ]);
+    await expect(openDocument(heic)).rejects.toBeInstanceOf(ImageDecodeError);
+    await expect(openDocument(TINY_PNG, { maxPixels: 0 })).rejects.toBeInstanceOf(
+      ThumbnailTooLargeError,
+    );
+  });
+});
+
+describe("annotating and exporting", () => {
+  it("creates every factory's annotation and embeds them into the PDF", async () => {
+    const doc = await open(await buildSourcePdf({ embeddedText: true }), { name: "a.pdf" });
+    const pageId = doc.model.pages[0].id;
+    const at = { x: 100, y: 500 };
+    const [hit] = await doc.search("Page 1");
+    const annotations = [
+      create.textMarkup({
+        ...author,
+        pageId,
+        type: "highlight",
+        quadPoints: hit.quadPoints,
+        text: "Page 1",
+      }),
+      create.textMarkup({ ...author, pageId, type: "underline", quadPoints: hit.quadPoints }),
+      create.ink({ ...author, pageId, strokes: [[at, { x: 120, y: 520 }]], pen: "marker" }),
+      create.ink({ ...author, pageId, strokes: [[at, { x: 130, y: 520 }]] }),
+      create.line({ ...author, pageId, start: at, end: { x: 200, y: 500 } }),
+      create.line({ ...author, pageId, start: at, end: { x: 200, y: 450 }, arrow: true }),
+      create.shape({
+        ...author,
+        pageId,
+        type: "square",
+        rect: [100, 100, 200, 150],
+        style: { fillColor: "#00FF00" },
+      }),
+      create.shape({ ...author, pageId, type: "circle", rect: [100, 200, 200, 250] }),
+      create.poly({
+        ...author,
+        pageId,
+        type: "polygon",
+        vertices: [at, { x: 150, y: 550 }, { x: 200, y: 500 }],
+      }),
+      create.poly({ ...author, pageId, type: "polyline", vertices: [at, { x: 150, y: 450 }] }),
+      create.freeText({ ...author, pageId, rect: [300, 300, 450, 330], text: "Checked" }),
+      create.callout({ ...author, pageId, tip: at, text: "See here" }),
+      create.callout({ ...author, pageId, tip: at, at: { x: 50, y: 400 } }),
+      create.caret({ ...author, pageId, x: 120, bottom: 700, top: 712, contents: "insert" }),
+      create.caret({ ...author, pageId, x: 120, bottom: 690, top: 702, replaced: hit.quadPoints }),
+      create.note({ ...author, pageId, at, contents: "Please check @Jane Doe" }),
+      create.note({ ...author, pageId, at, contents: "Help", icon: "Help" }),
+      create.textStamp({ ...author, pageId, center: { x: 300, y: 600 }, label: "APPROVED" }),
+      create.textStamp({
+        ...author,
+        pageId,
+        center: { x: 300, y: 650 },
+        label: "DRAFT",
+        subLabel: "Agent, 15.12.2026",
+        color: "#1D4ED8",
+        contents: "c",
+      }),
+      create.imageStamp({
+        ...author,
+        pageId,
+        center: at,
+        dataUrl: `data:image/png;base64,${Buffer.from(TINY_PNG).toString("base64")}`,
+        width: 20,
+        height: 20,
+      }),
+      create.mark({ ...author, pageId, kind: "cross", center: at }),
+      create.date({ ...author, pageId, at: { x: 400, y: 100 } }),
+      create.date({
+        ...author,
+        pageId,
+        at: { x: 400, y: 150 },
+        text: "2026-12-15",
+        locale: "de-DE",
+      }),
+    ];
+    for (const a of annotations) {
+      expect(a).toMatchObject({ author: "Review agent", authorId: "agent-1", pageId });
+      if (a.type === "stamp") expect(a.isSignature).toBe(false);
+    }
+    expect(annotations[21]).toMatchObject({ text: "12/15/2026" });
+    let model = mutations.addAnnotations(doc.model, annotations);
+    const note = annotations[15];
+    model = mutations.addReply(model, note.id, create.reply({ ...author, contents: "Done" }));
+    const square = annotations[6];
+    model = mutations.setStatus(model, square.id, "completed", author.now);
+    const { bytes } = await exportPdf(doc, model);
+    const reopened = await open(bytes);
+    expect(reopened.model.annotations).toHaveLength(annotations.length);
+    const thread = reopened.model.annotations.find((a) => a.id === note.id)!;
+    expect(thread.replies.map((r) => r.contents)).toEqual(["Done"]);
+    expect(await canEmbedAnnotations(doc, model)).toBe(true);
+    // The XFDF of the same state reads back the same.
+    const xfdf = toXfdf(doc, model);
+    const back = applyXfdf(doc, doc.model, xfdf);
+    expect(back.warnings).toEqual([]);
+    expect(back.exact).toBe(true);
+    expect(back.model.annotations).toEqual(model.annotations);
+    expect(back.model.annotations.find((a) => a.id === square.id)!.status).toBe("completed");
+    expect(toXfdf(doc, model, { withoutStamps: true })).not.toContain("<stamp");
+  });
+
+  it("flattens, burns stamps, excludes and protects", async () => {
+    const doc = await open(await buildSourcePdf(), { name: "a.pdf" });
+    const pageId = doc.model.pages[0].id;
+    const model = mutations.addAnnotations(doc.model, [
+      create.textStamp({ ...author, pageId, center: { x: 300, y: 600 }, label: "OK" }),
+      create.note({ ...author, pageId, at: { x: 10, y: 800 }, contents: "n" }),
+    ]);
+    expect(
+      (await pdfInfo((await exportPdf(doc, model, { annotations: "flatten" })).bytes)).annotations,
+    ).toHaveLength(0);
+    const burned = await pdfInfo(
+      (await exportPdf(doc, model, { annotations: "burnStamps" })).bytes,
+    );
+    expect(burned.annotations.map((a) => a.subtype)).toEqual(["Text"]);
+    const excluded = await exportPdf(doc, model, {
+      annotations: "exclude",
+      pages: [1],
+      version: "PDF/A-2b",
+      title: "T",
+      author: "A",
+      flattenForms: true,
+      strict: false,
+    });
+    const info = await pdfInfo(excluded.bytes);
+    expect(info).toMatchObject({ pages: 1, annotations: [] });
+    const permissions = {
+      printing: "highResolution" as const,
+      copying: false,
+      modifying: false,
+      annotating: true,
+      fillingForms: true,
+      contentAccessibility: true,
+      documentAssembly: false,
+    };
+    const protectedPdf = await exportPdf(doc, model, {
+      protection: { userPassword: "", ownerPassword: "", permissions },
+    });
+    const reopened = await open(protectedPdf.bytes);
+    expect(reopened.firstSource.encrypted).toBe(true);
+  });
+
+  it("rejects a strict export with warnings", async () => {
+    const doc = await open(await buildSourcePdf({ standardFontText: true }));
+    await expect(exportPdf(doc, doc.model, { version: "PDF/A-2b" })).rejects.toMatchObject({
+      code: "EXPORT_WARNINGS",
+    });
+    const loose = await exportPdf(doc, doc.model, { version: "PDF/A-2b", strict: false });
+    expect(loose.warnings.length).toBeGreaterThan(0);
+  });
+
+  it("renders any page with its annotations", async () => {
+    const doc = await open(await buildSourcePdf(), { name: "a.pdf" });
+    const pageId = doc.model.pages[1].id;
+    const plain = await renderPage(doc, doc.model, 1, { maxSize: 200, format: "png" });
+    const model = mutations.addAnnotations(doc.model, [
+      create.shape({
+        ...author,
+        pageId,
+        type: "square",
+        rect: [200, 300, 400, 600],
+        style: { fillColor: "#FF0000", color: "#FF0000" },
+      }),
+    ]);
+    const drawn = await renderPage(doc, model, 1, { maxSize: 200, format: "png" });
+    expect(plain.mimeType).toBe("image/png");
+    expect(Math.max(drawn.width, drawn.height)).toBe(200);
+    expect(drawn.bytes).not.toEqual(plain.bytes);
+    expect(drawn.warnings).toEqual([]);
+    const jpeg = await renderPage(doc, model, 0);
+    expect(Math.max(jpeg.width, jpeg.height)).toBe(1600);
+    await expect(renderPage(doc, model, 2)).rejects.toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
+    await expect(renderPage(doc, model, 0.5)).rejects.toBeInstanceOf(CoreError);
+  });
+
+  it("inserts PDFs, images and blank pages", async () => {
+    const doc = await open(await buildSourcePdf(), { name: "a.pdf" });
+    let model = await insertFile(doc, doc.model, (await buildAnnotatedPdf()).bytes, 1, {
+      name: "b.pdf",
+    });
+    expect(model.pages).toHaveLength(3);
+    model = await insertFile(doc, model, TINY_PNG, 0);
+    model = mutations.insertPages(model, 4, {
+      pages: [create.blankPage({ width: 100, height: 200 })],
+      annotations: [],
+      fields: [],
+      formValues: {},
+    });
+    model = mutations.insertPages(model, 5, {
+      pages: [create.blankPage()],
+      annotations: [],
+      fields: [],
+      formValues: {},
+    });
+    expect(model.pages.map((p) => p.source.kind)).toEqual([
+      "image",
+      "pdf",
+      "pdf",
+      "pdf",
+      "blank",
+      "blank",
+    ]);
+    expect((await doc.pageText(4, model)).text).toBe("");
+    const { bytes } = await exportPdf(doc, model, { strict: false });
+    expect((await pdfInfo(bytes)).pages).toBe(6);
+    expect(await canEmbedAnnotations(doc, model)).toBe(false);
+    await expect(insertFile(doc, model, new Uint8Array(3), 0)).rejects.toMatchObject({
+      code: "UNSUPPORTED_FILE",
+    });
+  });
+
+  it("refuses work on a closed document", async () => {
+    const doc = await openDocument(await buildSourcePdf());
+    await doc.close();
+    await doc.close();
+    expect(doc.closed).toBe(true);
+    await expect(doc.pageText(0)).rejects.toMatchObject({ code: "CLOSED" });
+    await expect(renderPage(doc, doc.model, 0)).rejects.toMatchObject({ code: "CLOSED" });
+    expect(() => attachFile(doc, doc.model, { name: "x", bytes: new Uint8Array(1) })).toThrow(
+      CoreError,
+    );
+  });
+
+  it("opens the demo samples", async () => {
+    const annotated = await open(new Uint8Array(readFileSync("samples/documents/annotated.pdf")));
+    expect(annotated.model.annotations.length).toBeGreaterThan(0);
+  });
+});
