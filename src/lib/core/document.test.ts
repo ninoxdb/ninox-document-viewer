@@ -132,7 +132,8 @@ describe("openDocument", () => {
     // The page renders from the decrypted copy.
     const page = await renderPage(doc, doc.model, 0, { maxSize: 100 });
     expect(page.mimeType).toBe("image/jpeg");
-  });
+    // Decrypting, exporting and rendering: slow under coverage on small machines.
+  }, 20_000);
 
   it("reads the outline, attachments and layers", async () => {
     const outlined = await open(await buildOutlinedPdf());
@@ -401,6 +402,16 @@ describe("annotating and exporting", () => {
     expect(Math.max(jpeg.width, jpeg.height)).toBe(1600);
     await expect(renderPage(doc, model, 2)).rejects.toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
     await expect(renderPage(doc, model, 0.5)).rejects.toBeInstanceOf(CoreError);
+  });
+
+  it("gives an inserted PDF new ids where they collide with the document's", async () => {
+    const annotated = (await buildAnnotatedPdf()).bytes;
+    const doc = await open(annotated, { name: "a.pdf" });
+    expect(doc.model.annotations.length).toBeGreaterThan(0);
+    const model = await insertFile(doc, doc.model, annotated, 0, { name: "a-again.pdf" });
+    const ids = model.annotations.map((a) => a.id);
+    expect(ids).toHaveLength(doc.model.annotations.length * 2);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("inserts PDFs, images and blank pages", async () => {

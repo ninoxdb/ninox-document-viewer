@@ -2,7 +2,9 @@
 import { readFileSync } from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
 import { describe, expect, it, vi } from "vitest";
-import { buildSourcePdf } from "../../../tests/fixtures/export/builders";
+import { PDFDocument, PDFName } from "@cantoo/pdf-lib";
+import { AnnotationType } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { buildAnnotatedPdf, buildSourcePdf } from "../../../tests/fixtures/export/builders";
 import { makeModel, makePage, makeSource, makeSquare } from "../../../tests/fixtures/factories";
 import { exifPayload, ORIENTATION_TAG, segment } from "../../../tests/fixtures/jpeg";
 import { closePdfNode, openPdfNode } from "../pdf/pdfjs.node";
@@ -10,6 +12,7 @@ import { decodeImageForPdf } from "../thumbnail/renderThumbnail";
 import { ThumbnailTooLargeError } from "../thumbnail/errors";
 import { canEmbedAnnotations, hostPdfRequest } from "./export";
 import { loadPdf, type PdfOpener } from "./loadPdf";
+import { readEmbeddedFiles } from "./pdfExtras";
 import { quadsForRange } from "./textGeometry";
 import { readXfdf, xfdfMayDuplicate } from "./xfdf";
 import { makeAnnotation } from "../../../tests/fixtures/factories";
@@ -43,6 +46,94 @@ describe("loadPdf", () => {
       [16, 20],
       [20, 20],
     ]);
+    await closePdfNode(loaded.display);
+  });
+});
+
+describe("loadPdf with pdf.js answers that fail or carry files", () => {
+  /** Wraps a pdf.js object, overriding some members and binding the rest to the real object. */
+  const wrap = <T extends object>(target: T, overrides: Record<string, unknown>): T =>
+    new Proxy(target, {
+      get(t, key) {
+        if (typeof key === "string" && key in overrides) return overrides[key];
+        const value = Reflect.get(t, key, t) as unknown;
+        return typeof value === "function"
+          ? (value as (...a: unknown[]) => unknown).bind(t)
+          : value;
+      },
+    });
+
+  it("reads file attachment annotations as page files and survives failing metadata calls", async () => {
+    const { bytes } = await buildAnnotatedPdf();
+    const file = {
+      filename: "notes.txt",
+      content: new Uint8Array([104, 105]),
+      description: "Notes",
+    };
+    const opener: PdfOpener = {
+      async open(b, p) {
+        const real = await openPdfNode(b, p);
+        return wrap(real, {
+          getMetadata: () => Promise.reject(new Error("no metadata")),
+          getPermissions: () => Promise.reject(new Error("no permissions")),
+          getPage: async (n: number) => {
+            const page = await real.getPage(n);
+            return wrap(page, {
+              getAnnotations: async (...args: Parameters<typeof page.getAnnotations>) => [
+                ...(await page.getAnnotations(...args)),
+                ...(n === 1 ? [{ annotationType: AnnotationType.FILEATTACHMENT, file }] : []),
+              ],
+            });
+          },
+        });
+      },
+      close: closePdfNode,
+    };
+    const loaded = await loadPdf({ bytes, name: "annotated.pdf" }, opener, {});
+    expect(loaded.warnings).toEqual([]);
+    expect(loaded.content.annotations.length).toBeGreaterThan(0);
+    expect(loaded.pageFiles).toEqual([
+      { pageIndex: 0, name: "notes.txt", description: "Notes", bytes: file.content },
+    ]);
+    const files = await readEmbeddedFiles(loaded.display, "k", loaded.pageFiles);
+    expect(files.at(-1)).toEqual({
+      key: "k:page-file:0",
+      name: "notes.txt",
+      description: "Notes",
+      bytes: file.content,
+      pageIndex: 0,
+    });
+    await closePdfNode(loaded.display);
+  });
+});
+
+describe("loadPdf with foreign annotations", () => {
+  it("lists annotations whose appearance the writer would not reproduce", async () => {
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([200, 200]);
+    const appearance = pdf.context.register(
+      pdf.context.stream("0 0 1 rg 0 0 40 40 re f", {
+        Type: "XObject",
+        Subtype: "Form",
+        BBox: [0, 0, 40, 40],
+      }),
+    );
+    const annotation = pdf.context.register(
+      pdf.context.obj({
+        Type: "Annot",
+        Subtype: "Square",
+        Rect: [10, 10, 50, 50],
+        NM: "foreign-square",
+        AP: { N: appearance },
+        VendorExtra: true,
+      }),
+    );
+    page.node.set(PDFName.of("Annots"), pdf.context.obj([annotation]));
+    const loaded = await loadPdf(
+      { bytes: await pdf.save(), name: "foreign.pdf" },
+      { open: (b, p) => openPdfNode(b, p), close: closePdfNode },
+    );
+    expect(loaded.foreignIds).toEqual([loaded.content.annotations[0].id]);
     await closePdfNode(loaded.display);
   });
 });
