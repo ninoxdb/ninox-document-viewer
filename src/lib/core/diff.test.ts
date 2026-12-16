@@ -189,4 +189,28 @@ describe("factories", () => {
   it("export no signature factory", () => {
     expect(Object.keys(create).filter((name) => /sign/i.test(name))).toEqual([]);
   });
+
+  it("export only the factories, no internal helpers (T1-01)", () => {
+    expect(Object.keys(create).sort()).toEqual(
+      [
+        "blankPage",
+        "bookmark",
+        "callout",
+        "caret",
+        "date",
+        "freeText",
+        "imageStamp",
+        "ink",
+        "line",
+        "mark",
+        "note",
+        "poly",
+        "reply",
+        "shape",
+        "textMarkup",
+        "textStamp",
+        "widget",
+      ].sort(),
+    );
+  });
 });

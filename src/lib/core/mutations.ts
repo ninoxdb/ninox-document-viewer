@@ -9,7 +9,7 @@
  */
 import type { Annotation, DocumentModel, Reply } from "../model/types";
 import * as model from "../model/mutations";
-import { assertAuthor } from "./factories";
+import { assertAuthor } from "./authorship";
 import { NO_SIGNATURE, refuseSignature, signatureOf } from "./signatures";
 
 export {

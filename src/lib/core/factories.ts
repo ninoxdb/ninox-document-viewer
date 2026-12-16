@@ -37,7 +37,7 @@ import type {
 } from "../model/types";
 import { textStampSize } from "../stamps";
 import { DEFAULT_TOOL_STYLES, type StyledTool, type ToolStyle } from "../tools";
-import { CoreError } from "./errors";
+import { assertAuthor } from "./authorship";
 
 /**
  * Who creates something and when. `author` and `authorId` are required, so ownership rules and
@@ -65,18 +65,6 @@ export interface AnnotationInput extends Authorship {
 function timestamp(now: Date | string | undefined): string {
   if (now === undefined) return new Date().toISOString();
   return typeof now === "string" ? now : now.toISOString();
-}
-
-/**
- * Throws unless both `author` and `authorId` are non-empty strings.
- *
- * @internal Shared by the factories and the core's `addReply`.
- */
-export function assertAuthor(input: { author?: unknown; authorId?: unknown }): void {
-  if (typeof input.author !== "string" || input.author.trim() === "")
-    throw new CoreError("AUTHOR_REQUIRED", "author is required");
-  if (typeof input.authorId !== "string" || input.authorId.trim() === "")
-    throw new CoreError("AUTHOR_REQUIRED", "authorId is required");
 }
 
 function authored(input: Authorship): Pick<CreationContext, "author" | "authorId" | "now"> {
