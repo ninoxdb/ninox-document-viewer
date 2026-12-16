@@ -215,7 +215,7 @@ export class CoreDocument {
       const doc = ref.source.kind === "pdf" ? this.#pdfDocs.get(ref.source.sourceKey) : undefined;
       cached =
         doc && ref.source.kind === "pdf"
-          ? doc.getPage(ref.source.index + 1).then(readPageText)
+          ? doc.getPage(ref.source.index + 1).then((p) => readPageText(p, { glyphOffsets: true }))
           : Promise.resolve({ text: "", itemStarts: [], items: [] });
       this.#textCache.set(key, cached);
     }

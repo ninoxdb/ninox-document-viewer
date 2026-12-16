@@ -13,7 +13,7 @@ export const PDFJS_DIR = fileURLToPath(
   new URL("../../", import.meta.resolve("pdfjs-dist/legacy/build/pdf.mjs")),
 );
 
-/** pdf.js options for Node.js: the asset folders of the installed `pdfjs-dist`, no XFA. */
+/** pdf.js options for Node.js: the asset folders of the installed `pdfjs-dist`, no XFA, glyph widths kept. */
 export function nodeDocumentOptions(maxImageSize: number) {
   return {
     enableXfa: false,
@@ -26,6 +26,8 @@ export function nodeDocumentOptions(maxImageSize: number) {
     // skips such images, for example the text layer of many scanned PDFs.
     wasmUrl: `${PDFJS_DIR}wasm/`,
     verbosity: 0,
+    // Keeps the glyph widths of loaded fonts, for exact text positions (headless core search).
+    fontExtraProperties: true,
   };
 }
 

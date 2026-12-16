@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
+import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -80,6 +81,22 @@ describe("openDocument", () => {
     await expect(doc.pageText(5)).rejects.toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
     expect(doc.warnings).toEqual([]);
     expect(doc.xfdf).toBeNull();
+  });
+
+  it("places search quads on the glyphs, as the viewer's text layer does (R2-02)", async () => {
+    const doc = await open(new Uint8Array(readFileSync("samples/documents/text.pdf")));
+    const hits = await doc.search("Handbook", { caseSensitive: true, wholeWord: true });
+    // The title line: its bottom edge lies 0.2 × 28 pt below the baseline at y = 566.
+    const hit = hits.find((h) => Math.abs(h.quadPoints[5] - (566 - 0.2 * 28)) < 0.01)!;
+    // "Hiking Safety Handbook" is one text item in Helvetica-Bold, 28 pt, starting at x = 64.
+    const bold = await (await PDFDocument.create()).embedFont(StandardFonts.HelveticaBold);
+    const left = 64 + bold.widthOfTextAtSize("Hiking Safety ", 28);
+    const right = left + bold.widthOfTextAtSize("Handbook", 28);
+    const [x0, , x1] = hit.quadPoints;
+    expect(Math.abs(x0 - left)).toBeLessThan(0.5);
+    expect(Math.abs(x1 - right)).toBeLessThan(0.5);
+    const page = await doc.pageText(hit.pageIndex);
+    expect(page.items.some((item) => item.offsets)).toBe(true);
   });
 
   it("reads annotations, replies and the ids an XFDF export deletes", async () => {

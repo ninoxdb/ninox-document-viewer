@@ -43,6 +43,54 @@ export interface TextItemBox {
   height: number;
   /** Length of the item's text in UTF-16 units (without the line break the text adds). */
   length: number;
+  /**
+   * Where each character boundary lies, as a share of `width` (`length + 1` values from 0 to 1),
+   * from the font's glyph widths. Absent when they are unknown; positions are then interpolated.
+   */
+  offsets?: number[];
+}
+
+/** The part of a pdf.js font object (`fontExtraProperties`) that holds glyph widths. */
+export interface FontWidths {
+  /** Glyph widths by character code, for simple fonts. */
+  widths?: Record<number, number>;
+  defaultWidth?: number;
+  /** Glyph names by code that replace the encoding; codes then differ from Unicode. */
+  differences?: Record<number, string> | readonly unknown[];
+  isType3Font?: boolean;
+  /** pdf.js font type, e.g. `Type1`, `TrueType`, `Type0` (composite). */
+  type?: string;
+}
+
+/**
+ * Character boundaries of an item's text from the glyph widths of a simple font, as shares of the
+ * item's width (the text layer of the viewer places characters the same way, from the font's
+ * advances scaled to the item's width).
+ *
+ * Only for text whose characters are their own codes: Latin-1 outside 0x80-0x9F, in a simple
+ * (non-composite, non-Type 3) font without a `/Differences` remapping.
+ *
+ * @param str - The item's text.
+ * @param font - The item's font as pdf.js reports it.
+ * @returns `str.length + 1` boundaries from 0 to 1, or undefined when the widths are unknown.
+ */
+export function glyphOffsets(str: string, font: FontWidths | undefined): number[] | undefined {
+  if (!font?.widths || font.isType3Font || font.type === "Type0") return undefined;
+  if (Object.values(font.differences ?? {}).some(Boolean)) return undefined;
+  const advances: number[] = [];
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code > 0xff || (code >= 0x80 && code <= 0x9f)) return undefined;
+    const width = font.widths[code] ?? (font.defaultWidth || undefined);
+    if (width === undefined || width < 0) return undefined;
+    advances.push(width);
+  }
+  const total = advances.reduce((sum, w) => sum + w, 0);
+  if (!(total > 0)) return undefined;
+  const offsets = [0];
+  for (const width of advances) offsets.push(offsets[offsets.length - 1] + width / total);
+  offsets[offsets.length - 1] = 1;
+  return offsets;
 }
 
 /**
@@ -122,13 +170,19 @@ export async function readEmbeddedFiles(
  * Extracts the plain text of a pdf.js page, one line break after each item that ends a line.
  *
  * @param page - pdf.js page.
+ * @param options - `glyphOffsets` adds each item's character boundaries from its font's glyph
+ *   widths (needs a document opened with `fontExtraProperties`; loads the page's operator list).
  * @returns Text, item offsets and item geometry.
  */
-export async function readPageText(page: PDFPageProxy): Promise<PageText> {
+export async function readPageText(
+  page: PDFPageProxy,
+  options: { glyphOffsets?: boolean } = {},
+): Promise<PageText> {
   const content = await page.getTextContent();
   let text = "";
   const itemStarts: number[] = [];
   const items: TextItemBox[] = [];
+  const fonts: { str: string; fontName: string }[] = [];
   for (const item of content.items) {
     if (!("str" in item)) continue;
     itemStarts.push(text.length);
@@ -138,8 +192,22 @@ export async function readPageText(page: PDFPageProxy): Promise<PageText> {
       height: item.height,
       length: item.str.length,
     });
+    fonts.push({ str: item.str, fontName: item.fontName });
     text += item.str;
     if (item.hasEOL) text += "\n";
+  }
+  if (options.glyphOffsets && items.length > 0) {
+    // The operator list loads the page's fonts into `commonObjs`; with `fontExtraProperties`
+    // they keep their glyph widths.
+    await page.getOperatorList();
+    items.forEach((item, i) => {
+      const { str, fontName } = fonts[i];
+      const font = page.commonObjs.has(fontName)
+        ? (page.commonObjs.get(fontName) as FontWidths)
+        : undefined;
+      const offsets = glyphOffsets(str, font);
+      if (offsets) item.offsets = offsets;
+    });
   }
   return { text, itemStarts, items };
 }

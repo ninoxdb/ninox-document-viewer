@@ -69,8 +69,9 @@ without XFA.
   by unit tests in the Node environment (ADR 0006).
 - `scripts/smoke-node.mjs` imports the built `.`, `./thumbnail` and `./core` by package name in plain Node; CI runs it
   after the build.
-- Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; `textQuads` interpolates
-  character positions inside a text item (exact per item); page text of image pages is empty (no OCR).
+- Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; text quads place characters
+  by the glyph widths of simple fonts, as the viewer's text layer does, and interpolate by character count only where
+  those are unknown (composite and Type 3 fonts, remapped encodings, characters outside Latin-1); page text of image pages is empty (no OCR).
 
 ## Alternatives considered
 

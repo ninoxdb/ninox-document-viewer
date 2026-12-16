@@ -12,7 +12,7 @@ import { decodeImageForPdf } from "../thumbnail/renderThumbnail";
 import { ThumbnailTooLargeError } from "../thumbnail/errors";
 import { canEmbedAnnotations, hostPdfRequest } from "./export";
 import { loadPdf, type PdfOpener } from "./loadPdf";
-import { readEmbeddedFiles } from "./pdfExtras";
+import { glyphOffsets, readEmbeddedFiles } from "./pdfExtras";
 import { quadsForRange } from "./textGeometry";
 import { readXfdf, xfdfMayDuplicate } from "./xfdf";
 import { makeAnnotation } from "../../../tests/fixtures/factories";
@@ -235,6 +235,32 @@ describe("host export helpers", () => {
   });
 });
 
+describe("glyphOffsets", () => {
+  const font = { widths: { 65: 500, 105: 250, 32: 250 }, type: "Type1" };
+
+  it("turns glyph widths into shares of the item width", () => {
+    glyphOffsets("AiA", font)!.forEach((share, i) =>
+      expect(share).toBeCloseTo([0, 0.4, 0.6, 1][i]),
+    );
+    expect(glyphOffsets("A?", { ...font, defaultWidth: 500 })).toEqual([0, 0.5, 1]);
+    expect(glyphOffsets("Ai", { ...font, differences: {} })).toEqual([0, 2 / 3, 1]);
+  });
+
+  it("gives up where codes are not characters or widths are unknown", () => {
+    expect(glyphOffsets("A", undefined)).toBeUndefined();
+    expect(glyphOffsets("A", { type: "Type1" })).toBeUndefined();
+    expect(glyphOffsets("A", { ...font, type: "Type0" })).toBeUndefined();
+    expect(glyphOffsets("A", { ...font, isType3Font: true })).toBeUndefined();
+    expect(glyphOffsets("A", { ...font, differences: { 65: "bullet" } })).toBeUndefined();
+    expect(glyphOffsets("A", { ...font, differences: [undefined, "bullet"] })).toBeUndefined();
+    expect(glyphOffsets("A€", font)).toBeUndefined();
+    expect(glyphOffsets("A", font)).toBeUndefined();
+    expect(glyphOffsets("A?", font)).toBeUndefined();
+    expect(glyphOffsets("A", { widths: { 65: -1 } })).toBeUndefined();
+    expect(glyphOffsets("", font)).toBeUndefined();
+  });
+});
+
 describe("quadsForRange", () => {
   const text = {
     text: "abcd\nxy",
@@ -246,6 +272,14 @@ describe("quadsForRange", () => {
       { transform: [0, 0, 0, 0, 0, 0], width: 0, height: 0, length: 0 },
     ],
   };
+
+  it("uses glyph offsets when present", () => {
+    const withOffsets = {
+      ...text,
+      items: [{ ...text.items[0], offsets: [0, 0.4, 0.5, 0.6, 1] }, ...text.items.slice(1)],
+    };
+    expect(quadsForRange(withOffsets, 1, 3)).toEqual([116, 208, 124, 208, 116, 198, 124, 198]);
+  });
 
   it("interpolates inside an item", () => {
     expect(quadsForRange(text, 1, 3)).toEqual([110, 208, 130, 208, 110, 198, 130, 198]);

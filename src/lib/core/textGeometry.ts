@@ -4,9 +4,10 @@ import type { PageText } from "./pdfExtras";
  * Quads of a range of a page's text, for text markup (highlight, underline, strike-out, squiggly)
  * and replace marks.
  *
- * Positions inside a text item are interpolated by character count, so in proportional fonts a
- * quad can start or end a fraction of a character off; whole items are exact. One quad per text
- * item the range touches.
+ * Positions inside a text item come from the font's glyph widths when `readPageText` found them
+ * (`TextItemBox.offsets`, as the viewer's text layer places characters); otherwise they are
+ * interpolated by character count, which in proportional fonts can be a fraction of a character
+ * off. Whole items are exact. One quad per text item the range touches.
  *
  * @param text - Page text from `readPageText`.
  * @param start - Start offset in `text.text` (inclusive).
@@ -30,10 +31,12 @@ export function quadsForRange(text: PageText, start: number, end: number): numbe
     const nx = -dy;
     const ny = dx;
     const h = item.height || scale;
-    const x0 = e + dx * item.width * ((a - from) / item.length);
-    const y0 = f + dy * item.width * ((a - from) / item.length);
-    const x1 = e + dx * item.width * ((b - from) / item.length);
-    const y1 = f + dy * item.width * ((b - from) / item.length);
+    const share = (offset: number) =>
+      item.offsets ? item.offsets[offset - from] : (offset - from) / item.length;
+    const x0 = e + dx * item.width * share(a);
+    const y0 = f + dy * item.width * share(a);
+    const x1 = e + dx * item.width * share(b);
+    const y1 = f + dy * item.width * share(b);
     // Descenders reach about a fifth of the font size below the baseline.
     const up = 0.8 * h;
     const down = 0.2 * h;
