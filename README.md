@@ -279,6 +279,12 @@ await doc.close();
   agent wrote. The model is plain data: a host that writes models it
   did not build with these functions checks them itself (`diff().annotations` shows any stamp with `isSignature`), and
   which agent may change what stays the host's policy. The guard covers the signature flag and signing line, not image content: copying a signature's image into an ordinary stamp makes no signature and is outside its scope, so a host that must keep signature images from agents does not expose signature appearances to their tools.
+- `signatures(doc, model, { images })` tells whether a document is signed and returns the signatures on it, read-only:
+  `signed`, the digital signature fields (`digital`, metadata only, **not verified**) and the handwritten signatures
+  (`handwritten`: id, page, box, author, times, the signing line parsed into name, user id and time plus the raw text,
+  and a PNG of the signature alone cropped to its box; `images: false` skips the PNGs). A handwritten signature
+  embedded with `exportPdf` is reported again after re-opening the PDF; one burned into the page (flattened, burned-in
+  stamps) is page content and is not.
 - `diff(before, after)` compares two states of one opened document: page ids are generated per `openDocument`, so
   states of two separate opens of the same file differ in every page id and annotation page reference.
 - `mutations` are the viewer's pure model changes (annotations, replies, review status, form values, form design, pages,

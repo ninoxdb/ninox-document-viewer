@@ -45,6 +45,11 @@ provide the document logic.
   user opens) passes the opt-in, so its behaviour is unchanged. The core may create
   signature _fields_ for a user to sign. The model stays plain data, so a host that accepts models from elsewhere checks
   them (`diff`), and which agent may do what remains the host's policy. The guard covers the signature flag and signing line, not image content: copying a signature's image into an ordinary stamp makes no signature and is outside its scope, so a host that must keep signature images from agents does not expose signature appearances to their tools.
+- **Reading signatures** (owner request). `signatures(doc, model)` answers "is this document signed" in one call:
+  the digital signature fields (metadata only, not verified) and the handwritten signatures with their parsed signing
+  line and a PNG of each, drawn by the export on a blank page the size of the signature's box and rendered like
+  `renderPage`. Read-only; it creates nothing. Signatures embedded by `exportPdf` keep their flag and signing line
+  when the PDF is opened again; signatures burned into the page are page content and are not reported.
 - **Authorship required.** Factories that create annotations or replies, and the core's `mutations.addReply`, take
   `author` and `authorId` and throw `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
   mark agent-written content.

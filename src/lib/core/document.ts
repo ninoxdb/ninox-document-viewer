@@ -10,10 +10,14 @@ import type {
   DocumentModel,
   PageRef,
   PdfProtection,
+  PdfRect,
   PdfVersion,
   SourceFile,
   SourceRegistry,
+  StampAnnotation,
+  StampAppearance,
 } from "../model/types";
+import { translateAnnotation } from "../annotations/ops";
 import type { SourceLayers } from "../pdf/layers";
 import { closePdfNode, openPdfNode } from "../pdf/pdfjs.node";
 import { readSignatureInfo, type SignatureInfo } from "../pdf/signatureInfo";
@@ -832,5 +836,170 @@ export function attachFile(
     relationship: file.relationship ?? "Supplement",
     sourceKey: key,
     createdAt,
+  });
+}
+
+/** A signing line read back into its parts. */
+export interface ParsedSigningLine {
+  /** The line as stored on the signature. */
+  raw: string;
+  /** Signer's display name; null when the line does not have the viewer's format. */
+  name: string | null;
+  /** Signer's host user id; null when the line does not have the viewer's format. */
+  userId: string | null;
+  /** Signing time in UTC, ISO 8601 (minute precision); null when not in the viewer's format. */
+  time: string | null;
+}
+
+/** A handwritten signature placed on a page (a stamp with `isSignature`). */
+export interface HandwrittenSignature {
+  /** Annotation id. */
+  id: string;
+  /** Zero-based index of its page in the model. */
+  pageIndex: number;
+  page: PageRef;
+  /** Box in PDF user space of the page. */
+  rect: PdfRect;
+  author: string;
+  authorId: string | null;
+  createdAt: string;
+  modifiedAt: string;
+  /** Kind of drawing: an uploaded picture, a drawn line, or typed text. */
+  appearance: StampAppearance["kind"];
+  signingLine: ParsedSigningLine | null;
+  /** PNG of the signature alone as drawn (with its signing line), cropped to its box; null with `images: false`. */
+  image: RenderedImage | null;
+}
+
+/** What {@link signatures} reports. */
+export interface DocumentSignatures {
+  /** A digital signature field is signed or a handwritten signature is placed. */
+  signed: boolean;
+  /**
+   * Digital signature fields of the first PDF (`CoreDocument.signatureFields`). Metadata only:
+   * the signatures are **not verified** (no certificate or integrity check).
+   */
+  digital: SignatureInfo[];
+  /** Handwritten signatures in `model`, in stacking order. */
+  handwritten: HandwrittenSignature[];
+}
+
+/** Options for {@link signatures}. */
+export interface SignaturesOptions {
+  /** Render a PNG of each handwritten signature. Default true; needs `@napi-rs/canvas`. */
+  images?: boolean;
+  /** Longest side of each PNG in pixels. Default 600. */
+  maxSize?: number;
+}
+
+const SIGNING_LINE = /^Signed with .* \| (.*) \[(.*)\] \| (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/;
+
+function parseSigningLine(raw: string): ParsedSigningLine {
+  const match = SIGNING_LINE.exec(raw);
+  if (!match) return { raw, name: null, userId: null, time: null };
+  return { raw, name: match[1], userId: match[2], time: `${match[3]}T${match[4]}:00.000Z` };
+}
+
+/**
+ * Whether a document is signed, and the signatures on it. Read-only: creating signatures stays
+ * the user's act in the viewer (ADR 0018).
+ *
+ * A signature burned into the page (flattened, or "Burn in stamps") is page content, no longer an
+ * annotation, and is not reported.
+ *
+ * @param doc - The opened document.
+ * @param model - Current state.
+ * @param options - `images: false` skips the PNGs; `maxSize` of each PNG.
+ * @returns `signed`, the digital signature fields (not verified) and the handwritten signatures.
+ * @throws {CoreError} `CLOSED`; `CANVAS_MISSING` for images without `@napi-rs/canvas`.
+ * @example
+ * const { signed, handwritten } = await signatures(doc, doc.model);
+ */
+export async function signatures(
+  doc: CoreDocument,
+  model: DocumentModel,
+  options: SignaturesOptions = {},
+): Promise<DocumentSignatures> {
+  if (doc.closed) throw new CoreError("CLOSED", "The document was closed");
+  const stamps = model.annotations.filter(
+    (a): a is StampAnnotation => a.type === "stamp" && a.isSignature,
+  );
+  const handwritten: HandwrittenSignature[] = [];
+  for (const stamp of stamps) {
+    const pageIndex = model.pages.findIndex((p) => p.id === stamp.pageId);
+    if (pageIndex < 0) continue;
+    handwritten.push({
+      id: stamp.id,
+      pageIndex,
+      page: model.pages[pageIndex],
+      rect: stamp.rect,
+      author: stamp.author,
+      authorId: stamp.authorId ?? null,
+      createdAt: stamp.createdAt,
+      modifiedAt: stamp.modifiedAt,
+      appearance: stamp.appearance.kind,
+      signingLine: stamp.signingLine ? parseSigningLine(stamp.signingLine) : null,
+      image:
+        options.images === false
+          ? null
+          : await signatureImage(doc, model, stamp, options.maxSize ?? 600),
+    });
+  }
+  const digital = [...doc.signatureFields];
+  return {
+    signed: digital.some((s) => s.signed) || handwritten.length > 0,
+    digital,
+    handwritten,
+  };
+}
+
+/** Draws one stamp alone on a blank page the size of its box (the export's drawing) and renders it. */
+async function signatureImage(
+  doc: CoreDocument,
+  model: DocumentModel,
+  stamp: StampAnnotation,
+  maxSize: number,
+): Promise<RenderedImage> {
+  const [x1, y1, x2, y2] = stamp.rect;
+  const left = Math.min(x1, x2);
+  const bottom = Math.min(y1, y2);
+  const page: PageRef = {
+    id: createId(),
+    source: { kind: "blank" },
+    width: Math.max(1, Math.abs(x2 - x1)),
+    height: Math.max(1, Math.abs(y2 - y1)),
+    baseRotation: 0,
+    rotation: 0,
+  };
+  const alone: DocumentModel = {
+    ...model,
+    pages: [page],
+    annotations: [{ ...translateAnnotation(stamp, -left, -bottom), pageId: page.id, replies: [] }],
+    fields: [],
+    formValues: {},
+    bookmarks: [],
+    attachments: [],
+    layerVisibility: {},
+  };
+  const { bytes } = await buildPdf(
+    alone,
+    doc.sources,
+    {
+      version: "1.7",
+      pageIndices: [0],
+      annotations: "flatten",
+      flattenForms: true,
+      protection: null,
+      title: "",
+      author: "",
+    },
+    fonts,
+  );
+  const { renderPdfPage } = await imageDecoder();
+  return renderPdfPage(bytes, 1, {
+    maxSize,
+    quality: 1,
+    maxPixels: doc.maxPixels,
+    mimeType: "image/png",
   });
 }
