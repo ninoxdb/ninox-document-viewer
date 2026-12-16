@@ -34,7 +34,8 @@ export type CoreErrorCode =
 
 /**
  * Error thrown by the headless core. Other typed errors pass through unchanged:
- * `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`, `ThumbnailTooLargeError`.
+ * `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`, `ThumbnailTooLargeError`,
+ * and pdf.js' `InvalidPDFException` for a damaged PDF (check `error.name`).
  */
 export class CoreError extends Error {
   /**

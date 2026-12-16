@@ -282,7 +282,8 @@ await doc.close();
   replace the opened file. `exportImage` returns an image with stamps (`burnStamps`) or all annotations drawn, as
   `exportBurnedIn()` does.
 - Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
-  `ThumbnailTooLargeError`); recoverable problems come back as `warnings` and nothing is logged.
+  `ThumbnailTooLargeError`; a damaged PDF throws pdf.js' `InvalidPDFException`, passed through, recognizable by
+  `error.name`); recoverable problems come back as `warnings` and nothing is logged.
 - Untrusted input: as for `renderThumbnail`, the core runs on the calling thread and a crafted file can keep it busy, so
   servers call it in a worker thread or child process with a timeout. `maxPixels` (default 100 000 000) limits decoded
   images. Images and `renderPage` need the optional dependency `@napi-rs/canvas`. Office and DXF files are not supported.

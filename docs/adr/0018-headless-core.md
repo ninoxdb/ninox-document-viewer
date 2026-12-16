@@ -43,7 +43,8 @@ provide the document logic.
   `author` and `authorId` and throw `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
   mark agent-written content.
 - **Typed errors, returned warnings.** `CoreError` with a `code`; `PdfPasswordError`, `XfdfParseError`, `ExportError`,
-  `ImageDecodeError`, `ThumbnailTooLargeError` pass through. Recoverable problems are returned (`warnings`), never logged.
+  `ImageDecodeError`, `ThumbnailTooLargeError` and pdf.js' `InvalidPDFException` (a damaged PDF; `error.name`) pass
+  through. Recoverable problems are returned (`warnings`), never logged.
 - **Functional state.** Models in, models out; no undo history, no view state. `diff(a, b)` reports every change of the model by
   value (annotations and their stacking order, replies, form values, form fields, pages and their order, bookmarks,
   attachments, layer visibility) and whether it is structural (pages, attachments, form fields), which in the viewer needs `structuralSave` and its

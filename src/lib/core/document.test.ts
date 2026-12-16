@@ -236,6 +236,11 @@ describe("openDocument", () => {
     await expect(openDocument(new TextEncoder().encode("hello"))).rejects.toMatchObject({
       code: "UNSUPPORTED_FILE",
     });
+    // R1-07: a damaged PDF passes pdf.js' InvalidPDFException through (documented).
+    const pdf = await buildSourcePdf();
+    await expect(openDocument(pdf.subarray(0, 40))).rejects.toMatchObject({
+      name: "InvalidPDFException",
+    });
     const heic = new Uint8Array([
       0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0, 0x6d, 0x69, 0x66,
       0x31, 0x68, 0x65, 0x69, 0x63,
