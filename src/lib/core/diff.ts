@@ -32,8 +32,11 @@ export interface ThreadReply {
 
 /** What changed between two states of a document. */
 export interface ModelDiff {
-  /** Annotations by id; a change of replies alone does not count here (see `replies`). */
-  annotations: ListDiff<Annotation>;
+  /**
+   * Annotations by id; a change of replies alone does not count here (see `replies`).
+   * `reordered`: the stacking order of annotations kept in both states differs (`bringToFront`).
+   */
+  annotations: ListDiff<Annotation> & { reordered: boolean };
   /** Replies of annotations present in both states. */
   replies: ListDiff<ThreadReply>;
   /** Field values that differ, by field name; `undefined` when absent. */
@@ -48,6 +51,16 @@ export interface ModelDiff {
   pages: ListDiff<PageRef> & { reordered: boolean };
   bookmarks: ListDiff<UserBookmark>;
   attachments: ListDiff<UserAttachment>;
+  /**
+   * Layer visibility set in the model (`setLayerVisibility`), by source key and layer id;
+   * `undefined` means the state the file opens with.
+   */
+  layers: Array<{
+    sourceKey: string;
+    layerId: string;
+    before: boolean | undefined;
+    after: boolean | undefined;
+  }>;
   /**
    * Pages, attachments or form fields differ (by value): saving needs the PDF rewritten, which the
    * viewer gates behind `structuralSave` and its confirmations (signatures, foreign annotations).
@@ -106,6 +119,31 @@ function diffList<T>(
   };
 }
 
+/** Whether the items present in both lists appear in a different order. */
+function reordered(before: readonly { id: string }[], after: readonly { id: string }[]): boolean {
+  const kept = (list: readonly { id: string }[], other: readonly { id: string }[]) => {
+    const ids = new Set(other.map((item) => item.id));
+    return list.filter((item) => ids.has(item.id)).map((item) => item.id);
+  };
+  return !same(kept(before, after), kept(after, before));
+}
+
+function layerChanges(
+  before: DocumentModel["layerVisibility"],
+  after: DocumentModel["layerVisibility"],
+): ModelDiff["layers"] {
+  const changes: ModelDiff["layers"] = [];
+  for (const sourceKey of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
+    const a = before[sourceKey] ?? {};
+    const b = after[sourceKey] ?? {};
+    for (const layerId of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+      if (a[layerId] !== b[layerId])
+        changes.push({ sourceKey, layerId, before: a[layerId], after: b[layerId] });
+    }
+  }
+  return changes;
+}
+
 const isEmpty = (d: ListDiff<unknown>) =>
   d.added.length === 0 && d.removed.length === 0 && d.changed.length === 0;
 
@@ -115,19 +153,17 @@ const isEmpty = (d: ListDiff<unknown>) =>
  *
  * @param before - Earlier state.
  * @param after - Later state.
- * @returns Added, removed and changed annotations, replies, field values, form fields, pages,
- *   bookmarks and attachments.
+ * @returns Added, removed and changed annotations (and their stacking order), replies, field
+ *   values, form fields, pages (and their order), bookmarks, attachments and layer visibility.
  * @example
  * const changes = diff(doc.model, model);
  * if (changes.structural) await confirmWithUser();
  */
 export function diff(before: DocumentModel, after: DocumentModel): ModelDiff {
-  const annotations = diffList(
-    before.annotations,
-    after.annotations,
-    (a) => a.id,
-    new Set(["replies"]),
-  );
+  const annotations = {
+    ...diffList(before.annotations, after.annotations, (a) => a.id, new Set(["replies"])),
+    reordered: reordered(before.annotations, after.annotations),
+  };
   const kept = new Map(before.annotations.map((a) => [a.id, a]));
   const thread = (list: readonly Annotation[]) =>
     list
@@ -144,22 +180,20 @@ export function diff(before: DocumentModel, after: DocumentModel): ModelDiff {
     .filter((name) => !same(before.formValues[name], after.formValues[name]))
     .sort()
     .map((name) => ({ name, before: before.formValues[name], after: after.formValues[name] }));
-  const pageList = diffList(before.pages, after.pages, (p) => p.id);
-  const keptOrder = (list: readonly PageRef[], other: readonly PageRef[]) => {
-    const ids = new Set(other.map((p) => p.id));
-    return list.filter((p) => ids.has(p.id)).map((p) => p.id);
-  };
   const pages = {
-    ...pageList,
-    reordered: !same(keptOrder(before.pages, after.pages), keptOrder(after.pages, before.pages)),
+    ...diffList(before.pages, after.pages, (p) => p.id),
+    reordered: reordered(before.pages, after.pages),
   };
   const fields = diffList(before.fields, after.fields, (w) => w.id);
   const bookmarks = diffList(before.bookmarks, after.bookmarks, (b) => b.id);
   const attachments = diffList(before.attachments, after.attachments, (a) => a.id);
+  const layers = layerChanges(before.layerVisibility, after.layerVisibility);
   const empty =
     [annotations, replies, fields, pages, bookmarks, attachments].every(isEmpty) &&
     !pages.reordered &&
-    formValues.length === 0;
+    !annotations.reordered &&
+    formValues.length === 0 &&
+    layers.length === 0;
   return {
     annotations,
     replies,
@@ -168,6 +202,7 @@ export function diff(before: DocumentModel, after: DocumentModel): ModelDiff {
     pages,
     bookmarks,
     attachments,
+    layers,
     structural: !isEmpty(pages) || pages.reordered || !isEmpty(fields) || !isEmpty(attachments),
     empty,
   };

@@ -4,6 +4,7 @@ import { makeModel, makePage, makeSquare, makeWidget } from "../../../tests/fixt
 import { makeAttachment, makeBookmark, makeReply } from "../../../tests/fixtures/modelFactories";
 import { diff } from "./diff";
 import * as create from "./factories";
+import * as mutations from "./mutations";
 import { CoreError } from "./errors";
 
 const author = { author: "Agent", authorId: "agent-1" };
@@ -78,6 +79,35 @@ describe("diff", () => {
     ]);
     expect(d.structural).toBe(false);
     expect(d.empty).toBe(false);
+  });
+
+  it("reports stacking order and layer visibility, which are not structural (R1-03)", () => {
+    const front = mutations.bringToFront(base, "s1");
+    const order = diff(base, front);
+    expect(order.annotations.reordered).toBe(true);
+    expect(order.annotations.changed).toEqual([]);
+    expect(order.empty).toBe(false);
+    expect(order.structural).toBe(false);
+    // Adding an annotation on top is not a reorder of the kept ones.
+    const added = { ...base, annotations: [...base.annotations, makeSquare({ id: "s9" })] };
+    expect(diff(base, added).annotations.reordered).toBe(false);
+
+    const hidden = mutations.setLayerVisibility(base, "src", { l1: false });
+    const layers = diff(base, hidden);
+    expect(layers.layers).toEqual([
+      { sourceKey: "src", layerId: "l1", before: undefined, after: false },
+    ]);
+    expect(layers.empty).toBe(false);
+    expect(layers.structural).toBe(false);
+    const shown = mutations.setLayerVisibility(hidden, "src", { l1: true, l2: true });
+    expect(diff(hidden, shown).layers).toEqual([
+      { sourceKey: "src", layerId: "l1", before: false, after: true },
+      { sourceKey: "src", layerId: "l2", before: undefined, after: true },
+    ]);
+    expect(diff(hidden, base).layers).toEqual([
+      { sourceKey: "src", layerId: "l1", before: false, after: undefined },
+    ]);
+    expect(diff(hidden, structuredClone(hidden)).empty).toBe(true);
   });
 
   it("marks page, field and attachment changes as structural", () => {

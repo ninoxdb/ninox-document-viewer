@@ -41,8 +41,9 @@ provide the document logic.
   mark agent-written content.
 - **Typed errors, returned warnings.** `CoreError` with a `code`; `PdfPasswordError`, `XfdfParseError`, `ExportError`,
   `ImageDecodeError`, `ThumbnailTooLargeError` pass through. Recoverable problems are returned (`warnings`), never logged.
-- **Functional state.** Models in, models out; no undo history, no view state. `diff(a, b)` reports what changed and
-  whether it is structural (pages, attachments, form fields), which in the viewer needs `structuralSave` and its
+- **Functional state.** Models in, models out; no undo history, no view state. `diff(a, b)` reports every change of the model by
+  value (annotations and their stacking order, replies, form values, form fields, pages and their order, bookmarks,
+  attachments, layer visibility) and whether it is structural (pages, attachments, form fields), which in the viewer needs `structuralSave` and its
   confirmations.
 
 ## What stays in the host

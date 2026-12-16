@@ -257,7 +257,7 @@ model = mutations.setFormValue(model, "customer.name", "Jane Doe");
 const xfdf = toXfdf(doc, model); // as the viewer's exportXfdf(), with <delete> records
 const { bytes: pdf } = await exportPdf(doc, model); // as exportAnnotatedPdf(); options: flatten, burnStamps, PDF/A, protection, pages
 const png = await renderPage(doc, model, 0, { maxSize: 1600, format: "png" }); // page image with annotations
-const changes = diff(doc.model, model); // added/changed/removed annotations, replies, values, fields, pages; `structural`
+const changes = diff(doc.model, model); // annotations (and their order), replies, values, fields, pages, bookmarks, attachments, layers; `structural`
 await doc.close();
 ```
 
