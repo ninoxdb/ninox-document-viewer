@@ -18,6 +18,7 @@ import { readXfdf, xfdfMayDuplicate } from "./xfdf";
 import { makeAnnotation } from "../../../tests/fixtures/factories";
 import type { StampAnnotation } from "../model/types";
 import { mergeXfdf } from "./xfdf";
+import { XfdfParseError } from "../xfdf/parseXfdf";
 
 describe("loadPdf", () => {
   it("returns warnings instead of logging when details cannot be read", async () => {
@@ -158,6 +159,11 @@ describe("xfdf helpers", () => {
     );
     expect(merged.annotations.map((a) => a.id)).toEqual(["a"]);
     expect(readXfdf(model, xfdf, undefined).annotations).toHaveLength(2);
+  });
+
+  it("rejects deeply nested XFDF with XfdfParseError in the viewer's and the core's import", () => {
+    const deep = `<xfdf>${"<a>".repeat(200_000)}${"</a>".repeat(200_000)}</xfdf>`;
+    expect(() => readXfdf(model, deep, undefined)).toThrow(XfdfParseError);
   });
 
   it("tells when embedding could duplicate an annotation", () => {

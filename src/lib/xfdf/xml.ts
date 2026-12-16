@@ -5,7 +5,8 @@
  * comments, processing instructions and the five predefined entities plus character references.
  * Names keep their prefix; `localName` drops it, as the DOM does. Namespaces are not resolved.
  * A DOCTYPE without an internal subset is skipped; one with an internal subset is refused, so no
- * entity can be declared (no entity expansion attacks on uploaded files).
+ * entity can be declared (no entity expansion attacks on uploaded files). Parsing is iterative and
+ * nesting is limited to {@link MAX_DEPTH}, so deeply nested input fails with `XmlSyntaxError`.
  */
 
 /**
@@ -54,9 +55,15 @@ class Node implements XmlElement {
   }
 
   get textContent(): string {
-    return this.content
-      .map((part) => (typeof part === "string" ? part : part.textContent))
-      .join("");
+    // Iterative, so deeply nested input cannot exhaust the call stack.
+    let text = "";
+    const pending: (string | Node)[] = [...this.content].reverse();
+    while (pending.length > 0) {
+      const part = pending.pop()!;
+      if (typeof part === "string") text += part;
+      else for (let k = part.content.length - 1; k >= 0; k--) pending.push(part.content[k]);
+    }
+    return text;
   }
 
   getAttribute(name: string): string | null {
@@ -72,6 +79,11 @@ class Node implements XmlElement {
 const INVALID_CHAR = /[^\t\n\r -퟿-�\u{10000}-\u{10FFFF}]/u;
 const NAME = /[A-Za-z_:À-￿][\w.\-:·-￿]*/y;
 const SPACE = /[ \t\n]*/y;
+/**
+ * Deepest element nesting accepted. XFDF nests a few levels (fields of fields); a limit keeps
+ * crafted input from exhausting the call stack of recursive readers such as the field walk.
+ */
+export const MAX_DEPTH = 1000;
 const PREDEFINED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 /**
@@ -118,36 +130,16 @@ class Reader {
     }
   }
 
+  /**
+   * Reads an element and everything inside it. Iterative with an explicit stack of open elements,
+   * so nesting depth is bounded by memory, not by the call stack.
+   */
   private element(): Node {
-    this.pos++; // "<"
-    const name = this.name();
-    const attributes = new Map<string, string>();
-    for (;;) {
-      const before = this.pos;
-      this.space();
-      if (this.text.startsWith("/>", this.pos)) {
-        this.pos += 2;
-        return new Node(name, attributes);
-      }
-      if (this.text[this.pos] === ">") {
-        this.pos++;
-        break;
-      }
-      if (this.pos === before) this.fail("Whitespace expected");
-      const key = this.name();
-      this.space();
-      this.expect("=");
-      this.space();
-      if (attributes.has(key)) this.fail(`Duplicate attribute "${key}"`);
-      attributes.set(key, this.attributeValue());
-    }
-    const node = new Node(name, attributes);
-    this.content(node);
-    return node;
-  }
-
-  private content(node: Node): void {
-    for (;;) {
+    const root = this.startTag();
+    if (root.closed) return root.node;
+    const open: Node[] = [root.node];
+    while (open.length > 0) {
+      const node = open[open.length - 1];
       const lt = this.text.indexOf("<", this.pos);
       if (lt < 0) this.fail(`Element <${node.name}> is not closed`, this.text.length);
       if (lt > this.pos) node.content.push(this.decode(this.text.slice(this.pos, lt), this.pos));
@@ -159,9 +151,8 @@ class Reader {
           this.fail(`Closing tag does not match <${node.name}>`, start);
         this.space();
         this.expect(">");
-        return;
-      }
-      if (this.text.startsWith("<!--", this.pos)) this.comment();
+        open.pop();
+      } else if (this.text.startsWith("<!--", this.pos)) this.comment();
       else if (this.text.startsWith("<![CDATA[", this.pos)) {
         const end = this.text.indexOf("]]>", this.pos);
         if (end < 0) this.fail("CDATA section is not closed");
@@ -169,10 +160,41 @@ class Reader {
         this.pos = end + 3;
       } else if (this.text.startsWith("<?", this.pos)) this.instruction();
       else {
-        const child = this.element();
-        node.children.push(child);
-        node.content.push(child);
+        const child = this.startTag();
+        node.children.push(child.node);
+        node.content.push(child.node);
+        if (!child.closed) {
+          if (open.length >= MAX_DEPTH) this.fail(`Elements nested deeper than ${MAX_DEPTH}`);
+          open.push(child.node);
+        }
       }
+    }
+    return root.node;
+  }
+
+  /** Reads a start tag or an empty-element tag; `closed` is true for the latter. */
+  private startTag(): { node: Node; closed: boolean } {
+    this.pos++; // "<"
+    const name = this.name();
+    const attributes = new Map<string, string>();
+    for (;;) {
+      const before = this.pos;
+      this.space();
+      if (this.text.startsWith("/>", this.pos)) {
+        this.pos += 2;
+        return { node: new Node(name, attributes), closed: true };
+      }
+      if (this.text[this.pos] === ">") {
+        this.pos++;
+        return { node: new Node(name, attributes), closed: false };
+      }
+      if (this.pos === before) this.fail("Whitespace expected");
+      const key = this.name();
+      this.space();
+      this.expect("=");
+      this.space();
+      if (attributes.has(key)) this.fail(`Duplicate attribute "${key}"`);
+      attributes.set(key, this.attributeValue());
     }
   }
 

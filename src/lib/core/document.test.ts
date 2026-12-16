@@ -199,6 +199,9 @@ describe("openDocument", () => {
     await expect(openDocument(await buildSourcePdf(), { xfdf: "<xfdf>" })).rejects.toBeInstanceOf(
       XfdfParseError,
     );
+    // R1-01: deep nesting is a typed parse error, not a stack overflow.
+    const deep = `<xfdf>${"<a>".repeat(200_000)}${"</a>".repeat(200_000)}</xfdf>`;
+    expect(() => applyXfdf(doc, doc.model, deep)).toThrow(XfdfParseError);
   });
 
   it("opens images and exports them with stamps burned in", async () => {

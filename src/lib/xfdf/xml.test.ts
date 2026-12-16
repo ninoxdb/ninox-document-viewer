@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { parseXml, XmlSyntaxError } from "./xml";
+import { MAX_DEPTH, parseXml, XmlSyntaxError } from "./xml";
 
 describe("parseXml", () => {
   it("reads elements, attributes and text like the DOM", () => {
@@ -53,6 +53,24 @@ describe("parseXml", () => {
   ])("refuses %j", (xml, message) => {
     expect(() => parseXml(xml)).toThrow(XmlSyntaxError);
     expect(() => parseXml(xml)).toThrow(message);
+  });
+
+  it("reads nesting up to the limit without recursion", () => {
+    const xml = "<a>".repeat(MAX_DEPTH) + "deep" + "</a>".repeat(MAX_DEPTH);
+    const root = parseXml(xml);
+    expect(root.textContent).toBe("deep");
+    let depth = 1;
+    for (let e = root; e.children.length > 0; e = e.children[0]) depth++;
+    expect(depth).toBe(MAX_DEPTH);
+  });
+
+  it("refuses deeper nesting with a syntax error, not a stack overflow", () => {
+    expect(() => parseXml("<a>".repeat(MAX_DEPTH + 1) + "</a>".repeat(MAX_DEPTH + 1))).toThrow(
+      XmlSyntaxError,
+    );
+    expect(() => parseXml("<a>".repeat(200_000) + "</a>".repeat(200_000))).toThrow(
+      /nested deeper than 1000/,
+    );
   });
 
   it("reports the offset of the problem", () => {
