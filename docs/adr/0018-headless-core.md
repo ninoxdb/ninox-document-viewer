@@ -54,7 +54,8 @@ provide the document logic.
 - **Functional state.** Models in, models out; no undo history, no view state. `diff(a, b)` reports every change of the model by
   value (annotations and their stacking order, replies, form values, form fields, pages and their order, bookmarks,
   attachments, layer visibility) and whether it is structural (pages, attachments, form fields), which in the viewer needs `structuralSave` and its
-  confirmations.
+  confirmations. Page ids are generated per `openDocument`, so `diff` compares states of one opened document, not two
+  separate opens of the same file.
 
 ## What stays in the host
 

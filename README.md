@@ -279,6 +279,8 @@ await doc.close();
   agent wrote. The model is plain data: a host that writes models it
   did not build with these functions checks them itself (`diff().annotations` shows any stamp with `isSignature`), and
   which agent may change what stays the host's policy. The guard covers the signature flag and signing line, not image content: copying a signature's image into an ordinary stamp makes no signature and is outside its scope, so a host that must keep signature images from agents does not expose signature appearances to their tools.
+- `diff(before, after)` compares two states of one opened document: page ids are generated per `openDocument`, so
+  states of two separate opens of the same file differ in every page id and annotation page reference.
 - `mutations` are the viewer's pure model changes (annotations, replies, review status, form values, form design, pages,
   bookmarks, attachments, layer visibility); `insertFile` and `attachFile` also register the bytes with the document.
 - `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,
