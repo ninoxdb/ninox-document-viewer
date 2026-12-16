@@ -46,7 +46,11 @@ export interface OpenDocumentOptions {
   name?: string;
   /** Password of an encrypted PDF. */
   password?: string;
-  /** XFDF stored next to the file, applied after opening (as the viewer's `xfdf` prop). */
+  /**
+   * XFDF the host stored next to the file, applied after opening (as the viewer's `xfdf` prop).
+   * A host-data path: its signatures are the user's and are accepted. Never pass XFDF an agent
+   * wrote here; apply that with `applyXfdf`, which refuses new signatures.
+   */
   xfdf?: string;
   /** Largest image decoded, in pixels (width × height). Default 100 000 000. */
   maxPixels?: number;
@@ -469,7 +473,10 @@ export async function openDocument(
   }
   if (options.xfdf === undefined || options.xfdf.trim() === "") return doc;
   try {
-    const { model, ...xfdf } = applyXfdf(doc, doc.model, options.xfdf);
+    // The host's stored XFDF: the user's own signatures (ADR 0018).
+    const { model, ...xfdf } = applyXfdf(doc, doc.model, options.xfdf, {
+      allowNewSignatures: true,
+    });
     return new CoreDocument({
       model,
       sources,
@@ -490,21 +497,43 @@ export async function openDocument(
   }
 }
 
+/** Options for {@link applyXfdf}. */
+export interface ApplyXfdfOptions {
+  /**
+   * Accept handwritten signatures and signing lines the model does not have yet. Pass it only for
+   * XFDF the host stored for a user (as `openDocument({ xfdf })` does), never for XFDF an agent
+   * wrote.
+   */
+  allowNewSignatures?: boolean;
+}
+
 /**
  * Applies XFDF to a model: annotations with a known name replace the existing ones, `<delete>`
  * removes, field values are set; stamps the PDF already shows drawn are skipped. Same logic as
  * the viewer's XFDF import.
  *
+ * By default a signature stamp or signing line that the model does not already have is refused
+ * (owner decision: agents cannot create handwritten signatures); re-applying XFDF with the
+ * signatures the model has works.
+ *
  * @param doc - The opened document.
  * @param model - Current state.
  * @param xml - XFDF text.
+ * @param options - `allowNewSignatures` for host-stored data.
  * @returns The new model, warnings and whether the import was exact.
  * @throws {XfdfParseError} When `xml` is empty or not well-formed.
+ * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` for a new signature or signing line without
+ *   `allowNewSignatures`; `model` is unchanged.
  */
-export function applyXfdf(doc: CoreDocument, model: DocumentModel, xml: string): XfdfApplied {
+export function applyXfdf(
+  doc: CoreDocument,
+  model: DocumentModel,
+  xml: string,
+  options: ApplyXfdfOptions = {},
+): XfdfApplied {
   const imported = readXfdf(model, xml, doc.firstSource.burned);
   return {
-    model: mergeXfdf(model, imported),
+    model: mergeXfdf(model, imported, options),
     warnings: imported.warnings,
     deletedIds: imported.deletedIds,
     exact: imported.warnings.length === 0 && !xfdfMayDuplicate(imported, doc.firstSource),
@@ -719,6 +748,10 @@ export async function renderPage(
 /**
  * Inserts the pages of a PDF or an image, with their annotations and form fields, as the viewer's
  * "Insert pages" does. The file's bytes are registered with `doc`.
+ *
+ * A host-data path: signatures in the file are kept as they are. Pass only files the host stores
+ * for a user; for a file an agent produced, check `diff(model, result).annotations.added` for
+ * `isSignature` before using the result.
  *
  * @param doc - The opened document.
  * @param model - Current state.

@@ -16,6 +16,8 @@ import { ImageDecodeError } from "../image/decodeError";
 import { PdfPasswordError } from "../pdf/errors";
 import { ThumbnailTooLargeError } from "../thumbnail/errors";
 import { XfdfParseError } from "../xfdf/parseXfdf";
+import { serializeXfdf } from "../xfdf/serializeXfdf";
+import type { StampAnnotation } from "../model/types";
 import {
   applyXfdf,
   attachFile,
@@ -213,6 +215,41 @@ describe("openDocument", () => {
     const doc = await open(await buildSignedPdf());
     expect(doc.signatureFields.some((s) => s.signed)).toBe(true);
     expect(await canEmbedAnnotations(doc, doc.model)).toBe(false);
+  });
+
+  it("refuses new signatures in XFDF unless the host opts in for stored data (R2-01)", async () => {
+    const bytes = await buildSourcePdf();
+    const doc = await open(bytes);
+    const pageId = doc.model.pages[0].id;
+    const stamp = create.textStamp({ ...author, pageId, center: { x: 200, y: 300 }, label: "OK" });
+    const signature: StampAnnotation = {
+      ...stamp,
+      id: "agent-signature",
+      isSignature: true,
+      signingLine: "Signed with Viewer | Jane Doe [u-1] | 2026-12-16 09:00 UTC",
+    };
+    const agentXfdf = serializeXfdf({ ...doc.model, annotations: [signature] });
+    const refused = { code: "SIGNATURE_NOT_ALLOWED" };
+    expect(() => applyXfdf(doc, doc.model, agentXfdf)).toThrow(expect.objectContaining(refused));
+    // A signing line alone on a new stamp, or added to an existing stamp, is refused too.
+    const lined = { ...stamp, signingLine: "Signed" };
+    const withStamp = mutations.addAnnotations(doc.model, [stamp]);
+    for (const model of [doc.model, withStamp])
+      expect(() =>
+        applyXfdf(doc, model, serializeXfdf({ ...doc.model, annotations: [lined] })),
+      ).toThrow(expect.objectContaining(refused));
+
+    // The host's own stored data: accepted with the opt-in, and on open.
+    const stored = applyXfdf(doc, doc.model, agentXfdf, { allowNewSignatures: true }).model;
+    const [placed] = stored.annotations as StampAnnotation[];
+    expect(placed).toMatchObject({ id: "agent-signature", isSignature: true });
+    expect(placed.signingLine).toBe(signature.signingLine);
+    const reopened = await open(bytes, { xfdf: agentXfdf });
+    expect(reopened.model.annotations).toMatchObject([{ isSignature: true }]);
+
+    // Re-applying XFDF with the signatures the model has works without the opt-in.
+    const again = applyXfdf(doc, stored, toXfdf(doc, stored)).model;
+    expect(diff(stored, again).empty).toBe(true);
   });
 
   it("applies stored XFDF on open", async () => {

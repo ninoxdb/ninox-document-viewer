@@ -2,6 +2,7 @@ import { addAnnotations, setFormValue } from "../model/mutations";
 import type { Annotation, DocumentModel, SourceFile } from "../model/types";
 import { parseXfdf, type XfdfImport } from "../xfdf/parseXfdf";
 import { serializeXfdf } from "../xfdf/serializeXfdf";
+import { NO_SIGNATURE, refuseSignature, signatureOf } from "./signatures";
 
 /** LC9/C3: stamps and signatures burned into an image; one with a comment thread stays an annotation. */
 export const isBurnableStamp = (a: Annotation) => a.type === "stamp" && a.replies.length === 0;
@@ -26,15 +27,40 @@ export function readXfdf(
   return result;
 }
 
+/** Options for {@link mergeXfdf}. */
+export interface MergeXfdfOptions {
+  /**
+   * Accept handwritten signatures and signing lines that the document does not have yet. Only for
+   * data the host stores for a user (its sidecar XFDF, a file the user opened in the viewer);
+   * without it such XFDF is refused (owner decision: agents cannot create signatures, ADR 0018).
+   */
+  allowNewSignatures?: boolean;
+}
+
 /**
  * Merges parsed XFDF into a document: an annotation with the same name replaces the existing one
  * (XFDF modify semantics), `<delete>` names are removed, field values are set.
  *
  * @param model - Current document.
  * @param imported - Result of {@link readXfdf}.
+ * @param options - `allowNewSignatures` for host-stored data.
  * @returns The new document.
+ * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` without `allowNewSignatures` when an annotation is a
+ *   signature or carries a signing line that the annotation of the same name in `model` does not
+ *   have (signatures the document has can be re-applied).
  */
-export function mergeXfdf(model: DocumentModel, imported: XfdfImport): DocumentModel {
+export function mergeXfdf(
+  model: DocumentModel,
+  imported: XfdfImport,
+  options: MergeXfdfOptions = {},
+): DocumentModel {
+  if (!options.allowNewSignatures) {
+    const existing = new Map(model.annotations.map((a) => [a.id, a]));
+    for (const a of imported.annotations) {
+      const parts = signatureOf(a);
+      if (parts !== NO_SIGNATURE && parts !== signatureOf(existing.get(a.id))) refuseSignature();
+    }
+  }
   const deleted = new Set(imported.deletedIds);
   const incoming = new Map(imported.annotations.map((a) => [a.id, a]));
   let next: DocumentModel = {

@@ -9,8 +9,8 @@
  */
 import type { Annotation, DocumentModel, Reply } from "../model/types";
 import * as model from "../model/mutations";
-import { CoreError } from "./errors";
 import { assertAuthor } from "./factories";
+import { NO_SIGNATURE, refuseSignature, signatureOf } from "./signatures";
 
 export {
   addAttachment,
@@ -46,21 +46,8 @@ export {
 } from "../model/formDesign";
 export { resizeAnnotation, translateAnnotation } from "../annotations/ops";
 
-/** The signature parts of an annotation: whether it is a signature, and its signing line. */
-function signatureOf(a: Annotation | undefined): string {
-  if (a?.type !== "stamp") return JSON.stringify([false, null]);
-  return JSON.stringify([a.isSignature === true, a.signingLine ?? null]);
-}
-
-function refuseSignature(): never {
-  throw new CoreError(
-    "SIGNATURE_NOT_ALLOWED",
-    "Handwritten signatures and signing lines can only be added by a user in the viewer",
-  );
-}
-
 function assertNoNewSignatures(annotations: readonly Annotation[]): void {
-  if (annotations.some((a) => signatureOf(a) !== signatureOf(undefined))) refuseSignature();
+  if (annotations.some((a) => signatureOf(a) !== NO_SIGNATURE)) refuseSignature();
 }
 
 /**

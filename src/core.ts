@@ -17,6 +17,7 @@ export {
   openDocument,
   renderPage,
   toXfdf,
+  type ApplyXfdfOptions,
   type CoreSearchMatch,
   type ExportPdfOptions,
   type OpenDocumentOptions,

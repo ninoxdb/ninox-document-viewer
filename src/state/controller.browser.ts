@@ -812,7 +812,8 @@ export class ViewerController {
     if (!doc) return false;
     try {
       const result = readXfdf(doc, xml, this.firstSource()?.burned);
-      state.commit((d) => mergeXfdf(d, result), force);
+      // The host's stored XFDF or a file the user opened: the user's own signatures (ADR 0018).
+      state.commit((d) => mergeXfdf(d, result, { allowNewSignatures: true }), force);
       state.toast(
         this.t("xfdfImported", { count: result.annotations.length }) +
           (result.warnings.length > 0

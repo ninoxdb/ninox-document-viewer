@@ -36,7 +36,12 @@ provide the document logic.
   signature dialog. The `create` factories have no signature or signing line factory; every stamp they make has
   `isSignature: false`. The core's `mutations.addAnnotations`, `insertPages` and `updateAnnotation` throw
   `CoreError("SIGNATURE_NOT_ALLOWED")` when they would add a signature or a signing line, or change or remove one.
-  Signatures already in a document are read, moved, resized, deleted and written back unchanged. The core may create
+  Signatures already in a document are read, moved, resized, deleted and written back unchanged. XFDF is what an agent
+  most likely writes, so `applyXfdf` refuses a signature or signing line the model does not have yet, with the same
+  error and no change; re-applying XFDF with the model's own signatures works. Host data is the exception: the host
+  opts in with `applyXfdf(…, { allowNewSignatures: true })` for XFDF it stores for a user, `openDocument({ xfdf })`
+  and `insertFile` keep the signatures of stored XFDF and files, and the viewer's own XFDF import (sidecar, a file the
+  user opens) passes the opt-in, so its behaviour is unchanged. The core may create
   signature _fields_ for a user to sign. The model stays plain data, so a host that accepts models from elsewhere checks
   them (`diff`), and which agent may do what remains the host's policy.
 - **Authorship required.** Factories that create annotations or replies, and the core's `mutations.addReply`, take
