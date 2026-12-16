@@ -27,6 +27,7 @@ import {
   renderPage,
   toXfdf,
 } from "./document";
+import { diff } from "./diff";
 import { CoreError } from "./errors";
 import * as create from "./factories";
 import * as mutations from "./mutations";
@@ -93,6 +94,14 @@ describe("openDocument", () => {
     const back = applyXfdf(doc, doc.model, xfdf);
     expect(back.model.annotations.map((a) => a.id)).not.toContain(first.id);
     expect(back.deletedIds).toEqual([first.id]);
+    // R1-02: an XFDF round trip with replies changes key order only, which diff ignores.
+    const replied = mutations.addReply(
+      model,
+      model.annotations[0].id,
+      create.reply({ ...author, contents: "Agreed" }),
+    );
+    const reloaded = applyXfdf(doc, doc.model, toXfdf(doc, replied)).model;
+    expect(diff(replied, reloaded).empty).toBe(true);
   });
 
   it("reads form fields and values and fills them", async () => {

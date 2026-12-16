@@ -57,7 +57,24 @@ export interface ModelDiff {
   empty: boolean;
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/**
+ * Deep equality by value: key order does not matter and a property set to `undefined` equals a
+ * missing one (as in XFDF and JSON round trips). The model is plain JSON data.
+ */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    const other = b as unknown[];
+    return a.length === other.length && a.every((item, i) => same(item, other[i]));
+  }
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const keys = (o: Record<string, unknown>) => Object.keys(o).filter((k) => o[k] !== undefined);
+  const kx = keys(x);
+  return kx.length === keys(y).length && kx.every((k) => y[k] !== undefined && same(x[k], y[k]));
+}
 
 function changedKeys(before: object, after: object, ignore: ReadonlySet<string>): string[] {
   const a = before as Record<string, unknown>;

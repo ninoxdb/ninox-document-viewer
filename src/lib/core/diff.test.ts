@@ -26,6 +26,32 @@ describe("diff", () => {
     expect(d.structural).toBe(false);
   });
 
+  it("compares by value: key order and undefined properties do not count (R1-02)", () => {
+    const reorder = <T extends object>(o: T) =>
+      Object.fromEntries(Object.entries(o).reverse()) as T;
+    const after = {
+      ...base,
+      annotations: base.annotations.map((a) => ({
+        ...reorder(a),
+        replies: a.replies.map(reorder),
+        ...({ notInTheFile: undefined } as object),
+      })),
+    };
+    expect(diff(base, after).empty).toBe(true);
+    const renamed = { ...base, attachments: [{ ...reorder(base.attachments[0]), name: "x" }] };
+    expect(diff(base, renamed).attachments.changed[0].keys).toEqual(["name"]);
+    const list = { ...base, formValues: { ...base.formValues, b: ["x"] } };
+    expect(
+      diff(list, { ...list, formValues: { ...list.formValues, b: ["x", "y"] } }).formValues,
+    ).toHaveLength(1);
+    expect(
+      diff(list, { ...list, formValues: { ...list.formValues, b: "x" } }).formValues,
+    ).toHaveLength(1);
+    expect(
+      diff(list, { ...list, formValues: { ...list.formValues, b: { 0: "x" } as never } }).empty,
+    ).toBe(false);
+  });
+
   it("lists annotation, reply and value changes, which are not structural", () => {
     const after = {
       ...base,
