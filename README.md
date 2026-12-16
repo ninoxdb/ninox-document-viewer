@@ -267,8 +267,13 @@ await doc.close();
   `PdfPasswordError`.
 - `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
   insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature
-  fields), bookmarks and blank pages. `author` and `authorId` are required. There is no factory for handwritten
-  signatures or signing lines: signing is the user's act in the viewer.
+  fields), bookmarks and blank pages. `author` and `authorId` are required.
+- No handwritten signatures from the core (owner decision; signing is the user's act in the viewer): there is no factory
+  for signatures or signing lines, and `mutations.addAnnotations`, `insertPages` and `updateAnnotation` throw
+  `CoreError` `SIGNATURE_NOT_ALLOWED` when they would add a signature or signing line or change one. Signatures already
+  in a document stay readable, movable, resizable and deletable. The model is plain data: a host that writes models it
+  did not build with these functions checks them itself (`diff().annotations` shows any stamp with `isSignature`), and
+  which agent may change what stays the host's policy.
 - `mutations` are the viewer's pure model changes (annotations, replies, review status, form values, form design, pages,
   bookmarks, attachments, layer visibility); `insertFile` and `attachFile` also register the bytes with the document.
 - `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,

@@ -24,6 +24,11 @@ export type CoreErrorCode =
   | "WRONG_KIND"
   /** A factory got no `author` or `authorId`. */
   | "AUTHOR_REQUIRED"
+  /**
+   * A core mutation would create a handwritten signature or a signing line, or change one
+   * (owner decision: signing is the user's act in the viewer).
+   */
+  | "SIGNATURE_NOT_ALLOWED"
   /** The document was closed. */
   | "CLOSED";
 

@@ -32,10 +32,13 @@ provide the document logic.
 - **Rendering**: `renderPage` exports the page in memory with annotations and form values flattened and renders it with
   the `renderThumbnail` renderer (`@napi-rs/canvas`, optional dependency, loaded only when an image is decoded or a page
   rendered). Office and DXF rendering stay browser-only.
-- **No handwritten signatures from the core** (owner decision). The `create` factories have no signature or signing
-  line factory; every stamp they make has `isSignature: false`. A signature is the user's act through the viewer's
-  signature dialog. Signatures already in a document are read and written back unchanged. The core may create
-  signature _fields_ for a user to sign.
+- **No handwritten signatures from the core** (owner decision). A signature is the user's act through the viewer's
+  signature dialog. The `create` factories have no signature or signing line factory; every stamp they make has
+  `isSignature: false`. The core's `mutations.addAnnotations`, `insertPages` and `updateAnnotation` throw
+  `CoreError("SIGNATURE_NOT_ALLOWED")` when they would add a signature or a signing line, or change or remove one.
+  Signatures already in a document are read, moved, resized, deleted and written back unchanged. The core may create
+  signature _fields_ for a user to sign. The model stays plain data, so a host that accepts models from elsewhere checks
+  them (`diff`), and which agent may do what remains the host's policy.
 - **Authorship required.** Factories that create annotations or replies take `author` and `authorId` and throw
   `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
   mark agent-written content.
