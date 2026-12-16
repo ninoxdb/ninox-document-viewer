@@ -111,3 +111,25 @@ describe("core mutations and handwritten signatures (owner decision, R1-04)", ()
     ]);
   });
 });
+
+describe("core addReply (R1-05)", () => {
+  const model = makeModel({ pages: [page], annotations: [stamp] });
+  const reply = create.reply({ ...who, contents: "Agreed" });
+
+  it("requires an author and an author id", () => {
+    for (const bad of [
+      { ...reply, author: "" },
+      { ...reply, author: "  " },
+      { ...reply, authorId: undefined },
+      { ...reply, authorId: "" },
+    ])
+      expect(() => mutations.addReply(model, stamp.id, bad)).toThrow(
+        expect.objectContaining({ code: "AUTHOR_REQUIRED" }),
+      );
+  });
+
+  it("adds a reply with both", () => {
+    const next = mutations.addReply(model, stamp.id, reply);
+    expect(next.annotations[0].replies).toEqual([reply]);
+  });
+});

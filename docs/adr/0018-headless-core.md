@@ -39,8 +39,8 @@ provide the document logic.
   Signatures already in a document are read, moved, resized, deleted and written back unchanged. The core may create
   signature _fields_ for a user to sign. The model stays plain data, so a host that accepts models from elsewhere checks
   them (`diff`), and which agent may do what remains the host's policy.
-- **Authorship required.** Factories that create annotations or replies take `author` and `authorId` and throw
-  `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
+- **Authorship required.** Factories that create annotations or replies, and the core's `mutations.addReply`, take
+  `author` and `authorId` and throw `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
   mark agent-written content.
 - **Typed errors, returned warnings.** `CoreError` with a `code`; `PdfPasswordError`, `XfdfParseError`, `ExportError`,
   `ImageDecodeError`, `ThumbnailTooLargeError` pass through. Recoverable problems are returned (`warnings`), never logged.

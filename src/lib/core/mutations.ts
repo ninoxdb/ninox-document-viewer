@@ -2,17 +2,18 @@
  * The model changes of the viewer, as pure functions `(model, …) => model`. The viewer's undo
  * history records exactly these; the core leaves history to the caller.
  *
- * Three of them are guarded here (owner decision, ADR 0018): `addAnnotations`, `insertPages` and
- * `updateAnnotation` refuse to create a handwritten signature or a signing line or to change one.
- * Signatures already in a document stay readable, movable, resizable and deletable.
+ * Four of them are guarded here (owner decision, ADR 0018): `addAnnotations`, `insertPages` and
+ * `updateAnnotation` refuse to create a handwritten signature or a signing line or to change one,
+ * and `addReply` requires `author` and `authorId`. Signatures already in a document stay readable,
+ * movable, resizable and deletable.
  */
-import type { Annotation, DocumentModel } from "../model/types";
+import type { Annotation, DocumentModel, Reply } from "../model/types";
 import * as model from "../model/mutations";
 import { CoreError } from "./errors";
+import { assertAuthor } from "./factories";
 
 export {
   addAttachment,
-  addReply,
   addWidget,
   bringToFront,
   clearComments,
@@ -122,4 +123,18 @@ export function updateAnnotation(
     },
     now,
   );
+}
+
+/**
+ * Appends a reply to an annotation's comment thread, e.g. from `create.reply`.
+ *
+ * @param doc - Current document.
+ * @param id - Annotation id.
+ * @param reply - The reply; `author` and `authorId` must be non-empty.
+ * @returns The updated document.
+ * @throws {CoreError} `AUTHOR_REQUIRED` without author or author id.
+ */
+export function addReply(doc: DocumentModel, id: string, reply: Reply): DocumentModel {
+  assertAuthor(reply);
+  return model.addReply(doc, id, reply);
 }

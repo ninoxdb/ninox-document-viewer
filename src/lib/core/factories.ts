@@ -67,11 +67,20 @@ function timestamp(now: Date | string | undefined): string {
   return typeof now === "string" ? now : now.toISOString();
 }
 
-function authored(input: Authorship): Pick<CreationContext, "author" | "authorId" | "now"> {
+/**
+ * Throws unless both `author` and `authorId` are non-empty strings.
+ *
+ * @internal Shared by the factories and the core's `addReply`.
+ */
+export function assertAuthor(input: { author?: unknown; authorId?: unknown }): void {
   if (typeof input.author !== "string" || input.author.trim() === "")
     throw new CoreError("AUTHOR_REQUIRED", "author is required");
   if (typeof input.authorId !== "string" || input.authorId.trim() === "")
     throw new CoreError("AUTHOR_REQUIRED", "authorId is required");
+}
+
+function authored(input: Authorship): Pick<CreationContext, "author" | "authorId" | "now"> {
+  assertAuthor(input);
   return { author: input.author, authorId: input.authorId, now: timestamp(input.now) };
 }
 

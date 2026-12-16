@@ -22,7 +22,7 @@ export type CoreErrorCode =
   | "CANVAS_MISSING"
   /** The operation needs a different document kind (e.g. an image raster of a PDF). */
   | "WRONG_KIND"
-  /** A factory got no `author` or `authorId`. */
+  /** A factory or `mutations.addReply` got no `author` or `authorId`. */
   | "AUTHOR_REQUIRED"
   /**
    * A core mutation would create a handwritten signature or a signing line, or change one
