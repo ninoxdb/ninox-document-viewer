@@ -2,7 +2,7 @@ import { addAnnotations, setFormValue } from "../model/mutations";
 import type { Annotation, DocumentModel, SourceFile } from "../model/types";
 import { parseXfdf, type XfdfImport } from "../xfdf/parseXfdf";
 import { serializeXfdf } from "../xfdf/serializeXfdf";
-import { NO_SIGNATURE, refuseSignature, signatureOf } from "./signatures";
+import { refuseSignature, signatureOf } from "./signatures";
 
 /** LC9/C3: stamps and signatures burned into an image; one with a comment thread stays an annotation. */
 export const isBurnableStamp = (a: Annotation) => a.type === "stamp" && a.replies.length === 0;
@@ -45,9 +45,10 @@ export interface MergeXfdfOptions {
  * @param imported - Result of {@link readXfdf}.
  * @param options - `allowNewSignatures` for host-stored data.
  * @returns The new document.
- * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` without `allowNewSignatures` when an annotation is a
- *   signature or carries a signing line that the annotation of the same name in `model` does not
- *   have (signatures the document has can be re-applied).
+ * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` without `allowNewSignatures` when an annotation's
+ *   signature flag or signing line differs from the annotation of the same name in `model`: a new
+ *   signature or line, or an existing signature re-sent without them. Signatures the document has
+ *   can be re-applied unchanged and removed with `<delete>`.
  */
 export function mergeXfdf(
   model: DocumentModel,
@@ -57,8 +58,8 @@ export function mergeXfdf(
   if (!options.allowNewSignatures) {
     const existing = new Map(model.annotations.map((a) => [a.id, a]));
     for (const a of imported.annotations) {
-      const parts = signatureOf(a);
-      if (parts !== NO_SIGNATURE && parts !== signatureOf(existing.get(a.id))) refuseSignature();
+      // New or changed signature parts, including a signature re-sent without its flag or line.
+      if (signatureOf(a) !== signatureOf(existing.get(a.id))) refuseSignature();
     }
   }
   const deleted = new Set(imported.deletedIds);

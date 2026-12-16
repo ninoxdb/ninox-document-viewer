@@ -252,6 +252,40 @@ describe("openDocument", () => {
     expect(diff(stored, again).empty).toBe(true);
   });
 
+  it("refuses removing an existing signature's flag or line through XFDF without the opt-in (R3-01)", async () => {
+    const doc = await open(await buildSourcePdf());
+    const pageId = doc.model.pages[0].id;
+    const stamp = create.textStamp({ ...author, pageId, center: { x: 200, y: 300 }, label: "OK" });
+    const signature: StampAnnotation = {
+      ...stamp,
+      id: "user-signature",
+      isSignature: true,
+      signingLine: "Signed with Viewer | Jane Doe [u-1] | 2026-12-16 09:00 UTC",
+    };
+    const model = applyXfdf(
+      doc,
+      doc.model,
+      serializeXfdf({ ...doc.model, annotations: [signature] }),
+      { allowNewSignatures: true },
+    ).model;
+    const resend = (a: StampAnnotation) => serializeXfdf({ ...model, annotations: [a] });
+    const unflagged = resend({ ...signature, isSignature: false, signingLine: undefined });
+    const unlined = resend({ ...signature, signingLine: undefined });
+    for (const xml of [unflagged, unlined]) {
+      expect(() => applyXfdf(doc, model, xml)).toThrow(
+        expect.objectContaining({ code: "SIGNATURE_NOT_ALLOWED" }),
+      );
+      // The host's own stored data may do it.
+      const allowed = applyXfdf(doc, model, xml, { allowNewSignatures: true }).model;
+      expect((allowed.annotations[0] as StampAnnotation).signingLine).toBeUndefined();
+    }
+    expect(model.annotations).toMatchObject([{ isSignature: true }]);
+    // Deleting it stays allowed.
+    const remove = `<xfdf xmlns="http://ns.adobe.com/xfdf/"><annots/><delete><id>user-signature</id></delete></xfdf>`;
+    const deleted = applyXfdf(doc, model, remove).model;
+    expect(deleted.annotations).toEqual([]);
+  });
+
   it("applies stored XFDF on open", async () => {
     const doc = await open(await buildSourcePdf(), { xfdf: HOST_SAMPLE_XFDF });
     expect(doc.model.annotations.length).toBeGreaterThan(0);

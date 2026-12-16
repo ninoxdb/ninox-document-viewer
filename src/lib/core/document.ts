@@ -512,9 +512,10 @@ export interface ApplyXfdfOptions {
  * removes, field values are set; stamps the PDF already shows drawn are skipped. Same logic as
  * the viewer's XFDF import.
  *
- * By default a signature stamp or signing line that the model does not already have is refused
- * (owner decision: agents cannot create handwritten signatures); re-applying XFDF with the
- * signatures the model has works.
+ * By default a signature stamp or signing line that the model does not already have is refused,
+ * and so is an existing signature re-sent without its flag or signing line (owner decision: agents
+ * cannot create or alter handwritten signatures); re-applying XFDF with the signatures the model
+ * has works, and `<delete>` removes one.
  *
  * @param doc - The opened document.
  * @param model - Current state.
@@ -522,8 +523,8 @@ export interface ApplyXfdfOptions {
  * @param options - `allowNewSignatures` for host-stored data.
  * @returns The new model, warnings and whether the import was exact.
  * @throws {XfdfParseError} When `xml` is empty or not well-formed.
- * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` for a new signature or signing line without
- *   `allowNewSignatures`; `model` is unchanged.
+ * @throws {CoreError} `SIGNATURE_NOT_ALLOWED` for a new, unflagged or changed signature or signing
+ *   line without `allowNewSignatures`; `model` is unchanged.
  */
 export function applyXfdf(
   doc: CoreDocument,
