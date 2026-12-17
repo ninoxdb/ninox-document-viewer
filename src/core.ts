@@ -1,5 +1,6 @@
 /**
- * Node.js entry: the viewer's document logic without a browser, for PDF and images.
+ * Node.js entry: the viewer's document logic without a browser, for PDF and images, and read-only
+ * text of DOCX, PPTX and XLSX files.
  *
  * A host builds its own server-side tools on it (for example tools that AI agents call): open a
  * file, read its text, annotate, comment, fill forms, render pages, and write XFDF or a PDF with
@@ -30,6 +31,15 @@ export {
   type XfdfApplied,
 } from "./lib/core/document";
 export { CoreError, type CoreErrorCode, type CoreWarning } from "./lib/core/errors";
+export { OfficeDocument, type OfficeSearchMatch } from "./lib/core/office/document";
+export { DEFAULT_OFFICE_LIMITS, type OfficeLimits } from "./lib/core/office/zip";
+export type {
+  OfficeCell,
+  OfficeFormat,
+  OfficeSection,
+  OfficeSectionKind,
+} from "./lib/core/office/types";
+export type { FormatLocale } from "./lib/xlsx/numberFormat";
 export {
   diff,
   type Changed,

@@ -41,6 +41,21 @@ export class XmlSyntaxError extends Error {
   }
 }
 
+/** Thrown when elements are nested deeper than the reader accepts. */
+export class XmlDepthError extends XmlSyntaxError {
+  /**
+   * @param maxDepth - The accepted depth.
+   * @param offset - Character offset in the input.
+   */
+  constructor(
+    readonly maxDepth: number,
+    offset: number,
+  ) {
+    super(`Elements nested deeper than ${maxDepth}`, offset);
+    this.name = "XmlDepthError";
+  }
+}
+
 class Node implements XmlElement {
   readonly localName: string;
   readonly children: Node[] = [];
@@ -90,20 +105,25 @@ const PREDEFINED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '
  * Parses an XML document.
  *
  * @param xml - Document text.
+ * @param options - `maxDepth`: deepest nesting accepted, at most (and by default) {@link MAX_DEPTH}.
  * @returns The root element.
- * @throws {XmlSyntaxError} When the text is not well-formed XML.
+ * @throws {XmlSyntaxError} When the text is not well-formed XML; {@link XmlDepthError} when it is
+ *   nested deeper than `maxDepth`.
  * @example
  * parseXml('<xfdf><annots /></xfdf>').children[0].localName; // "annots"
  */
-export function parseXml(xml: string): XmlElement {
-  return new Reader(xml).document();
+export function parseXml(xml: string, options: { maxDepth?: number } = {}): XmlElement {
+  return new Reader(xml, Math.min(options.maxDepth ?? MAX_DEPTH, MAX_DEPTH)).document();
 }
 
 class Reader {
   private readonly text: string;
   private pos = 0;
 
-  constructor(xml: string) {
+  constructor(
+    xml: string,
+    private readonly maxDepth: number,
+  ) {
     // XML parsers report CR LF and lone CR as LF (XML 1.0 §2.11).
     this.text = xml.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     const bad = INVALID_CHAR.exec(this.text);
@@ -164,7 +184,7 @@ class Reader {
         node.children.push(child.node);
         node.content.push(child.node);
         if (!child.closed) {
-          if (open.length >= MAX_DEPTH) this.fail(`Elements nested deeper than ${MAX_DEPTH}`);
+          if (open.length >= this.maxDepth) throw new XmlDepthError(this.maxDepth, this.pos);
           open.push(child.node);
         }
       }

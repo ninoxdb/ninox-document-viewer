@@ -213,7 +213,7 @@ if (thumbnail) await writeFile("thumb.jpg", thumbnail.bytes);
 - Needs Node.js 22.23.4 or later and the optional dependency `@napi-rs/canvas`, which npm installs by default. The entry is an
   ES module.
 
-### Headless core in Node.js (PDF and images)
+### Headless core in Node.js (PDF, images and Office text)
 
 `@ninox/ninox-document-viewer/core` gives a host the viewer's document logic on a server, without a browser, so it can
 build its own tools on it, for example tools AI agents call to read, annotate, comment on, fill, export and render
@@ -298,7 +298,29 @@ await doc.close();
   `error.name`); recoverable problems come back as `warnings` and nothing is logged.
 - Untrusted input: as for `renderThumbnail`, the core runs on the calling thread and a crafted file can keep it busy, so
   servers call it in a worker thread or child process with a timeout. `maxPixels` (default 100 000 000) limits decoded
-  images. Images and `renderPage` need the optional dependency `@napi-rs/canvas`. Office and DXF files are not supported.
+  images. Images and `renderPage` need the optional dependency `@napi-rs/canvas`. DXF files are not supported.
+- Office files (DOCX, PPTX, XLSX) open read-only, as in the viewer: `openDocument` returns an `OfficeDocument`
+  (`kind` `office`) with the text a user sees, in `sections` in reading order. DOCX: per page (explicit and Word-rendered
+  page breaks; per paragraph or table when there are none), then headers, footers, footnotes and endnotes; table cells
+  are separated by tabs. PPTX: per slide, title first, then shape and table text, then the speaker notes (from
+  `notesStart`). XLSX: per visible sheet, one line per non-empty cell (`A1`, shown value, `=formula`) and `cells` with
+  address, value (shared strings resolved, cached formula results), the text the viewer shows (`locale`, default
+  `en-US`) and the formula. `pageText(i)` returns a section's text, `search` matches carry `section`, `cell` and
+  `inNotes`, and `outline` lists DOCX headings, slide titles or sheet names. There is no model: `model`, `mutations`,
+  XFDF, exports and rendering throw `CoreError` `READ_ONLY`. Office files are read without a DOM and without new
+  dependencies; `officeLimits` caps the file size (50 MiB), ZIP entries (4000), uncompressed sizes (128 MiB per entry,
+  384 MiB together), the compression ratio (200) and XML nesting (256), with `LIMIT_EXCEEDED`; a broken file gives
+  `DAMAGED_FILE`, an encrypted or legacy one `UNSUPPORTED_FILE`. Charts, images and their alternative text, list
+  numbers and bullets are not part of the text.
+
+  ```ts
+  const doc = await openDocument(bytes, { name: "budget.xlsx", locale: "de-DE" });
+  if (doc instanceof OfficeDocument) {
+    for (const section of doc.sections) console.log(section.title, section.text);
+    const [hit] = await doc.search("Total"); // hit.section, hit.cell, hit.excerpt
+  }
+  ```
+
 - `npm run test:smoke` imports the built `.`, `./thumbnail` and `./core` in plain Node.js (run after `npm run build`).
 
 ## Known limitations
