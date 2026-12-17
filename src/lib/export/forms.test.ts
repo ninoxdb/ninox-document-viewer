@@ -1,14 +1,15 @@
 // @vitest-environment node
-import { PDFDict, PDFDocument, PDFName } from "@cantoo/pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFRef, StandardFonts } from "@cantoo/pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
   buildFormPdf,
   buildSourcePdf,
   everyWidget,
+  pdfjsId,
   pdfPage,
 } from "../../../tests/fixtures/export/builders";
 import { nodeFontProvider } from "../../../tests/fixtures/export/fonts";
-import { formValuesOf } from "../../../tests/fixtures/export/inspect";
+import { formValuesOf, streamText } from "../../../tests/fixtures/export/inspect";
 import { annotationsOf } from "../../../tests/fixtures/export/pdfjs";
 import {
   makeExportOptions,
@@ -96,6 +97,63 @@ describe("updateForm", () => {
     const field = doc.getForm().getTextField("name");
     const ap = field.acroField.getWidgets()[0].getNormalAppearance();
     expect(ap).toBeDefined();
+  });
+
+  it("fits auto-size text into the field and keeps fixed sizes", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595.28, 841.89]);
+    const form = doc.getForm();
+    const boxes = {
+      single: { rect: [50, 700, 250, 726], multiline: false, da: "/Helv 0 Tf 0 g" },
+      multi: { rect: [50, 600, 520, 662], multiline: true, da: "/Helv 0 Tf 0 g" },
+      fixed: { rect: [50, 500, 250, 526], multiline: false, da: "/Helv 9 Tf 0 g" },
+    } as const;
+    const fields = Object.entries(boxes).map(([name, { rect, multiline, da }]) => {
+      const field = form.createTextField(name);
+      if (multiline) field.enableMultiline();
+      field.addToPage(page, {
+        x: rect[0],
+        y: rect[1],
+        width: rect[2] - rect[0],
+        height: rect[3] - rect[1],
+      });
+      field.acroField.setDefaultAppearance(da);
+      const ref = doc.context.getObjectRef(field.acroField.getWidgets()[0].dict) as PDFRef;
+      return makeWidget({ name, rect: [...rect], multiline, sourceId: pdfjsId(ref) });
+    });
+    const source = makeSource(await doc.save({ updateFieldAppearances: false }), {
+      importedIds: fields.map((w) => w.sourceId!),
+    });
+    const long = "Johanna Katharina Müller-Lüdenscheidt";
+    const { bytes } = await buildPdf(
+      makeModel({
+        pages: [pdfPage("page-1", "main", 0)],
+        fields,
+        formValues: { single: long, multi: `${long}\n${long}\n${long}`, fixed: long },
+      }),
+      new Map([["main", source]]),
+      makeExportOptions(),
+      nodeFontProvider(),
+    );
+
+    const out = await PDFDocument.load(bytes);
+    // Helvetica metrics stand in for the embedded field font when checking the width.
+    const helvetica = await out.embedFont(StandardFonts.Helvetica);
+    const drawnSize = (name: string) => {
+      const widget = out.getForm().getTextField(name).acroField.getWidgets()[0];
+      const ap = widget.dict.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"));
+      const text = streamText(out, ap as PDFRef);
+      return Number(/([\d.]+)\s+Tf/.exec(text)?.[1]);
+    };
+    const single = drawnSize("single");
+    expect(helvetica.widthOfTextAtSize(long, single)).toBeLessThanOrEqual(200);
+    expect(helvetica.heightAtSize(single)).toBeLessThanOrEqual(26);
+    expect(drawnSize("multi")).toBe(12);
+    expect(drawnSize("fixed")).toBe(9);
+    // /DA stays auto-sized for viewers that rebuild the appearance.
+    expect(out.getForm().getTextField("single").acroField.getDefaultAppearance()).toBe(
+      "/Helv 0 Tf 0 g",
+    );
   });
 
   it("keeps fields that were not imported", async () => {
