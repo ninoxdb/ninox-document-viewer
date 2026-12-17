@@ -218,8 +218,8 @@ function writeThread(
       rect,
       page.ref,
     );
-    dict.set(PDFName.of("StateModel"), PDFHexString.fromText("Review"));
-    dict.set(PDFName.of("State"), PDFHexString.fromText(state));
+    dict.set(PDFName.of("StateModel"), PDFString.of("Review"));
+    dict.set(PDFName.of("State"), PDFString.of(state));
     add(dict);
   }
   for (const reply of annotation.replies) {

@@ -375,6 +375,21 @@ describe("importPageAnnotations", () => {
     expect(annotations.map((a) => a.type === "note" && a.icon)).toEqual(["Help", "Key", "Note"]);
   });
 
+  it("reads review state written as UTF-16 with BOM by earlier versions", () => {
+    const utf16 = (text: string) => "\u00fe\u00ff" + [...text].map((c) => "\u0000" + c).join("");
+    const { annotations } = importItems([
+      item({ subtype: "Text", name: "Comment" }),
+      item({
+        id: "2R",
+        subtype: "Text",
+        inReplyTo: "1R",
+        stateModel: utf16("Review"),
+        state: utf16("Cancelled"),
+      }),
+    ]);
+    expect(annotations[0].status).toBe("cancelled");
+  });
+
   it("attaches replies and the latest review state, following reply chains", () => {
     const { annotations, importedIds } = importItems([
       item({ subtype: "Text", name: "Comment", popupRef: "9R" }),
