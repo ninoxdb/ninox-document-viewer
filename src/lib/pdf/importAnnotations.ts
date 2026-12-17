@@ -162,6 +162,17 @@ function str(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
+/** pdf.js passes some strings raw; earlier versions of this viewer wrote these as UTF-16BE with BOM. */
+function rawText(value: unknown): string | null {
+  const s = str(value);
+  if (s === null || !s.startsWith("\u00fe\u00ff")) return s;
+  let out = "";
+  for (let i = 2; i + 1 < s.length; i += 2) {
+    out += String.fromCharCode((s.charCodeAt(i) << 8) | s.charCodeAt(i + 1));
+  }
+  return out;
+}
+
 function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -259,8 +270,8 @@ export function toPdfJsAnnotation(item: unknown): PdfJsAnnotation | null {
     name: str(item.name),
     inReplyTo: str(item.inReplyTo),
     replyType: str(item.replyType),
-    state: str(item.state),
-    stateModel: str(item.stateModel),
+    state: rawText(item.state),
+    stateModel: rawText(item.stateModel),
     popupRef: str(item.popupRef),
     defaultAppearanceData: readDefaultAppearanceData(item.defaultAppearanceData),
     hidden: item.hidden === true,
