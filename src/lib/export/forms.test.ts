@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { PDFDict, PDFDocument, PDFName, PDFRef, StandardFonts } from "@cantoo/pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFRef } from "@cantoo/pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 import { describe, expect, it } from "vitest";
 import {
   buildFormPdf,
@@ -19,6 +20,7 @@ import {
 } from "../../../tests/fixtures/factories";
 import type { DocumentModel, FormWidget, PdfExportOptions } from "../model/types";
 import { buildPdf } from "./buildPdf";
+import { FontRegistry } from "./fontRegistry";
 
 async function exportForm(
   model: Partial<DocumentModel>,
@@ -137,8 +139,12 @@ describe("updateForm", () => {
     );
 
     const out = await PDFDocument.load(bytes);
-    // Helvetica metrics stand in for the embedded field font when checking the width.
-    const helvetica = await out.embedFont(StandardFonts.Helvetica);
+    out.registerFontkit(fontkit);
+    const { font } = await new FontRegistry(out, nodeFontProvider(), () => {}).get(
+      "Helvetica",
+      false,
+      false,
+    );
     const drawnSize = (name: string) => {
       const widget = out.getForm().getTextField(name).acroField.getWidgets()[0];
       const ap = widget.dict.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"));
@@ -146,8 +152,9 @@ describe("updateForm", () => {
       return Number(/([\d.]+)\s+Tf/.exec(text)?.[1]);
     };
     const single = drawnSize("single");
-    expect(helvetica.widthOfTextAtSize(long, single)).toBeLessThanOrEqual(200);
-    expect(helvetica.heightAtSize(single)).toBeLessThanOrEqual(26);
+    // The appearance clips to the box less border and padding: 196 x 22 pt.
+    expect(font.widthOfTextAtSize(long, single)).toBeLessThanOrEqual(196);
+    expect(font.heightAtSize(single)).toBeLessThanOrEqual(22);
     expect(drawnSize("multi")).toBe(12);
     expect(drawnSize("fixed")).toBe(9);
     // /DA stays auto-sized for viewers that rebuild the appearance.
