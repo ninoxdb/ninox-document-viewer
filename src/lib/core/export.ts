@@ -1,4 +1,5 @@
 import type { ExportWarning } from "../export";
+import { sourceProtection } from "../export/protect";
 import type { DocumentModel, PdfExportOptions, PdfProtection, SourceFile } from "../model/types";
 import { isSignedPdf } from "../pdf/signatureInfo";
 import { CoreError } from "./errors";
@@ -6,6 +7,27 @@ import { isBurnableStamp } from "./xfdf";
 
 /** How the host save treats annotations: embedded, drawn into the pages, or stamps drawn. */
 export type HostAnnotations = "include" | "flatten" | "burnStamps";
+
+/**
+ * Protection of a saved PDF, the same for the viewer's export dialog, its handle and the core:
+ * an encrypted PDF keeps its own protection (sign-record PR4: the password it was opened with,
+ * its permissions and a random owner password), whatever else is asked; any other document gets
+ * the given protection or none. Without this the output would keep the source's encryption
+ * dictionary without valid keys and open with no password.
+ *
+ * @param kind - Kind of the document model.
+ * @param firstSource - First source of the document.
+ * @param protection - Requested protection, or null.
+ * @returns What to pass to `buildPdf` as `protection`.
+ */
+export function savedProtection(
+  kind: DocumentModel["kind"] | undefined,
+  firstSource: SourceFile | undefined,
+  protection: PdfProtection | null | undefined,
+): PdfProtection | null {
+  if (kind === "pdf" && firstSource?.encrypted) return sourceProtection(firstSource);
+  return protection ?? null;
+}
 
 /**
  * Options and model for the PDF a host stores: every page, form fields unchanged, no protection
@@ -16,9 +38,9 @@ export type HostAnnotations = "include" | "flatten" | "burnStamps";
  * @param model - Current document.
  * @param firstSource - First source of the document.
  * @param annotations - Embed, flatten or burn stamps.
- * @param protection - Encryption to apply ("Protect document…", sign-record P3), or null.
+ * @param protection - Encryption to apply ("Protect document…", sign-record P3), or null. An
+ *   encrypted PDF keeps its own protection instead (see {@link savedProtection}).
  * @returns What to pass to `buildPdf`.
- * @throws {CoreError} `PROTECTED_PDF` when an encrypted PDF would be flattened (LC10).
  */
 export function hostPdfRequest(
   model: DocumentModel,
@@ -26,9 +48,6 @@ export function hostPdfRequest(
   annotations: HostAnnotations,
   protection: PdfProtection | null,
 ): { options: PdfExportOptions; model: DocumentModel } {
-  // LC10: this export carries no protection, so drawing into a protected PDF would strip its encryption.
-  if (annotations !== "include" && model.kind === "pdf" && firstSource?.encrypted)
-    throw new CoreError("PROTECTED_PDF", "A protected PDF cannot be flattened");
   // An image's other annotations stay in its .xfdf, so only its stamps are drawn.
   const stampsOnly = model.kind === "image" && annotations === "burnStamps";
   return {
@@ -37,7 +56,7 @@ export function hostPdfRequest(
       pageIndices: model.pages.map((_, i) => i),
       annotations: stampsOnly ? "flatten" : annotations,
       flattenForms: false,
-      protection,
+      protection: savedProtection(model.kind, firstSource, protection),
       // Empty: the source's Info title and author are kept.
       title: "",
       author: "",

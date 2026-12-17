@@ -1,12 +1,16 @@
 import { zipSync } from "fflate";
 import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { assertNoWarnings, canEmbedAnnotations, hostPdfRequest } from "../lib/core/export";
+import {
+  assertNoWarnings,
+  canEmbedAnnotations,
+  hostPdfRequest,
+  savedProtection,
+} from "../lib/core/export";
 import { loadPdf, type LoadedPdf, type PageFile, type PdfOpener } from "../lib/core/loadPdf";
 import { readEmbeddedFiles, readOutline } from "../lib/core/pdfExtras";
 import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "../lib/core/xfdf";
 import { buildPdf, ExportError } from "../lib/export";
 import { browserFontProvider } from "../lib/export/fonts.browser";
-import { sourceProtection } from "../lib/export/protect";
 import type { NinoxDocumentViewerProps } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import { detectFileKind, detectImageFormat, withExtension, type FileKind } from "../lib/fileType";
 import { viewSize } from "../lib/geometry";
@@ -1006,6 +1010,14 @@ export class ViewerController {
     }
   }
 
+  /**
+   * Protection of a saved PDF of the open document: an encrypted PDF keeps its own (PR4), anything
+   * else gets `requested` or none. Shared with the handle's `exportPdf` and the core.
+   */
+  savedProtection(requested: PdfProtection | null | undefined): PdfProtection | null {
+    return savedProtection(selectDoc(this.store.getState())?.kind, this.firstSource(), requested);
+  }
+
   /** The source of the first opened file (the one `buildPdf` edits in place for PDFs). */
   firstSource(): SourceFile | undefined {
     return this.runtime.sources.values().next().value;
@@ -1043,12 +1055,11 @@ export class ViewerController {
   /** Runs an export and saves the result. Returns warnings to show. */
   async exportDocument(request: ExportRequest): Promise<string[]> {
     if (request.format === "pdf") {
-      const source = this.firstSource();
       // PR4: an encrypted PDF keeps its protection; the dialog's own protection is disabled then.
-      const options =
-        this.store.getState().mode === "pdf" && source?.encrypted
-          ? { ...request.options, protection: sourceProtection(source) }
-          : request.options;
+      const options = {
+        ...request.options,
+        protection: this.savedProtection(request.options.protection),
+      };
       const { bytes, warnings } = await this.buildPdf(options);
       await this.platform.saveFile(
         bytes,

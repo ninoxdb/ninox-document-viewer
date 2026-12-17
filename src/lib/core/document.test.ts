@@ -154,14 +154,37 @@ describe("openDocument", () => {
     const doc = await open(bytes, { password: "fixture-only-password" });
     expect(doc.firstSource.encrypted).toBe(true);
     expect(await canEmbedAnnotations(doc, doc.model)).toBe(false);
-    await expect(exportPdf(doc, doc.model, { annotations: "flatten" })).rejects.toMatchObject({
-      code: "PROTECTED_PDF",
-    });
     // The page renders from the decrypted copy.
     const page = await renderPage(doc, doc.model, 0, { maxSize: 100 });
     expect(page.mimeType).toBe("image/jpeg");
     // Decrypting, exporting and rendering: slow under coverage on small machines.
   }, 20_000);
+
+  // Parity T3-01: saved as the viewer's export dialog saves it, with the source's protection.
+  it("keeps the protection of an encrypted PDF when exporting and flattening", async () => {
+    const password = "fixture-only-password";
+    const { bytes } = await buildFormPdf(password);
+    const doc = await open(bytes, { password });
+    const pageId = doc.model.pages[0].id;
+    const stamp = create.textStamp({ ...author, pageId, center: { x: 300, y: 400 }, label: "OK" });
+    const model = mutations.addAnnotations(doc.model, [stamp]);
+
+    for (const annotations of ["embed", "flatten", "burnStamps"] as const) {
+      const out = await exportPdf(doc, model, { annotations });
+      await expect(openDocument(out.bytes)).rejects.toBeInstanceOf(PdfPasswordError);
+      await expect(PDFDocument.load(out.bytes, { password })).resolves.toBeDefined();
+      const reopened = await open(out.bytes, { password });
+      expect(reopened.firstSource.encrypted, annotations).toBe(true);
+      expect(reopened.warnings, annotations).toEqual([]);
+      expect(reopened.model.pages).toHaveLength(1);
+      expect(reopened.model.formValues["person.name"]).toBe("Jane Example");
+      const stamps = reopened.model.annotations.filter((a) => a.type === "stamp");
+      expect(
+        stamps.map((a) => a.id),
+        annotations,
+      ).toEqual(annotations === "embed" ? [stamp.id] : []);
+    }
+  }, 60_000);
 
   it("reads the outline, attachments and layers", async () => {
     const outlined = await open(await buildOutlinedPdf());

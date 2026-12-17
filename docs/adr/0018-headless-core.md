@@ -18,7 +18,8 @@ provide the document logic.
   like `./thumbnail` (`vite build --mode node`, shared chunks in `dist/lib/node`, dependencies stay imports).
 - **Scope: PDF and images.** `openDocument` (model, page text, search with text quads, outline, attachments, layers,
   signature fields, password handling, stored XFDF), `applyXfdf`/`toXfdf`, `exportPdf` (the host save by default; also
-  flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection), `exportImage` (an image with stamps
+  flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection; an encrypted PDF keeps its own
+  protection, decided in one place, `savedProtection`, for the core, the export dialog and the handle), `exportImage` (an image with stamps
   or all annotations drawn), `canEmbedAnnotations`, `renderPage`, `insertFile`, `attachFile`, the model `mutations`,
   `create` factories and `diff`.
 - **One implementation.** The controller calls the same functions (`src/lib/core/loadPdf.ts`, `xfdf.ts`, `export.ts`,

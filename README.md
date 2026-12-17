@@ -291,8 +291,9 @@ await doc.close();
   bookmarks, attachments, layer visibility); `insertFile` and `attachFile` also register the bytes with the document.
 - `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,
   rejected on any warning: `CoreError` `EXPORT_WARNINGS`); `canEmbedAnnotations(doc, model)` tells whether it may
-  replace the opened file. `exportImage` returns an image with stamps (`burnStamps`) or all annotations drawn, as
-  `exportBurnedIn()` does.
+  replace the opened file. An encrypted PDF keeps its protection in every export, flattened too (the password it was
+  opened with and its permissions), as the viewer's export dialog and handle write it. `exportImage` returns an image
+  with stamps (`burnStamps`) or all annotations drawn, as `exportBurnedIn()` does.
 - Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
   `ThumbnailTooLargeError`; a damaged PDF throws pdf.js' `InvalidPDFException`, passed through, recognizable by
   `error.name`); recoverable problems come back as `warnings` and nothing is logged.

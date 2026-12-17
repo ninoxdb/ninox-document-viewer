@@ -14,8 +14,6 @@ export type CoreErrorCode =
   | "UNSUPPORTED_FILE"
   /** A page index is outside the document. */
   | "PAGE_OUT_OF_RANGE"
-  /** Flattening or burning stamps into an encrypted PDF would drop its encryption (LC10). */
-  | "PROTECTED_PDF"
   /** A strict export produced warnings; see {@link CoreError.warnings}. */
   | "EXPORT_WARNINGS"
   /** The operation needs the optional dependency `@napi-rs/canvas`, which is not installed. */

@@ -895,10 +895,11 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
             pageIndices: doc ? doc.pages.map((_, i) => i) : [],
             annotations: "include",
             flattenForms: false,
-            protection: null,
             title: store.getState().fileName,
             author: store.getState().settings.author,
             ...options,
+            // An encrypted PDF keeps its protection, as in the export dialog (PR4).
+            protection: controller.savedProtection(options?.protection),
           });
           return bytes;
         },
