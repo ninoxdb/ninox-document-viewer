@@ -5,8 +5,9 @@ import { makeTestContext } from "../../../tests/fixtures/export/context";
 import { everyAnnotation } from "../../../tests/fixtures/export/builders";
 import { annotDicts, subtypeOf } from "../../../tests/fixtures/export/inspect";
 import { annotationsOf } from "../../../tests/fixtures/export/pdfjs";
-import { makeAnnotation, makeInk, makeSquare } from "../../../tests/fixtures/factories";
-import type { FreeTextAnnotation, StampAnnotation } from "../model/types";
+import { makeAnnotation, makeInk, makePage, makeSquare } from "../../../tests/fixtures/factories";
+import type { FreeTextAnnotation, ReviewStatus, StampAnnotation } from "../model/types";
+import { importPageAnnotations } from "../pdf/importAnnotations";
 import { writeAnnotations } from "./annotationWriter";
 
 async function written(
@@ -128,6 +129,20 @@ describe("writeAnnotations", () => {
     expect(reply.titleObj?.str).toBe("Bob");
     expect(reply.contentsObj?.str).toBe("Agreed");
   });
+
+  it.each<ReviewStatus>(["accepted", "rejected", "cancelled", "completed"])(
+    "keeps review status %s through export and re-import",
+    async (status) => {
+      const { bytes, doc } = await written([makeInk({ pageId: "page-1", status })]);
+      expect(annotDicts(doc, 0)[1].lookup(PDFName.of("StateModel"))?.toString()).toBe("(Review)");
+      const { annotations } = importPageAnnotations(
+        await annotationsOf(bytes),
+        "page-1",
+        makePage(),
+      );
+      expect(annotations[0].status).toBe(status);
+    },
+  );
 
   it("omits threads when asked to", async () => {
     const ink = makeInk({ pageId: "page-1", status: "accepted" });

@@ -19,8 +19,17 @@ import {
   press,
   renderViewer,
 } from "../../test/renderViewer";
-import { fakeVersioningHost } from "../../test/versioning";
+import {
+  currentOnly,
+  fakeVersioningHost,
+  installViewerWidth,
+  openVersionsTab,
+  sampleVersions,
+} from "../../test/versioning";
+import { versionEntries } from "../../state/versions";
 import type { NinoxDocumentViewerProps } from "./NinoxDocumentViewer";
+
+installViewerWidth();
 
 type Props = NinoxDocumentViewerProps & {
   onSave?: () => Promise<void>;
@@ -480,6 +489,70 @@ describe("NinoxDocumentViewer Save and Open icons (SO1–SO4)", { timeout: 30000
       press("s", { ctrlKey: true });
       await flush();
       expect(viewer.store.getState().dialog).toBe("export");
+    });
+  });
+
+  describe("SO5 version list after a host save", () => {
+    /** A host whose list gains an archived version once the save ran (the host versions on save). */
+    function versioningThatGrowsOnSave() {
+      const versioning = fakeVersioningHost({ entries: currentOnly() });
+      const afterSave = sampleVersions();
+      return {
+        versioning,
+        save: async () => {
+          versioning.list.mockResolvedValue(afterSave);
+        },
+      };
+    }
+    const versionNumbers = (panel: HTMLElement) =>
+      within(panel)
+        .queryAllByRole("listitem")
+        .map((li) => /Version (\d+)/.exec(li.textContent ?? "")?.[1]);
+
+    it("PDF: onSave refreshes the Versions tab without reopening it", async () => {
+      const { versioning, save } = versioningThatGrowsOnSave();
+      const viewer = await renderPdf({ versioning, onSave: save });
+      await openVersionsTab();
+
+      // Adding a comment switches the right panel to Comments, so the list is read from the store.
+      await edit();
+      fireEvent.click(saveIcon()!);
+      await flush(50);
+
+      expect(versionEntries(viewer.store.getState().versions).map((v) => v.n)).toEqual([
+        4, 3, 2, 1,
+      ]);
+    });
+
+    it("text: onSaveText refreshes the Versions tab without reopening it", async () => {
+      const { versioning, save } = versioningThatGrowsOnSave();
+      await openText({ versioning, onSaveText: save });
+      const panel = await openVersionsTab();
+      expect(versionNumbers(panel)).toEqual(["1"]);
+
+      await append("y");
+      fireEvent.click(saveIcon()!);
+      await flush(50);
+
+      expect(versionNumbers(panel)).toEqual(["4", "3", "2", "1"]);
+    });
+
+    it("a failed save does not reload the list", async () => {
+      const versioning = fakeVersioningHost({ entries: currentOnly() });
+      const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      await renderPdf({
+        versioning,
+        onSave: vi.fn(async () => Promise.reject(new Error("denied"))),
+      });
+      await openVersionsTab();
+      const calls = versioning.list.mock.calls.length;
+
+      await edit();
+      fireEvent.click(saveIcon()!);
+      await flush(50);
+
+      expect(versioning.list).toHaveBeenCalledTimes(calls);
+      log.mockRestore();
     });
   });
 });
