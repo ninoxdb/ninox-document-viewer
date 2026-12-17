@@ -18,6 +18,7 @@ import type {
   StampAppearance,
 } from "../model/types";
 import { translateAnnotation } from "../annotations/ops";
+import { parseSigningLine } from "../annotations/signingLine";
 import type { SourceLayers } from "../pdf/layers";
 import { closePdfNode, openPdfNode } from "../pdf/pdfjs.node";
 import { readSignatureInfo, type SignatureInfo } from "../pdf/signatureInfo";
@@ -847,7 +848,7 @@ export interface ParsedSigningLine {
   name: string | null;
   /** Signer's host user id; null when the line does not have the viewer's format. */
   userId: string | null;
-  /** Signing time in UTC, ISO 8601 (minute precision); null when not in the viewer's format. */
+  /** Signing time in UTC, ISO 8601 (minute precision); null when not in the viewer's format or not a real date. */
   time: string | null;
 }
 
@@ -892,12 +893,8 @@ export interface SignaturesOptions {
   maxSize?: number;
 }
 
-const SIGNING_LINE = /^Signed with .* \| (.*) \[(.*)\] \| (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/;
-
-function parseSigningLine(raw: string): ParsedSigningLine {
-  const match = SIGNING_LINE.exec(raw);
-  if (!match) return { raw, name: null, userId: null, time: null };
-  return { raw, name: match[1], userId: match[2], time: `${match[3]}T${match[4]}:00.000Z` };
+function readSigningLine(raw: string): ParsedSigningLine {
+  return { raw, ...parseSigningLine(raw) };
 }
 
 /**
@@ -938,7 +935,7 @@ export async function signatures(
       createdAt: stamp.createdAt,
       modifiedAt: stamp.modifiedAt,
       appearance: stamp.appearance.kind,
-      signingLine: stamp.signingLine ? parseSigningLine(stamp.signingLine) : null,
+      signingLine: stamp.signingLine ? readSigningLine(stamp.signingLine) : null,
       image:
         options.images === false
           ? null
