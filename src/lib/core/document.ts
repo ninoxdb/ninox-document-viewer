@@ -868,8 +868,9 @@ export interface HandwrittenSignature {
   /**
    * How the signature is stored: `"image"` for an uploaded picture and for a typed name (the viewer
    * stores typed signatures as images, so they are reported as `"image"`), `"ink"` for a drawn
-   * line. Signatures made in the viewer are only ever `"image"` or `"ink"`; `"text"` occurs only
-   * when the host passes a model with a text-appearance signature stamp.
+   * line. Signatures drawn, typed or uploaded in the viewer are `"ink"` or `"image"`. A signature
+   * placed from a signatures library (an imported file or host storage) keeps that entry's
+   * appearance, which can be `"text"`; so can a stamp in a model the host passes.
    */
   appearance: StampAppearance["kind"];
   signingLine: ParsedSigningLine | null;
@@ -906,8 +907,9 @@ function readSigningLine(raw: string): ParsedSigningLine {
  * Whether a document is signed, and the signatures on it. Read-only: creating signatures stays
  * the user's act in the viewer (ADR 0018).
  *
- * Typed signatures are stored, and therefore reported, as images: `appearance` is `"image"` or
- * `"ink"` for signatures made in the viewer.
+ * Typed signatures are stored, and therefore reported, as images: signatures drawn, typed or
+ * uploaded in the viewer have `appearance` `"ink"` or `"image"`. One placed from a signatures
+ * library keeps that entry's appearance, which can be `"text"`.
  *
  * A signature burned into the page (flattened, or "Burn in stamps") is page content, no longer an
  * annotation, and is not reported.
