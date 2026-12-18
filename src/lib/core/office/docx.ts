@@ -166,6 +166,10 @@ class Writer {
           if (branch) this.inline(branch);
           break;
         }
+        case "r":
+          // Hidden text (`w:vanish`) is not shown in the viewer, so it is not read either.
+          if (!isOn(child(child(element, "rPr"), "vanish"))) this.inline(element);
+          break;
         default:
           this.inline(element);
       }

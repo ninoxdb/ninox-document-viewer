@@ -31,14 +31,30 @@ function table(tbl: XmlElement): string {
   return children(tbl, "tr")
     .map((row) =>
       children(row, "tc")
+        // Cells merged into another are not shown; the attributes are xsd:boolean ("1" or "true").
         .filter(
-          (cell) => cell.getAttribute("hMerge") !== "1" && cell.getAttribute("vMerge") !== "1",
+          (cell) => !isTrue(cell.getAttribute("hMerge")) && !isTrue(cell.getAttribute("vMerge")),
         )
         .map((cell) => textBody(child(cell, "txBody")).replace(/\n/g, " "))
         .join("\t"),
     )
     .join("\n")
     .trim();
+}
+
+function isTrue(value: string | null): boolean {
+  return value === "1" || value === "true";
+}
+
+/** Whether a shape, group or frame is hidden (`cNvPr hidden`): the viewer does not draw it. */
+function isHidden(element: XmlElement): boolean {
+  for (let i = 0; i < element.children.length; i++) {
+    const nonVisual = element.children[i];
+    if (nonVisual.localName.startsWith("nv")) {
+      return isTrue(child(nonVisual, "cNvPr")?.getAttribute("hidden") ?? null);
+    }
+  }
+  return false;
 }
 
 function placeholderType(nonVisual: XmlElement | null): string | null {
@@ -52,6 +68,7 @@ function shapes(tree: XmlElement | null): ShapeText[] {
   if (!tree) return result;
   for (let i = 0; i < tree.children.length; i++) {
     const element = tree.children[i];
+    if (isHidden(element)) continue;
     switch (element.localName) {
       case "sp": {
         const nonVisual = child(element, "nvSpPr");
