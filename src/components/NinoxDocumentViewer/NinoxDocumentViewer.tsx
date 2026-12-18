@@ -43,6 +43,7 @@ import { ViewerController, readFile, type InputFile } from "../../state/controll
 import { ViewerRuntime } from "../../state/runtime.browser";
 import { createViewerStore, selectDirty, selectDoc, type ViewerStore } from "../../state/store";
 import { changesStructure } from "../../state/structural";
+import { refreshVersions } from "../../state/versions";
 import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
 import { EmptyState, Toasts, type SampleDocument } from "../Chrome/EmptyState";
 import { CloseButton, MainMenu } from "../Chrome/MainMenu";
@@ -494,8 +495,8 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       onDocumentChange,
       versioning,
       onFlatten,
-      onSaveText,
-      onSave,
+      onSaveText: hostSaveText,
+      onSave: hostOnSave,
       openAction,
       documentInfo,
       signingLine,
@@ -521,6 +522,25 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       // eslint-disable-next-line react-hooks/exhaustive-deps -- only the file at mount matters
     }, []);
     const { store, runtime } = instance;
+    // The host versions on save: reload the list so an open Versions tab shows the new version.
+    const onSave = useMemo(
+      () =>
+        hostOnSave &&
+        (async () => {
+          await hostOnSave();
+          if (versioning) void refreshVersions(store, versioning);
+        }),
+      [hostOnSave, versioning, store],
+    );
+    const onSaveText = useMemo(
+      () =>
+        hostSaveText &&
+        (async (bytes: Uint8Array) => {
+          await hostSaveText(bytes);
+          if (versioning) void refreshVersions(store, versioning);
+        }),
+      [hostSaveText, versioning, store],
+    );
     const settings = useStore(store, (s) => s.settings);
     const systemDark = useStore(store, (s) => s.systemDark);
     // A fixed host language ignores the stored one (kept for the standalone viewer) and the browser's.
