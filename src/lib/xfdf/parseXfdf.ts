@@ -14,6 +14,7 @@ import {
   readReviewState,
   type WarningSink,
 } from "./readElement";
+import { parseXml, XmlSyntaxError, type XmlElement } from "./xml";
 
 /** Result of reading an XFDF document. */
 export interface XfdfImport {
@@ -62,20 +63,21 @@ interface Collected {
   groups: { annotation: Annotation; parentId: string }[];
 }
 
-function parseDocument(xml: string): Document {
+function parseDocument(xml: string): XmlElement {
   if (typeof xml !== "string" || xml.trim() === "") {
     throw new XfdfParseError("XFDF input is empty.");
   }
-  const document = new DOMParser().parseFromString(xml, "application/xml");
-  const error = document.getElementsByTagName("parsererror")[0];
-  if (error) {
-    throw new XfdfParseError(`XFDF is not well-formed XML: ${error.textContent?.trim() ?? ""}`);
+  try {
+    return parseXml(xml);
+  } catch (error) {
+    if (error instanceof XmlSyntaxError)
+      throw new XfdfParseError(`XFDF is not well-formed XML: ${error.message}`);
+    throw error;
   }
-  return document;
 }
 
 function resolvePageId(
-  element: Element,
+  element: XmlElement,
   pages: readonly PageRef[],
   warn: WarningSink,
 ): string | null {
@@ -91,7 +93,7 @@ function resolvePageId(
 }
 
 function collectAnnotation(
-  element: Element,
+  element: XmlElement,
   pages: readonly PageRef[],
   collected: Collected,
   warn: WarningSink,
@@ -131,7 +133,7 @@ function collectAnnotation(
 }
 
 function collectReplyOrState(
-  element: Element,
+  element: XmlElement,
   parentId: string,
   collected: Collected,
   warn: WarningSink,
@@ -206,7 +208,7 @@ function attachThreads(collected: Collected, warn: WarningSink): void {
   }
 }
 
-function readFieldValue(field: Element): FieldValue | null {
+function readFieldValue(field: XmlElement): FieldValue | null {
   const values = Array.from(field.children)
     .filter((child) => child.localName === "value")
     .map((value) => value.textContent ?? "");
@@ -214,7 +216,11 @@ function readFieldValue(field: Element): FieldValue | null {
   return values.length === 1 ? values[0] : values;
 }
 
-function collectFields(parent: Element, prefix: string, values: Record<string, FieldValue>): void {
+function collectFields(
+  parent: XmlElement,
+  prefix: string,
+  values: Record<string, FieldValue>,
+): void {
   for (const field of Array.from(parent.children)) {
     if (field.localName !== "field") continue;
     const name = field.getAttribute("name") ?? "";
@@ -256,7 +262,7 @@ function coerceFormValues(
   return result;
 }
 
-function collectDeletes(container: Element, deletedIds: string[]): void {
+function collectDeletes(container: XmlElement, deletedIds: string[]): void {
   for (const id of Array.from(container.children)) {
     const name = id.localName === "id" ? id.textContent?.trim() : undefined;
     if (name) deletedIds.push(name);
@@ -286,10 +292,9 @@ export function parseXfdf(
   pages: readonly PageRef[],
   fields?: readonly FormWidget[],
 ): XfdfImport {
-  const document = parseDocument(xml);
+  const root = parseDocument(xml);
   const warnings: string[] = [];
   const warn: WarningSink = (message) => warnings.push(message);
-  const root = document.documentElement;
   if (root.localName !== "xfdf") warn(`Root element is <${root.localName}>, expected <xfdf>.`);
 
   const collected: Collected = {

@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import {
   createCanvas,
   ImageData,
@@ -9,7 +8,10 @@ import {
 import { getDocument, ImageKind, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import UTIF from "utif2";
 import { detectFileKind, detectImageFormat } from "../fileType";
+import { readJpegOrientation } from "../image/exif";
 import { readImageSize } from "../image/imageSize";
+import { nodeDocumentOptions } from "../pdf/pdfjs.node";
+import { ThumbnailTooLargeError } from "./errors";
 
 /** Options for {@link renderThumbnail}. */
 export interface ThumbnailOptions {
@@ -36,25 +38,9 @@ export interface Thumbnail {
   height: number;
 }
 
-/** Thrown when an image declares more pixels than {@link ThumbnailOptions.maxPixels}. */
-export class ThumbnailTooLargeError extends Error {
-  constructor(
-    readonly pixels: number,
-    readonly maxPixels: number,
-  ) {
-    super(`Image has ${pixels} pixels, more than the allowed ${maxPixels}`);
-    this.name = "ThumbnailTooLargeError";
-  }
-}
+export { ThumbnailTooLargeError };
 
 type Limits = Required<ThumbnailOptions>;
-
-// The folder of the pdf.js that the import above loads, wherever the package manager put it. It
-// reads from there, as file paths that must end in a slash, only the font, character map and
-// image decoder files a document needs.
-const pdfjsDir = fileURLToPath(
-  new URL("../../", import.meta.resolve("pdfjs-dist/legacy/build/pdf.mjs")),
-);
 
 /**
  * Renders a JPEG thumbnail of a file in Node.js, without a browser: page 1 of a PDF, or an image
@@ -81,29 +67,70 @@ export async function renderThumbnail(
     maxPixels: options.maxPixels ?? 100_000_000,
   };
   const kind = detectFileKind(bytes, "");
-  if (kind === "pdf") return renderPdf(bytes, limits);
+  if (kind === "pdf") {
+    try {
+      return (await renderPdfPage(bytes, 1, { ...limits, mimeType: "image/jpeg" })) as Thumbnail;
+    } catch (error) {
+      if (error instanceof Error && error.name === "PasswordException") return null;
+      throw error;
+    }
+  }
   if (kind === "image") return renderImage(bytes, limits);
   return null;
 }
 
-async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail | null> {
+/** Options for {@link renderPdfPage}. */
+export interface PageRenderOptions {
+  /** Longest side of the result in pixels; ignored when `scale` is given. */
+  maxSize: number;
+  /** Pixels per PDF point; 1 is 72 dpi. */
+  scale?: number;
+  /** JPEG quality 0..1. */
+  quality: number;
+  /** Largest image pdf.js decodes, in pixels. */
+  maxPixels: number;
+  mimeType: "image/jpeg" | "image/png";
+  /** Password of an encrypted PDF. */
+  password?: string;
+}
+
+/** A rendered page or image. */
+export interface RenderedImage {
+  bytes: Uint8Array;
+  mimeType: "image/jpeg" | "image/png";
+  width: number;
+  height: number;
+}
+
+/**
+ * Renders one page of a PDF in Node.js on a white background, with the limits of
+ * {@link renderThumbnail}.
+ *
+ * @param bytes - PDF file contents.
+ * @param pageNumber - One-based page number.
+ * @param options - Size, format and limits.
+ * @returns The encoded page image.
+ * @throws pdf.js' `PasswordException` when a password is needed or wrong, and errors for damaged
+ *   files or a page number out of range.
+ */
+export async function renderPdfPage(
+  bytes: Uint8Array,
+  pageNumber: number,
+  options: PageRenderOptions,
+): Promise<RenderedImage> {
+  const limits = options;
   // pdf.js takes over the buffer, so it gets a copy. No XFA: the file is untrusted.
   const task = getDocument({
     data: bytes.slice(),
-    enableXfa: false,
-    maxImageSize: limits.maxPixels,
-    // Without these, text in a standard font that the PDF does not embed is left to the fonts of
-    // the machine, and is missing where there are none.
-    standardFontDataUrl: `${pdfjsDir}standard_fonts/`,
-    cMapUrl: `${pdfjsDir}cmaps/`,
-    // pdf.js decodes JBIG2, CCITT fax and JPEG 2000 images only with these files. Without them it
-    // skips such images, for example the text layer of many scanned PDFs.
-    wasmUrl: `${pdfjsDir}wasm/`,
-    verbosity: 0,
+    password: options.password,
+    ...nodeDocumentOptions(limits.maxPixels),
   });
   try {
     const doc = await task.promise;
-    const page = await doc.getPage(1);
+    const page = await doc.getPage(pageNumber);
+    const base = page.getViewport({ scale: 1 });
+    const scale = options.scale ?? limits.maxSize / Math.max(base.width, base.height);
+    const shrinkTo = Math.max(1, Math.round(Math.max(base.width, base.height) * scale));
     // The canvas comes from pdf.js: a package manager can give pdf.js a copy of the canvas library
     // of its own, and canvases and paths of two copies crash the process when they meet.
     const factory = doc.canvasFactory as {
@@ -122,10 +149,7 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
     if (typeof objs?.resolve === "function" && typeof chunks._renderPageChunk === "function") {
       const resolve = objs.resolve.bind(objs);
       objs.resolve = (id, data) =>
-        resolve(
-          id,
-          id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, limits.maxSize) : data,
-        );
+        resolve(id, id.startsWith("img_") ? shrinkPdfImage(data as PdfImage, shrinkTo) : data);
       // Stencil masks wait for their drawing operators: the operator for a run of masks sizes its
       // canvas from its own arguments, which have to follow the smaller mask.
       const renderChunk = chunks._renderPageChunk.bind(page);
@@ -147,7 +171,7 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
               if (late.has(id)) continue;
               const image = objs.get(id) as PdfImage | null;
               if (!image) continue;
-              const small = shrinkPdfImage(image, limits.maxSize, true);
+              const small = shrinkPdfImage(image, shrinkTo, true);
               if (small !== image) {
                 // As a bitmap the mask keeps the shades of gray that averaging gives it. pdf.js
                 // closes bitmaps when it is done with the page.
@@ -173,10 +197,7 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
         renderChunk(chunk, state);
       };
     }
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({
-      scale: limits.maxSize / Math.max(base.width, base.height),
-    });
+    const viewport = page.getViewport({ scale });
     const canvas = whiteCanvas(
       viewport.width,
       viewport.height,
@@ -187,10 +208,7 @@ async function renderPdf(bytes: Uint8Array, limits: Limits): Promise<Thumbnail |
       canvasContext: canvas.getContext("2d") as unknown as CanvasRenderingContext2D,
       viewport,
     }).promise;
-    return await encode(canvas, limits.quality);
-  } catch (error) {
-    if (error instanceof Error && error.name === "PasswordException") return null;
-    throw error;
+    return await encode(canvas, limits.quality, options.mimeType);
   } finally {
     await task.destroy();
   }
@@ -300,6 +318,41 @@ async function renderImage(bytes: Uint8Array, limits: Limits): Promise<Thumbnail
 }
 
 /**
+ * Decodes an image in Node.js into PNG or JPEG bytes the PDF export can embed, upright by the EXIF
+ * orientation (except TIFF). PNG and upright JPEG files are kept byte for byte; JPEG and AVIF
+ * photos become JPEG, everything else lossless PNG, as in the browser.
+ *
+ * @param bytes - Image file contents.
+ * @param maxPixels - Largest image decoded, checked on the header.
+ * @returns Bytes, MIME type and pixel size, or null for formats this decoder cannot read (HEIC,
+ *   CMYK TIFF, DNG raw, an unreadable header).
+ * @throws {ThumbnailTooLargeError} When the image is larger than `maxPixels`.
+ */
+export async function decodeImageForPdf(
+  bytes: Uint8Array,
+  maxPixels: number,
+): Promise<RenderedImage | null> {
+  const format = detectImageFormat(bytes);
+  const declared = format && readImageSize(bytes, format);
+  if (!format || !declared || format === "heic") return null;
+  refuseAbove(maxPixels, declared.width * declared.height);
+  const upright = format !== "jpeg" || readJpegOrientation(bytes) === 1;
+  if ((format === "png" || format === "jpeg") && upright) {
+    const mimeType = format === "png" ? "image/png" : "image/jpeg";
+    return { bytes, mimeType, width: declared.width, height: declared.height };
+  }
+  const image =
+    format === "tiff"
+      ? decodeTiff(bytes, { maxPixels, maxSize: 0, quality: 0 })
+      : await loadImage(bytes);
+  if (!image) return null;
+  const canvas = createCanvas(image.width, image.height);
+  canvas.getContext("2d").drawImage(image, 0, 0);
+  const photo = format === "jpeg" || format === "avif";
+  return photo ? encode(canvas, 0.92, "image/jpeg") : encode(canvas, 1, "image/png");
+}
+
+/**
  * Decodes page 1 of a TIFF whose directories {@link readImageSize} has checked.
  *
  * @returns The page, or null for CMYK, which the decoder converts only in browsers.
@@ -347,7 +400,20 @@ function whiteCanvas(
   return canvas;
 }
 
-async function encode(canvas: Canvas, quality: number): Promise<Thumbnail> {
-  const bytes = await canvas.encode("jpeg", Math.round(quality * 100));
-  return { bytes, mimeType: "image/jpeg", width: canvas.width, height: canvas.height };
+async function encode(canvas: Canvas, quality: number): Promise<Thumbnail>;
+async function encode(
+  canvas: Canvas,
+  quality: number,
+  mimeType: RenderedImage["mimeType"],
+): Promise<RenderedImage>;
+async function encode(
+  canvas: Canvas,
+  quality: number,
+  mimeType: RenderedImage["mimeType"] = "image/jpeg",
+): Promise<RenderedImage> {
+  const bytes =
+    mimeType === "image/png"
+      ? await canvas.encode("png")
+      : await canvas.encode("jpeg", Math.round(quality * 100));
+  return { bytes, mimeType, width: canvas.width, height: canvas.height };
 }

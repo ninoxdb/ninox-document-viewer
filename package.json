@@ -27,6 +27,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:smoke": "node scripts/smoke-node.mjs",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run test:e2e",
     "samples": "node scripts/demo/make-pdfs.ts && node scripts/demo/make-docx.ts && node scripts/demo/make-pptx.ts && node scripts/demo/make-xlsx.ts",
     "predev": "node scripts/copy-samples.mjs",
@@ -119,6 +120,10 @@
     "./thumbnail": {
       "types": "./dist/types/thumbnail.d.ts",
       "default": "./dist/lib/thumbnail.js"
+    },
+    "./core": {
+      "types": "./dist/types/core.d.ts",
+      "default": "./dist/lib/core.js"
     },
     "./style.css": "./dist/lib/ninoxdocumentviewer.css"
   },

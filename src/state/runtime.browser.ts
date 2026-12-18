@@ -1,23 +1,23 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { closePdf } from "../lib/pdf/pdfjs.browser";
 import type { PageRef, SourceFile } from "../lib/model/types";
-import { describeLayers, type PdfJsGroupEntry, type SourceLayers } from "../lib/pdf/layers";
+import {
+  layerDefaults,
+  layersOf,
+  readPageText,
+  type OptionalContentConfig,
+  type PageText,
+} from "../lib/core/pdfExtras";
+import type { SourceLayers } from "../lib/pdf/layers";
 import type { DecodedText } from "../lib/text/decode";
 import type { TextLanguage } from "../lib/text/languages";
 
-/** Plain text of a page plus where each pdf.js text item starts in it. */
-export interface PageText {
-  text: string;
-  /** Start offset of each text item (same order as the text layer's spans). */
-  itemStarts: number[];
-}
+export type { PageText };
 
 /** A text file as opened, with the language it is highlighted in. */
 export interface OpenTextFile extends DecodedText {
   language: TextLanguage;
 }
-
-type OptionalContentConfig = Awaited<ReturnType<PDFDocumentProxy["getOptionalContentConfig"]>>;
 
 /** pdf.js layer config of a source and each layer's visibility when the file opened. */
 interface LayerState {
@@ -118,17 +118,8 @@ export class ViewerRuntime {
 
   private async loadText(page: PageRef): Promise<PageText> {
     const pdfPage = await this.getPdfPage(page);
-    if (!pdfPage) return { text: "", itemStarts: [] };
-    const content = await pdfPage.getTextContent();
-    let text = "";
-    const itemStarts: number[] = [];
-    for (const item of content.items) {
-      if (!("str" in item)) continue;
-      itemStarts.push(text.length);
-      text += item.str;
-      if (item.hasEOL) text += "\n";
-    }
-    return { text, itemStarts };
+    if (!pdfPage) return { text: "", itemStarts: [], items: [] };
+    return readPageText(pdfPage);
   }
 
   /**
@@ -210,15 +201,11 @@ export class ViewerRuntime {
   async readLayers(sourceKey: string): Promise<SourceLayers | null> {
     const state = await this.layerState(sourceKey);
     if (!state) return null;
-    const entries = [...state.config].map(([id, group]): [string, PdfJsGroupEntry] => [
-      id,
-      { name: group.name, visible: state.defaults.get(id) ?? true, rbGroups: group.rbGroups },
-    ]);
-    return describeLayers(
+    return layersOf(
       sourceKey,
       this.sources.get(sourceKey)?.name ?? "",
-      state.config.getOrder(),
-      entries,
+      state.config,
+      state.defaults,
     );
   }
 
@@ -228,10 +215,9 @@ export class ViewerRuntime {
       const doc = this.pdfDocs.get(sourceKey);
       if (!doc) return undefined;
       // One config per source, read once: later renders change it in place.
-      cached = doc.getOptionalContentConfig().then((config) => ({
-        config,
-        defaults: new Map([...config].map(([id, group]) => [id, group.visible as boolean])),
-      }));
+      cached = doc
+        .getOptionalContentConfig()
+        .then((config) => ({ config, defaults: layerDefaults(config) }));
       this.layerStates.set(sourceKey, cached);
     }
     return cached;

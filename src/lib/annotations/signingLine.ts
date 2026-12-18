@@ -1,3 +1,4 @@
+import { MAX_SIGNING_LINE } from "../xfdf/ndvData";
 import { wrapText } from "./paths";
 
 /** Longest user name on a signing line (spec sign-record SL3). */
@@ -33,6 +34,58 @@ export function buildSigningLine(
   const name = clean(userName).slice(0, MAX_NAME);
   const product = clean(label).slice(0, MAX_NAME) || DEFAULT_LABEL;
   return `Signed with ${product} | ${name} [${userId}] | ${time} UTC`;
+}
+
+/** Parts of a signing line in the format of {@link buildSigningLine}; each is null when absent. */
+export interface SigningLineParts {
+  /** Signer's display name. */
+  name: string | null;
+  /** Signer's host user id. */
+  userId: string | null;
+  /** Signing time in UTC, ISO 8601 at minute precision; null unless a real date and time. */
+  time: string | null;
+}
+
+const NO_PARTS: SigningLineParts = { name: null, userId: null, time: null };
+const PREFIX = "Signed with ";
+/** Fixed-length time part; anchored and without nested repetition, so it runs in linear time. */
+const TIME = /^ (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/;
+
+/** `YYYY-MM-DDTHH:MM:00.000Z` when the date and time exist, else null. */
+function realTime(date: string, clock: string): string | null {
+  const iso = `${date}T${clock}:00.000Z`;
+  const parsed = new Date(iso);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === iso ? iso : null;
+}
+
+/**
+ * Reads the parts of a signing line written by {@link buildSigningLine}. Parses by splitting on
+ * the separators, without a regex that can backtrack. A line longer than 300 characters, with
+ * other than two ` | ` separators, or with extra `[` or `]` gives all parts null; an impossible
+ * date or time gives `time` null.
+ *
+ * @param line - The stored signing line.
+ * @returns Name, user id and time, or nulls.
+ */
+export function parseSigningLine(line: string): SigningLineParts {
+  if (line.length > MAX_SIGNING_LINE) return NO_PARTS;
+  const parts = line.split("|");
+  if (parts.length !== 3) return NO_PARTS;
+  const [head, middle, tail] = parts;
+  if (!head.startsWith(PREFIX) || !head.endsWith(" ")) return NO_PARTS;
+  const label = head.slice(PREFIX.length, -1);
+  if (!label.trim() || label.includes("[") || label.includes("]")) return NO_PARTS;
+  // middle is " <name> [<userId>] "; the name and the id hold no brackets.
+  if (middle.length < 4 || !middle.startsWith(" ") || !middle.endsWith("] ")) return NO_PARTS;
+  const signer = middle.slice(1, -2);
+  const open = signer.indexOf("[");
+  if (open < 0 || open !== signer.lastIndexOf("[") || signer.includes("]")) return NO_PARTS;
+  if (open > 0 && signer[open - 1] !== " ") return NO_PARTS;
+  const name = open > 0 ? signer.slice(0, open - 1) : "";
+  const userId = signer.slice(open + 1);
+  const clock = TIME.exec(tail);
+  if (!clock) return NO_PARTS;
+  return { name, userId, time: realTime(clock[1], clock[2]) };
 }
 
 /** How a signing line is drawn at the bottom of its stamp box. */

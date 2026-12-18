@@ -1,4 +1,12 @@
+import type { Locale } from "./i18n/locales";
+import { CATALOGS, type MessageKey } from "./i18n/translate";
 import type { HexColor } from "./model/types";
+
+/** Colour the stamp dialog starts with for a new custom stamp. */
+export const CUSTOM_STAMP_COLOR: HexColor = "#1D4ED8";
+
+/** The stamp dialog's "Include date" starts on: new text stamps carry the author and date line. */
+export const STAMP_INCLUDES_DATE = true;
 
 /** A built-in stamp. Labels are translated at render time. */
 export interface PresetStamp {
@@ -19,6 +27,23 @@ export const PRESET_STAMPS: readonly PresetStamp[] = [
   { key: "forComment", color: "#C2410C" },
   { key: "copy", color: "#475569" },
 ];
+
+/**
+ * The built-in stamp a label names, in any UI language, with that language.
+ *
+ * @param label - Stamp label, e.g. `GENEHMIGT` or `APPROVED`.
+ * @returns The preset and the first locale whose label it is, or undefined.
+ */
+export function presetStampFor(label: string): { preset: PresetStamp; locale: Locale } | undefined {
+  for (const [locale, messages] of Object.entries(CATALOGS) as [
+    Locale,
+    (typeof CATALOGS)[Locale],
+  ][]) {
+    for (const preset of PRESET_STAMPS)
+      if (messages[`stamp_${preset.key}` as MessageKey] === label) return { preset, locale };
+  }
+  return undefined;
+}
 
 /**
  * Builds the second stamp line with author and date.
