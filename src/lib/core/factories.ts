@@ -17,6 +17,7 @@ import {
 import { createId } from "../model/id";
 import type {
   CaretAnnotation,
+  DocumentModel,
   FieldType,
   FormWidget,
   FreeTextAnnotation,
@@ -35,7 +36,14 @@ import type {
   TextMarkupAnnotation,
   UserBookmark,
 } from "../model/types";
-import { textStampSize } from "../stamps";
+import { blankPageAt } from "../model/blankPage";
+import {
+  CUSTOM_STAMP_COLOR,
+  presetStampFor,
+  STAMP_INCLUDES_DATE,
+  stampSubLabel,
+  textStampSize,
+} from "../stamps";
 import { DEFAULT_TOOL_STYLES, type StyledTool, type ToolStyle } from "../tools";
 import { assertAuthor } from "./authorship";
 
@@ -247,30 +255,45 @@ export function note(
 }
 
 /**
- * Text stamp such as APPROVED, sized like the viewer's stamp dialog does it.
+ * Text stamp such as APPROVED, with the viewer's stamp dialog defaults: a built-in stamp's label
+ * in any UI language (`GENEHMIGT`, `APPROVED`) gets its colour, any other label the dialog's
+ * custom-stamp colour; the second line is "author, date" in the date format of `locale` (default:
+ * the language of the built-in label, else `en-US`) and the local time zone; the size follows.
  *
- * @param input - Page, author, centre, label, optional second line and colour.
+ * @param input - Page, author, centre, label; `subLabel` replaces the second line, `null` leaves
+ *   it out; `color` and `locale` override the defaults.
  * @returns The new stamp. Never a signature.
  */
 export function textStamp(
   input: AnnotationInput & {
     center: Point;
     label: string;
-    subLabel?: string;
+    subLabel?: string | null;
     color?: HexColor;
+    locale?: string;
   },
 ): StampAnnotation {
+  const preset = presetStampFor(input.label);
+  const created = context(input);
+  const subLabel =
+    input.subLabel === null
+      ? undefined
+      : (input.subLabel ??
+        (STAMP_INCLUDES_DATE
+          ? stampSubLabel(
+              created.author,
+              new Date(created.now),
+              input.locale ?? preset?.locale ?? "en-US",
+            )
+          : undefined));
   const appearance = {
     kind: "text" as const,
     label: input.label,
-    ...(input.subLabel ? { subLabel: input.subLabel } : {}),
-    color: input.color ?? "#B91C1C",
+    ...(subLabel ? { subLabel } : {}),
+    color: input.color ?? preset?.preset.color ?? CUSTOM_STAMP_COLOR,
   };
   const { width, height } = textStampSize(appearance.label, appearance.subLabel);
-  return withContents(
-    createStamp(context(input), appearance, input.center, width, height, false),
-    input,
-  );
+  return withContents(createStamp(created, appearance, input.center, width, height, false), input);
 }
 
 /**
@@ -384,18 +407,19 @@ export function bookmark(input: {
 }
 
 /**
- * An empty page (`mutations.insertPages`), A4 portrait unless a size is given.
+ * An empty page (`mutations.insertPages`), sized as the viewer's "Insert blank page" does: like
+ * the page before `index` in `model` (the first page when inserting at the front), A4 portrait
+ * when there is no such page or no `model` is given. `width` and `height` override the size.
  *
- * @param input - Size in PDF points.
+ * @param input - The document and the insert position (default: the end), or a size in PDF points.
  * @returns The page.
+ * @example
+ * model = mutations.insertPages(model, 1, { pages: [create.blankPage({ model, index: 1 })], ... });
  */
-export function blankPage(input: { width?: number; height?: number } = {}): PageRef {
-  return {
-    id: createId(),
-    source: { kind: "blank" },
-    width: input.width ?? 595.28,
-    height: input.height ?? 841.89,
-    baseRotation: 0,
-    rotation: 0,
-  };
+export function blankPage(
+  input: { model?: DocumentModel; index?: number; width?: number; height?: number } = {},
+): PageRef {
+  const pages = input.model?.pages ?? [];
+  const page = blankPageAt(pages, input.index ?? pages.length);
+  return { ...page, width: input.width ?? page.width, height: input.height ?? page.height };
 }

@@ -272,7 +272,11 @@ await doc.close();
 - `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
   insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature
   fields), bookmarks and blank pages. `author` and `authorId` are required, here and in `mutations.addReply`
-  (`CoreError` `AUTHOR_REQUIRED`).
+  (`CoreError` `AUTHOR_REQUIRED`). Defaults are the viewer's, from the same code: `textStamp` gives a built-in label in
+  any UI language (`GENEHMIGT`, `APPROVED`) its colour and other labels the stamp dialog's custom colour, adds the
+  "author, date" line (date format of `locale`, default the label's language; time zone of the process; `subLabel: null`
+  leaves it out) and sizes the stamp to match; `blankPage({ model, index })` takes the size of the page before `index`,
+  as "Insert blank page" does, and A4 only without one.
 - No handwritten signatures from the core (owner decision; signing is the user's act in the viewer): there is no factory
   for signatures or signing lines, and `mutations.addAnnotations`, `insertPages` and `updateAnnotation` throw
   `CoreError` `SIGNATURE_NOT_ALLOWED` when they would add a signature or signing line or change one. Signatures already

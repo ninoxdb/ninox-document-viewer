@@ -16,6 +16,7 @@ import { detectFileKind, detectImageFormat, withExtension, type FileKind } from 
 import { viewSize } from "../lib/geometry";
 import type { Translate } from "../lib/i18n";
 import { decodeImage, ImageDecodeError } from "../lib/image/decodeImage.browser";
+import { blankPageAt } from "../lib/model/blankPage";
 import { createId } from "../lib/model/id";
 import { addAttachment, insertPages } from "../lib/model/mutations";
 import type {
@@ -738,15 +739,7 @@ export class ViewerController {
   insertBlankPage(index: number): void {
     const doc = selectDoc(this.store.getState());
     if (!doc) return;
-    const neighbour = doc.pages[Math.max(0, Math.min(index - 1, doc.pages.length - 1))];
-    const page: PageRef = {
-      id: createId(),
-      source: { kind: "blank" },
-      width: neighbour?.width ?? 595.28,
-      height: neighbour?.height ?? 841.89,
-      baseRotation: 0,
-      rotation: 0,
-    };
+    const page = blankPageAt(doc.pages, index);
     this.store
       .getState()
       .commit((d) =>

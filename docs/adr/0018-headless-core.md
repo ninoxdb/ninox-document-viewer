@@ -51,6 +51,11 @@ provide the document logic.
   line and a PNG of each, drawn by the export on a blank page the size of the signature's box and rendered like
   `renderPage`. Read-only; it creates nothing. Signatures embedded by `exportPdf` keep their flag and signing line
   when the PDF is opened again; signatures burned into the page are page content and are not reported.
+- **The viewer's defaults, from one source.** The `create` factories use the viewer's own defaults and code:
+  `textStamp` takes a built-in stamp's colour by its label in any UI language, the stamp dialog's custom colour
+  otherwise, and the "author, date" line the dialog adds by default (`src/lib/stamps.ts`); `blankPage` takes the
+  neighbouring page's size like "Insert blank page" (`src/lib/model/blankPage.ts`). The viewer reads the same
+  constants and helpers, so the two cannot drift.
 - **Authorship required.** Factories that create annotations or replies, and the core's `mutations.addReply`, take
   `author` and `authorId` and throw `CoreError("AUTHOR_REQUIRED")` without them, so ownership rules and "Clear all comments" keep working and hosts can
   mark agent-written content.
