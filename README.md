@@ -263,7 +263,11 @@ await doc.close();
 
 - `openDocument` reads the kind from the content: PDF or image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF; not HEIC). It
   returns the model, `outline`, `attachments` (with bytes), `layers`, `signatureFields` and `warnings`; `pageText`,
-  `search` (with `quadPoints` for text markup) and `textQuads` read the text. Wrong or missing passwords throw
+  `search` (with `quadPoints` for text markup) and `textQuads` read the text. The quads are the viewer's search and
+  selection boxes: the core lays the text out as the viewer's pdf.js text layer does, in the system fonts behind
+  `sans-serif`, `serif` and `monospace` measured with `@napi-rs/canvas`, so on the same fonts they are within 1 pt of
+  what Chromium shows at 100 % zoom and above (below 100 % the browser's pixel rounding moves the viewer's own boxes
+  more). Without `@napi-rs/canvas` they follow the PDF font's glyph widths. Wrong or missing passwords throw
   `PdfPasswordError`.
 - `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
   insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature

@@ -12,7 +12,7 @@ import { decodeImageForPdf } from "../thumbnail/renderThumbnail";
 import { ThumbnailTooLargeError } from "../thumbnail/errors";
 import { canEmbedAnnotations, hostPdfRequest } from "./export";
 import { loadPdf, type PdfOpener } from "./loadPdf";
-import { glyphOffsets, readEmbeddedFiles } from "./pdfExtras";
+import { glyphOffsets, readEmbeddedFiles, readPageText } from "./pdfExtras";
 import { quadsForRange } from "./textGeometry";
 import { readXfdf, xfdfMayDuplicate } from "./xfdf";
 import { makeAnnotation } from "../../../tests/fixtures/factories";
@@ -293,6 +293,48 @@ describe("quadsForRange", () => {
   it("skips items outside the range and empty items", () => {
     expect(quadsForRange(text, 4, 5)).toEqual([]);
     expect(quadsForRange(text, 7, 9)).toEqual([]);
+  });
+
+  // Parity T3-02: the viewer's selection box reaches the text layer font's ascent and descent.
+  it("uses the text layer's extent above and below the baseline", () => {
+    const tall = { ...text, items: [{ ...text.items[0], extent: { above: 0.9, below: 0.25 } }] };
+    expect(quadsForRange(tall, 1, 3)).toEqual([110, 209, 130, 209, 110, 197.5, 130, 197.5]);
+  });
+
+  it("merges the boxes of one line into one, as the viewer does", () => {
+    const line = {
+      text: "abcdef",
+      itemStarts: [0, 4],
+      items: [
+        { transform: [10, 0, 0, 10, 100, 200], width: 40, height: 10, length: 4 },
+        { transform: [10, 0, 0, 10, 145, 200], width: 20, height: 10, length: 2 },
+      ],
+    };
+    expect(quadsForRange(line, 2, 6)).toEqual([120, 208, 165, 208, 120, 198, 165, 198]);
+  });
+});
+
+describe("readPageText with the text layer's metrics", () => {
+  it("places characters and boxes as the pdf.js text layer does (T3-02)", async () => {
+    const display = await openPdfNode(new Uint8Array(readFileSync("samples/documents/text.pdf")));
+    // Canvas widths count characters; the browser's kerned layout is 10 % narrower.
+    const layout = {
+      font: (family: string) =>
+        family === "sans-serif" ? { ascent: 0.9, descent: 0.2 } : undefined,
+      width: (_: string, s: string) => s.length,
+      laidOutWidth: (_: string, s: string) => s.length * 0.9,
+    };
+    const page = await readPageText(await display.getPage(1), { layout });
+    const title = page.items.find((item) => item.length === 22)!;
+    expect(title.extent!.above).toBeCloseTo(0.9 / 1.1 + 0.05);
+    expect(title.extent!.below).toBeCloseTo(1.1 - (0.9 / 1.1 + 0.05));
+    expect(title.offsets![11]).toBeCloseTo((0.9 * 11) / 22);
+    expect(title.offsets![22]).toBeCloseTo(0.9);
+    const unknown = await readPageText(await display.getPage(1), {
+      layout: { ...layout, font: () => undefined },
+    });
+    expect(unknown.items.every((item) => !item.offsets && !item.extent)).toBe(true);
+    await closePdfNode(display);
   });
 });
 

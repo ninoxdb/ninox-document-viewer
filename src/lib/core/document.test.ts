@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
-import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
+import { PDFDocument } from "@cantoo/pdf-lib";
+import { createCanvas } from "@napi-rs/canvas";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -85,20 +86,29 @@ describe("openDocument", () => {
     expect(doc.xfdf).toBeNull();
   });
 
-  it("places search quads on the glyphs, as the viewer's text layer does (R2-02)", async () => {
+  // Parity T3-02: boxes as the viewer's pdf.js text layer lays the text out, in the system font
+  // behind the generic family. The e2e spec core-search-parity compares them with Chromium.
+  it("places search quads as the viewer's text layer does (T3-02)", async () => {
     const doc = await open(new Uint8Array(readFileSync("samples/documents/text.pdf")));
     const hits = await doc.search("Handbook", { caseSensitive: true, wholeWord: true });
-    // The title line: its bottom edge lies 0.2 × 28 pt below the baseline at y = 566.
-    const hit = hits.find((h) => Math.abs(h.quadPoints[5] - (566 - 0.2 * 28)) < 0.01)!;
-    // "Hiking Safety Handbook" is one text item in Helvetica-Bold, 28 pt, starting at x = 64.
-    const bold = await (await PDFDocument.create()).embedFont(StandardFonts.HelveticaBold);
-    const left = 64 + bold.widthOfTextAtSize("Hiking Safety ", 28);
-    const right = left + bold.widthOfTextAtSize("Handbook", 28);
-    const [x0, , x1] = hit.quadPoints;
-    expect(Math.abs(x0 - left)).toBeLessThan(0.5);
-    expect(Math.abs(x1 - right)).toBeLessThan(0.5);
+    // The title: one text item, 28 pt, baseline y = 566, starting at x = 64.
+    const hit = hits.find((h) => h.quadPoints[1] > 566 + 14)!;
     const page = await doc.pageText(hit.pageIndex);
-    expect(page.items.some((item) => item.offsets)).toBe(true);
+    const title = page.items.find((item) => item.length === 22)!;
+    const ctx = createCanvas(1, 1).getContext("2d");
+    ctx.font = "1000px sans-serif";
+    const canvasWidth = ctx.measureText("Hiking Safety Handbook").width;
+    const { fontBoundingBoxAscent: a, fontBoundingBoxDescent: d } = ctx.measureText("");
+    ctx.fontKerning = "normal";
+    const at = (prefix: string) => 64 + (title.width * ctx.measureText(prefix).width) / canvasWidth;
+    const ascent = a / 1000;
+    const descent = Math.abs(d) / 1000;
+    const above = 28 * (ascent / (ascent + descent) + (ascent + descent - 1) / 2);
+    const [x0, top, x1, , , bottom] = hit.quadPoints;
+    expect(x0).toBeCloseTo(at("Hiking Safety "), 1);
+    expect(x1).toBeCloseTo(at("Hiking Safety Handbook"), 1);
+    expect(top).toBeCloseTo(566 + above, 1);
+    expect(top - bottom).toBeCloseTo(28 * (ascent + descent), 1);
   });
 
   it("reads annotations, replies and the ids an XFDF export deletes", async () => {

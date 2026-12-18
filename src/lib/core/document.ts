@@ -38,6 +38,7 @@ import {
   type PdfEmbeddedFile,
 } from "./pdfExtras";
 import { quadsForRange } from "./textGeometry";
+import { nodeTextLayerMetrics } from "./textLayerMetrics";
 import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "./xfdf";
 
 /** Default for `maxPixels`: about 400 MB while decoding, as for `renderThumbnail`. */
@@ -224,7 +225,9 @@ export class CoreDocument {
       const doc = ref.source.kind === "pdf" ? this.#pdfDocs.get(ref.source.sourceKey) : undefined;
       cached =
         doc && ref.source.kind === "pdf"
-          ? doc.getPage(ref.source.index + 1).then((p) => readPageText(p, { glyphOffsets: true }))
+          ? Promise.all([doc.getPage(ref.source.index + 1), textLayerMetrics()]).then(
+              ([p, layout]) => readPageText(p, { glyphOffsets: true, layout }),
+            )
           : Promise.resolve({ text: "", itemStarts: [], items: [] });
       this.#textCache.set(key, cached);
     }
@@ -291,6 +294,13 @@ function nodeOpener(maxPixels: number): PdfOpener {
     open: (bytes, password) => openPdfNode(bytes, password, maxPixels),
     close: closePdfNode,
   };
+}
+
+let layoutMetrics: ReturnType<typeof nodeTextLayerMetrics> | undefined;
+/** The text layer's font metrics, measured once per process. */
+function textLayerMetrics(): ReturnType<typeof nodeTextLayerMetrics> {
+  layoutMetrics ??= nodeTextLayerMetrics();
+  return layoutMetrics;
 }
 
 async function imageDecoder(): Promise<typeof import("../thumbnail/renderThumbnail")> {

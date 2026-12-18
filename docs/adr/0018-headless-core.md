@@ -82,9 +82,16 @@ without XFA.
   by unit tests in the Node environment (ADR 0006).
 - `scripts/smoke-node.mjs` imports the built `.`, `./thumbnail` and `./core` by package name in plain Node; CI runs it
   after the build.
-- Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; text quads place characters
-  by the glyph widths of simple fonts, as the viewer's text layer does, and interpolate by character count only where
-  those are unknown (composite and Type 3 fonts, remapped encodings, characters outside Latin-1); page text of image pages is empty (no OCR).
+- Text quads are the viewer's search and selection boxes. The viewer takes them from the pdf.js text layer, which lays
+  each text item out in the browser's font for a generic family (`sans-serif`, `serif`, `monospace`), stretched to the
+  item's width, with the span's top at `ascent / (ascent + descent)` above the baseline and line height 1. The core
+  computes the same layout from the same system fonts, measured with `@napi-rs/canvas` (canvas width for the stretch,
+  kerned width for character positions, font ascent and descent for the box), and merges the boxes of a line as the
+  viewer does. On the same fonts they agree within 1 pt with Chromium at 100 % zoom and above (an e2e test compares
+  them); below 100 % Chromium's whole-pixel rounding moves the viewer's own boxes by more. Without `@napi-rs/canvas`,
+  characters follow the PDF font's glyph widths and boxes reach 0.8 and 0.2 of the font size.
+- Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; page text of image pages
+  is empty (no OCR).
 
 ## Alternatives considered
 
