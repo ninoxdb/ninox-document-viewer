@@ -16,6 +16,18 @@ import type { OfficeContent, OfficeFormat, OfficeSection } from "./types";
 import { readXlsx } from "./xlsx";
 import { DEFAULT_OFFICE_LIMITS, OfficePackage, type OfficeLimits } from "./zip";
 
+/** Default of `maxMatches` in {@link OfficeDocument.search}. */
+export const DEFAULT_MAX_MATCHES = 10_000;
+
+/** Options of {@link OfficeDocument.search}. */
+export interface OfficeSearchOptions extends SearchOptions {
+  /** Most hits returned; default {@link DEFAULT_MAX_MATCHES}. */
+  maxMatches?: number;
+}
+
+/** Hits of {@link OfficeDocument.search}; `truncated` when there were more than `maxMatches`. */
+export type OfficeSearchMatches = OfficeSearchMatch[] & { truncated: boolean };
+
 /** A search hit in an Office document. `pageIndex` and `pageId` are those of the section. */
 export interface OfficeSearchMatch extends CoreSearchMatch {
   /** The section the hit is in. */
@@ -142,32 +154,56 @@ export class OfficeDocument extends CoreDocument {
 
   /**
    * Searches the text of every section, as the viewer's search: whitespace in the term matches any
-   * whitespace.
+   * whitespace. Linear in the text and the number of hits; at most `maxMatches` hits are returned.
    *
    * @param term - Search term.
-   * @param options - Case and whole-word matching; default neither.
+   * @param options - Case and whole-word matching (default neither) and `maxMatches` (default
+   *   {@link DEFAULT_MAX_MATCHES}).
    * @returns Matches in section order with excerpt, section, cell and whether in speaker notes;
-   *   `quadPoints` is empty (Office documents take no text markup).
+   *   `quadPoints` is empty (Office documents take no text markup). `truncated` is true when there
+   *   are more hits than `maxMatches`.
    * @throws {CoreError} `CLOSED`.
    */
   override async search(
     term: string,
-    options: SearchOptions = { caseSensitive: false, wholeWord: false },
-  ): Promise<OfficeSearchMatch[]> {
+    options: OfficeSearchOptions = { caseSensitive: false, wholeWord: false },
+  ): Promise<OfficeSearchMatches> {
     if (this.closed) throw new CoreError("CLOSED", "The document was closed");
-    const texts = this.sections.map((s) => s.text);
-    return findMatches(texts, term, options).map((match) => {
+    const max = validLimit(options.maxMatches) ?? DEFAULT_MAX_MATCHES;
+    const found = findMatches(
+      this.sections.map((s) => s.text),
+      term,
+      options,
+      max + 1,
+    );
+    const truncated = found.length > max;
+    // Matches arrive in order, so one forward walk over each sheet's lines finds every cell.
+    let lines: number[] = [];
+    let line = 0;
+    let current = -1;
+    const matches = found.slice(0, max).map((match): OfficeSearchMatch => {
       const section = this.sections[match.pageIndex];
+      let cell: string | null = null;
+      if (section.kind === "sheet") {
+        if (current !== section.index) {
+          current = section.index;
+          lines = lineStarts(section.text);
+          line = 0;
+        }
+        while (line + 1 < lines.length && lines[line + 1] <= match.start) line++;
+        cell = section.cells[line].address;
+      }
       return {
         ...match,
         pageId: section.id,
         excerpt: excerpt(section.text, match),
         quadPoints: [],
         section: { index: section.index, id: section.id, kind: section.kind, title: section.title },
-        cell: section.kind === "sheet" ? cellAt(section, match.start) : null,
+        cell,
         inNotes: section.notesStart !== null && match.start >= section.notesStart,
       };
     });
+    return Object.assign(matches, { truncated });
   }
 
   /** @throws {CoreError} `READ_ONLY`: quads are for text markup, which Office documents take none of. */
@@ -176,15 +212,18 @@ export class OfficeDocument extends CoreDocument {
   }
 }
 
-/** The cell whose line of a sheet's text contains an offset: one line per cell, in order. */
-function cellAt(section: OfficeSection, offset: number): string | null {
-  let line = 0;
-  let at = section.text.indexOf("\n");
-  while (at >= 0 && at < offset) {
-    line++;
-    at = section.text.indexOf("\n", at + 1);
-  }
-  return section.cells[line]?.address ?? null;
+/** Start offset of each line: a sheet has one line per cell, in the order of `cells`. */
+function lineStarts(text: string): number[] {
+  const starts = [0];
+  for (let at = text.indexOf("\n"); at >= 0; at = text.indexOf("\n", at + 1)) starts.push(at + 1);
+  return starts;
+}
+
+/** A non-negative number rounded down, or undefined for anything else (keeps the default). */
+function validLimit(value: number | undefined): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : undefined;
 }
 
 /**
@@ -203,7 +242,11 @@ export function openOffice(
   options: OpenDocumentOptions,
 ): OfficeDocument {
   if (options.xfdf !== undefined && options.xfdf.trim() !== "") throw readOnly("XFDF");
-  const limits: OfficeLimits = { ...DEFAULT_OFFICE_LIMITS, ...options.officeLimits };
+  // Only set, valid numbers replace a default: `{ maxEntries: undefined }` keeps the check on.
+  const limits: OfficeLimits = { ...DEFAULT_OFFICE_LIMITS };
+  for (const key of Object.keys(limits) as (keyof OfficeLimits)[]) {
+    limits[key] = validLimit(options.officeLimits?.[key]) ?? limits[key];
+  }
   const parts = new OfficeParts(new OfficePackage(bytes, limits), limits.maxXmlDepth);
   const locale: FormatLocale = options.locale ?? "en-US";
   const content =

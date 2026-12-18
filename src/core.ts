@@ -31,7 +31,13 @@ export {
   type XfdfApplied,
 } from "./lib/core/document";
 export { CoreError, type CoreErrorCode, type CoreWarning } from "./lib/core/errors";
-export { OfficeDocument, type OfficeSearchMatch } from "./lib/core/office/document";
+export {
+  DEFAULT_MAX_MATCHES,
+  OfficeDocument,
+  type OfficeSearchMatch,
+  type OfficeSearchMatches,
+  type OfficeSearchOptions,
+} from "./lib/core/office/document";
 export { DEFAULT_OFFICE_LIMITS, type OfficeLimits } from "./lib/core/office/zip";
 export type {
   OfficeCell,

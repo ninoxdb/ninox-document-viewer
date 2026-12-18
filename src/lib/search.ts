@@ -29,12 +29,14 @@ function fold(text: string, caseSensitive: boolean): string {
  * @param pageTexts - Plain text per page.
  * @param term - Search term; blank terms find nothing.
  * @param options - Case and whole-word matching.
+ * @param limit - Stop after this many matches; default all.
  * @returns Matches in document order.
  */
 export function findMatches(
   pageTexts: readonly string[],
   term: string,
   options: SearchOptions,
+  limit = Infinity,
 ): SearchMatch[] {
   const trimmed = term.trim();
   if (trimmed === "") return [];
@@ -44,9 +46,11 @@ export function findMatches(
     .join("\\s+");
   const regex = new RegExp(pattern, "gu");
   const matches: SearchMatch[] = [];
-  pageTexts.forEach((text, pageIndex) => {
+  for (let pageIndex = 0; pageIndex < pageTexts.length && matches.length < limit; pageIndex++) {
+    const text = pageTexts[pageIndex];
     const haystack = fold(text, options.caseSensitive);
     for (const m of haystack.matchAll(regex)) {
+      if (matches.length >= limit) break;
       const start = m.index;
       const end = start + m[0].length;
       if (options.wholeWord) {
@@ -56,7 +60,7 @@ export function findMatches(
       }
       matches.push({ pageIndex, start, end });
     }
-  });
+  }
   return matches;
 }
 
