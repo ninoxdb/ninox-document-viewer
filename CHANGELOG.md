@@ -19,6 +19,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The handle's `exportPdf()` of an encrypted PDF wrote a file that did not open with its password; it now keeps the source's protection, as the export dialog does.
 - The author and date line of a text stamp no longer runs past the stamp's border. Stamps with short labels (DRAFT, PAID, COPY) are created wide enough for it, and on screen the line shrinks to the box width as it already did in the exported PDF.
 
 ## [0.3.0] - 2026-12-11
