@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 - After a host save (`onSave`, `onSaveText`) the Versions tab reloads its list, so a version created by the save shows without reopening the tab.
 - The author and date line of a text stamp no longer runs past the stamp's border. Stamps with short labels (DRAFT, PAID, COPY) are created wide enough for it, and on screen the line shrinks to the box width as it already did in the exported PDF.
+- In dark mode, PDF form check boxes, radio buttons, list boxes and multiline text fields are drawn in light style on the page instead of dark grey, and their scrollbars stay light.
 
 ## [0.3.0] - 2026-12-11
 

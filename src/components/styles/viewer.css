@@ -2014,6 +2014,8 @@ fieldset.ndv-form-props {
   inset: 0;
   z-index: 6;
   pointer-events: none;
+  /* The fields sit on the white page, so native controls and scrollbars stay light in dark mode. */
+  color-scheme: light;
 }
 
 .ndv-widget {
@@ -2108,6 +2110,11 @@ fieldset.ndv-form-props {
   box-shadow: var(--ndv-shadow);
   font-size: 13px;
   pointer-events: auto;
+}
+
+/* The open list uses the viewer's theme, not the page's (see .ndv-form-layer). */
+.ndv[data-theme="dark"] .ndv-combo-list {
+  color-scheme: dark;
 }
 
 .ndv-combo-list[data-above] {
