@@ -21,7 +21,9 @@ provide the document logic.
   signature fields, password handling, stored XFDF), `applyXfdf`/`toXfdf`, `exportPdf` (the host save by default; also
   flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection; an encrypted PDF keeps its own
   protection, decided in one place, `savedProtection`, for the core, the export dialog and the handle; a different
-  `protection` throws `PROTECTION_LOCKED` instead of being ignored), `exportImage` (an image with stamps
+  `protection` throws `PROTECTION_LOCKED` instead of being ignored; the viewer's host save
+  (`exportAnnotatedPdf({ burnStamps })`, `exportBurnedIn()`, Flatten annotations…) refuses an encrypted PDF with
+  `PROTECTED_PDF` instead, while the core's and the handle's `exportPdf` keep its protection), `exportImage` (an image with stamps
   or all annotations drawn), `canEmbedAnnotations`, `renderPage`, `insertFile`, `attachFile`, the model `mutations`,
   `create` factories and `diff`.
 - **One implementation.** The controller calls the same functions (`src/lib/core/loadPdf.ts`, `xfdf.ts`, `export.ts`,

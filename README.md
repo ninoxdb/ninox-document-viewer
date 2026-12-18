@@ -311,7 +311,10 @@ await doc.close();
   rejected on any warning: `CoreError` `EXPORT_WARNINGS`); `canEmbedAnnotations(doc, model)` tells whether it may
   replace the opened file. An encrypted PDF keeps its protection in every export, flattened too (the password it was
   opened with and its permissions), as the viewer's export dialog and handle write it; a different `protection` for it
-  throws `CoreError` `PROTECTION_LOCKED`, as the dialog refuses it. `exportImage` returns an image
+  throws `CoreError` `PROTECTION_LOCKED`, as the dialog refuses it. The viewer's host save differs for encrypted PDFs:
+  `exportAnnotatedPdf({ burnStamps })`, `exportBurnedIn()` and Flatten annotations… refuse with `CoreError`
+  `PROTECTED_PDF` instead of drawing into the file, while the core's `exportPdf` and the handle's `exportPdf` keep the
+  source protection. `exportImage` returns an image
   with stamps (`burnStamps`) or all annotations drawn, as `exportBurnedIn()` does.
 - Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
   `ThumbnailTooLargeError`; a damaged PDF throws pdf.js' `InvalidPDFException`, passed through, recognizable by

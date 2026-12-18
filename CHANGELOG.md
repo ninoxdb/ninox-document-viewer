@@ -19,7 +19,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- The handle's `exportPdf()` of an encrypted PDF wrote a file that did not open with its password; it now keeps the source's protection, as the export dialog does.
+- The handle's `exportPdf()` of an encrypted PDF wrote a file that did not open with its password; it now keeps the source's protection, as the export dialog does, and rejects a different `protection` with `CoreError` `PROTECTION_LOCKED` instead of ignoring it.
 
 ## [0.3.1] - 2026-12-18
 
