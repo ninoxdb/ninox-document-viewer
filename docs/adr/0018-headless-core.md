@@ -120,3 +120,37 @@ without XFA.
   the viewer and the core on the same version.
 - **Tool definitions (MCP) in the package:** couples the package to one protocol and to host permissions; tools are the
   host's.
+
+## Addendum: Office files, read-only (2026-12-17, #76)
+
+Agents could not read DOCX, PPTX or XLSX through the core, while a user reads them in the viewer. `openDocument` now
+detects them by content (the viewer's `classifyOoxmlContainer`) and returns an `OfficeDocument` (`kind` `office`), a
+subclass of `CoreDocument`, so existing callers keep their types and `pageText` and `search` work the same way.
+
+- **Read-only, as in the viewer.** The document has text, search and outline, and no model: `model`, `sources` and the
+  other export inputs throw `CoreError("READ_ONLY")`, so every mutation, XFDF function, export and `renderPage` refuses;
+  `openDocument({ xfdf })` and `signatures` too (the core reads no Office signatures, so "not signed" would be wrong). Office rendering stays browser-only, as decided above.
+- **Sections in reading order** instead of pages: DOCX per page between explicit and Word-rendered breaks (the viewer
+  breaks pages there too; it splits pages taller than the paper further, the core does not), or per paragraph or table
+  without breaks, then headers, footers, footnotes and endnotes; PPTX per slide with speaker notes; XLSX per visible
+  sheet with cells (A1 address, value, the text the viewer's number formatter shows, formula; shared formulas are moved
+  to each cell). Search matches keep the PDF shape (`pageIndex` and `pageId` are the section's, `quadPoints` empty) and
+  add `section`, `cell` and `inNotes`; the result is PDF search's `{ matches, truncated }` with the same `maxMatches`
+  (default 10,000, a positive integer). Search is linear in the text and the hits (each sheet's line starts are walked
+  once).
+- **No DOM, no new dependency.** ZIP entries are read with `fflate`'s streaming inflater, XML with the core's reader
+  (`src/lib/xfdf/xml.ts`, now with a `maxDepth` option and `XmlDepthError`), and the XLSX number formatter is the
+  viewer's. Scanners are linear; formula references are moved by a single pass without regular expressions.
+- **Limits** (`officeLimits`): file 50 MiB, 4000 entries, 128 MiB per entry and 384 MiB together (declared sizes,
+  checked before inflating) and 500 000 cells in the visible sheets, as the viewer; the compression ratio 200 for
+  entries over 1 MiB and XML depth 256 are the core's own (the viewer has neither). Cells are counted on the sheet's
+  text before anything is built, and sheets are then parsed one row at a time, so memory follows the cells read. An
+  unset or non-numeric limit keeps its default; it never turns a check off.
+  Inflating stops as soon as an entry produces more than its header declares, so a lying header cannot make the core
+  inflate a ZIP bomb. Violations throw `LIMIT_EXCEEDED`; broken archives or XML `DAMAGED_FILE`; encrypted entries and
+  legacy files `UNSUPPORTED_FILE`. The untrusted-input rule above (worker thread or child process with a timeout) still
+  applies.
+- Not part of the text, by design: charts, images and their alternative text, list numbers and bullets, and comments.
+  Text the viewer hides is left out: hidden sheets, DOCX runs with `w:vanish` (direct formatting; a character style's
+  `vanish` is not followed), PPTX shapes, groups and frames with `cNvPr hidden`, and table cells merged away
+  (`hMerge`/`vMerge` `1` or `true`).

@@ -50,7 +50,8 @@ export interface WorkbookHtmlOptions {
   maxCells?: number;
 }
 
-const BOOLEAN_TEXT: Record<FormatLocale, [string, string]> = {
+/** TRUE and FALSE as the viewer shows them, per reader locale. */
+export const BOOLEAN_TEXT: Record<FormatLocale, [string, string]> = {
   "en-US": ["FALSE", "TRUE"],
   "en-GB": ["FALSE", "TRUE"],
   "de-DE": ["FALSCH", "WAHR"],

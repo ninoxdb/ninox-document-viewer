@@ -48,4 +48,31 @@ try {
 } finally {
   await doc.close();
 }
-console.log(`smoke test passed: ${name} ".", "./thumbnail" and "./core" load and work in Node.js`);
+// "./core" with Office files: read-only text, search and outline.
+for (const [file, term] of [
+  ["newsletter.docx", "Larch Ridge"],
+  ["season-plan.pptx", "Trips by month"],
+  ["budget.xlsx", "Old Mill Trail"],
+]) {
+  const bytes = new Uint8Array(
+    await readFile(new URL(`../samples/documents/${file}`, import.meta.url)),
+  );
+  const office = await core.openDocument(bytes, { name: file });
+  assert.ok(office instanceof core.OfficeDocument, `${file} opens as an Office document`);
+  assert.equal(office.kind, "office");
+  assert.ok(
+    office.sections.length > 0 && office.outline.length > 0,
+    `${file} has text and outline`,
+  );
+  const {
+    matches: [hit],
+    truncated: officeTruncated,
+  } = await office.search(term);
+  assert.ok(hit && hit.section.title, `search finds "${term}" in ${file}`);
+  assert.equal(officeTruncated, false);
+  assert.throws(() => office.model, { code: "READ_ONLY" });
+  await office.close();
+}
+console.log(
+  `smoke test passed: ${name} ".", "./thumbnail" and "./core" (PDF and Office) load and work in Node.js`,
+);

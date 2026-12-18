@@ -24,6 +24,7 @@ import { closePdfNode, openPdfNode } from "../pdf/pdfjs.node";
 import { readSignatureInfo, type SignatureInfo } from "../pdf/signatureInfo";
 import { excerpt, findMatches, type SearchMatch, type SearchOptions } from "../search";
 import type { RenderedImage } from "../thumbnail/renderThumbnail";
+import type { FormatLocale } from "../xlsx/numberFormat";
 import { CoreError, type CoreWarning } from "./errors";
 import { assertNoWarnings, canEmbedAnnotations as canEmbed, hostPdfRequest } from "./export";
 import { loadPdf, type LoadedPdf, type PdfOpener } from "./loadPdf";
@@ -37,6 +38,9 @@ import {
   type PageText,
   type PdfEmbeddedFile,
 } from "./pdfExtras";
+import { detectOffice } from "./office/detect";
+import type { OfficeFormat } from "./office/types";
+import type { OfficeLimits } from "./office/zip";
 import { quadsForRange } from "./textGeometry";
 import { nodeTextLayerMetrics } from "./textLayerMetrics";
 import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "./xfdf";
@@ -45,6 +49,27 @@ import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "./xfdf";
 const MAX_PIXELS = 100_000_000;
 
 const fonts = nodeFontProvider();
+
+/** Opens an Office file; see `openOffice` in `office/document.ts`. */
+type OfficeReader = (
+  bytes: Uint8Array,
+  format: OfficeFormat,
+  options: OpenDocumentOptions,
+) => CoreDocument;
+
+// The Office reader registers itself: `OfficeDocument extends CoreDocument`, so this module
+// cannot import it without an import cycle (and a dynamic import would warn in the build, as the
+// core entry imports it statically).
+let officeReader: OfficeReader | null = null;
+
+/**
+ * @internal Called once by `office/document.ts` when it loads.
+ *
+ * @param reader - Opens an Office file.
+ */
+export function registerOfficeReader(reader: OfficeReader): void {
+  officeReader = reader;
+}
 
 /** Options for {@link openDocument}. */
 export interface OpenDocumentOptions {
@@ -60,6 +85,13 @@ export interface OpenDocumentOptions {
   xfdf?: string;
   /** Largest image decoded, in pixels (width × height). Default 100 000 000. */
   maxPixels?: number;
+  /** Limits for Office files (DOCX, PPTX, XLSX); each defaults to `DEFAULT_OFFICE_LIMITS`. */
+  officeLimits?: Partial<OfficeLimits>;
+  /**
+   * Reader locale for XLSX values: number formats and TRUE/FALSE as the viewer shows them in this
+   * UI language. Default `en-US`.
+   */
+  locale?: FormatLocale;
 }
 
 /** Result of applying XFDF. */
@@ -116,10 +148,9 @@ const pageSourceKey = (page: PageRef) =>
  * functions with this document. Call {@link close} when done.
  */
 export class CoreDocument {
-  /** `pdf` or `image`. */
-  readonly kind: DocumentModel["kind"];
-  /** The document as opened (with the `xfdf` option applied). */
-  readonly model: DocumentModel;
+  /** `pdf`, `image`, or `office` for an {@link OfficeDocument} (read-only, see there). */
+  readonly kind: DocumentModel["kind"] | "office";
+  readonly #model: DocumentModel;
   /** Table of contents of the first PDF. */
   readonly outline: OutlineNode[];
   /** Files embedded in the first PDF, with their bytes. */
@@ -157,7 +188,7 @@ export class CoreDocument {
     maxPixels: number;
   }) {
     this.kind = init.model.kind;
-    this.model = init.model;
+    this.#model = init.model;
     this.outline = init.outline;
     this.attachments = init.attachments;
     this.layers = init.layers;
@@ -169,6 +200,11 @@ export class CoreDocument {
     this.#pdfDocs = init.pdfDocs;
     this.#sourcedIds = init.sourcedIds;
     this.#foreignIds = init.foreignIds;
+  }
+
+  /** The document as opened (with the `xfdf` option applied). */
+  get model(): DocumentModel {
+    return this.#model;
   }
 
   /** File bytes the model references, by source key (for `buildPdf`). */
@@ -396,6 +432,7 @@ async function readLayers(pdf: PDFDocumentProxy, source: SourceFile): Promise<So
 /**
  * Opens a PDF or an image in Node.js, as the viewer opens it: pages, annotations, form fields and
  * values, attachments, layers, outline and signature fields. The kind is read from the content.
+ * A DOCX, PPTX or XLSX file opens read-only as an {@link OfficeDocument} (`kind` `office`).
  *
  * Runs on the calling thread; a crafted file can keep it busy for long. Servers that take files
  * from users should call it in a worker thread or child process with a timeout.
@@ -405,7 +442,8 @@ async function readLayers(pdf: PDFDocumentProxy, source: SourceFile): Promise<So
  * @returns The opened document.
  * @throws {PdfPasswordError} When a PDF needs a password or the given one is wrong.
  * @throws {CoreError} `UNSUPPORTED_FILE` for other files, `CANVAS_MISSING` for an image without
- *   `@napi-rs/canvas`.
+ *   `@napi-rs/canvas`; for Office files `LIMIT_EXCEEDED`, `DAMAGED_FILE` and `READ_ONLY` (with
+ *   `xfdf`).
  * @throws {ImageDecodeError} For images that cannot be decoded here (HEIC, CMYK TIFF).
  * @throws {ThumbnailTooLargeError} For images larger than `maxPixels`.
  * @throws {XfdfParseError} When `xfdf` is not well-formed.
@@ -418,6 +456,13 @@ export async function openDocument(
   options: OpenDocumentOptions = {},
 ): Promise<CoreDocument> {
   const name = options.name ?? "document";
+  const office = detectOffice(bytes);
+  if (office) {
+    if (!officeReader) {
+      throw new Error("The Office reader is not loaded: import openDocument from the core entry");
+    }
+    return officeReader(bytes, office, options);
+  }
   const maxPixels = options.maxPixels ?? MAX_PIXELS;
   const kind = detectFileKind(bytes, "");
   const warnings: CoreWarning[] = [];
@@ -970,6 +1015,13 @@ export async function signatures(
   options: SignaturesOptions = {},
 ): Promise<DocumentSignatures> {
   if (doc.closed) throw new CoreError("CLOSED", "The document was closed");
+  if (doc.kind === "office") {
+    // The core reads no Office signatures; "not signed" would be a claim it cannot make.
+    throw new CoreError(
+      "READ_ONLY",
+      "Office documents are read-only, as in the viewer: signatures are not available",
+    );
+  }
   const stamps = model.annotations.filter(
     (a): a is StampAnnotation => a.type === "stamp" && a.isSignature,
   );

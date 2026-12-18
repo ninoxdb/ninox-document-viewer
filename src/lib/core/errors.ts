@@ -10,7 +10,7 @@ export interface CoreWarning {
 
 /** Codes of {@link CoreError}. */
 export type CoreErrorCode =
-  /** The bytes are neither a PDF nor a supported image. */
+  /** The bytes are neither a PDF, a supported image nor a DOCX, PPTX or XLSX file. */
   | "UNSUPPORTED_FILE"
   /** A page index is outside the document. */
   | "PAGE_OUT_OF_RANGE"
@@ -38,7 +38,16 @@ export type CoreErrorCode =
    */
   | "PROTECTED_PDF"
   /** The document was closed. */
-  | "CLOSED";
+  | "CLOSED"
+  /** An Office document is read-only: it has no model, and nothing can be changed or exported. */
+  | "READ_ONLY"
+  /**
+   * An Office file exceeds a limit: file size, entry count, uncompressed size, compression ratio
+   * or XML nesting depth (`OpenDocumentOptions.officeLimits`).
+   */
+  | "LIMIT_EXCEEDED"
+  /** An Office file's ZIP structure or XML is broken, or a required part is missing. */
+  | "DAMAGED_FILE";
 
 /**
  * Error thrown by the headless core. Other typed errors pass through unchanged:
