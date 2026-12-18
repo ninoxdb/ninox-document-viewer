@@ -5,7 +5,19 @@ The licence is MIT (`LICENSE`). Releases go to npmjs.com as `@ninox/ninox-docume
 ## Releasing a version
 
 Bump `version` in `package.json` and `CHANGELOG.md`, merge to `main`, then tag and push `vX.Y.Z` (the tag must
-match the version). The `publish` job in `.github/workflows/ci.yml` builds the library and runs
+match the version). Tag the merge commit on `main`, not the pull request branch: pull requests are squash-merged,
+so a tag on the branch commit is not in `main`'s history.
+
+```sh
+git fetch origin
+git tag -a vX.Y.Z -m "NinoxDocumentViewer X.Y.Z" origin/main
+git push origin vX.Y.Z
+```
+
+Check first that `origin/main` is the release commit (`git log -1 origin/main`). Do not move a tag after its
+publish: the package's provenance names the tagged commit, and npm refuses to publish the same version twice.
+
+The `publish` job in `.github/workflows/ci.yml` builds the library and runs
 `npm publish --provenance --access public` through trusted publishing (OIDC). There is no npm token in the
 repository or its secrets. Do not publish from a laptop (one exception: the first publish, below).
 
