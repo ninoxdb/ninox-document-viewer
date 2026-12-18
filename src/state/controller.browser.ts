@@ -16,6 +16,7 @@ import { detectFileKind, detectImageFormat, withExtension, type FileKind } from 
 import { viewSize } from "../lib/geometry";
 import type { Translate } from "../lib/i18n";
 import { decodeImage, ImageDecodeError } from "../lib/image/decodeImage.browser";
+import { CoreError } from "../lib/core/errors";
 import { blankPageAt } from "../lib/model/blankPage";
 import { createId } from "../lib/model/id";
 import { addAttachment, insertPages } from "../lib/model/mutations";
@@ -936,6 +937,10 @@ export class ViewerController {
   ): Promise<Uint8Array> {
     const doc = selectDoc(this.store.getState());
     if (!doc) throw new Error("No document");
+    // LC10 / security S1: the host save never rewrites a protected PDF with stamps or annotations
+    // drawn in; the user's export dialog may, keeping the protection.
+    if (annotations !== "include" && doc.kind === "pdf" && this.firstSource()?.encrypted)
+      throw new CoreError("PROTECTED_PDF", "A protected PDF cannot be flattened");
     const request = hostPdfRequest(doc, this.firstSource(), annotations, protection);
     const { bytes, warnings } = await this.buildPdf(request.options, request.model);
     assertNoWarnings(warnings);

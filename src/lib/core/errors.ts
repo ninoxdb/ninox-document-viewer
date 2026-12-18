@@ -32,6 +32,11 @@ export type CoreErrorCode =
    * asked for (the viewer's export dialog refuses it the same way).
    */
   | "PROTECTION_LOCKED"
+  /**
+   * The viewer's host save (`exportBurnedIn()`, "Flatten annotations…") does not draw into a
+   * protected PDF (LC10, security S1). The core's `exportPdf` keeps the protection instead.
+   */
+  | "PROTECTED_PDF"
   /** The document was closed. */
   | "CLOSED";
 
