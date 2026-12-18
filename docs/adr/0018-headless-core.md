@@ -19,7 +19,8 @@ provide the document logic.
 - **Scope: PDF and images.** `openDocument` (model, page text, search with text quads, outline, attachments, layers,
   signature fields, password handling, stored XFDF), `applyXfdf`/`toXfdf`, `exportPdf` (the host save by default; also
   flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection; an encrypted PDF keeps its own
-  protection, decided in one place, `savedProtection`, for the core, the export dialog and the handle), `exportImage` (an image with stamps
+  protection, decided in one place, `savedProtection`, for the core, the export dialog and the handle; a different
+  `protection` throws `PROTECTION_LOCKED` instead of being ignored), `exportImage` (an image with stamps
   or all annotations drawn), `canEmbedAnnotations`, `renderPage`, `insertFile`, `attachFile`, the model `mutations`,
   `create` factories and `diff`.
 - **One implementation.** The controller calls the same functions (`src/lib/core/loadPdf.ts`, `xfdf.ts`, `export.ts`,
@@ -92,9 +93,17 @@ without XFA.
   item's width, with the span's top at `ascent / (ascent + descent)` above the baseline and line height 1. The core
   computes the same layout from the same system fonts, measured with `@napi-rs/canvas` (canvas width for the stretch,
   kerned width for character positions, font ascent and descent for the box), and merges the boxes of a line as the
-  viewer does. On the same fonts they agree within 1 pt with Chromium at 100 % zoom and above (an e2e test compares
-  them); below 100 % Chromium's whole-pixel rounding moves the viewer's own boxes by more. Without `@napi-rs/canvas`,
-  characters follow the PDF font's glyph widths and boxes reach 0.8 and 0.2 of the font size.
+  viewer does. The result therefore depends on the fonts available to the process running the core, as the viewer's
+  depends on the user's browser fonts. These are usually Arial, Times New Roman and Courier New on Windows, Helvetica,
+  Times and Courier on macOS, and DejaVu or Liberation fonts on Linux. On the same or metric-compatible fonts
+  (Liberation Sans, Serif and Mono for Arial, Times New Roman and Courier New), the core agrees within 1 pt with
+  Chromium at 100 % zoom and above. An e2e test compares them, with the core and Chromium on the same machine. Below
+  100 %, Chromium's whole-pixel rounding moves the viewer's own boxes further. With different fonts, character
+  positions inside a line drift by up to about 1 % of the line's width (measured: 0.6–0.9 % for Verdana, Segoe UI,
+  Tahoma or Calibri instead of Arial, about 2.5–4 pt on a 450 pt line); text item ends stay exact. Hosts that need
+  exact parity install the users' fonts or metric-compatible ones on the server. Without `@napi-rs/canvas`, or when a
+  font reports no ascent, characters follow the PDF font's glyph widths and boxes reach 0.8 and 0.2 of the font size.
+  Skia resolves an unknown family to its default font, so this fallback does not apply then.
 - Differences to the viewer, by design: `exportImage` draws transparent pixels of a PNG white; page text of image pages
   is empty (no OCR).
 

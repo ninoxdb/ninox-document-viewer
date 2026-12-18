@@ -264,10 +264,16 @@ await doc.close();
 - `openDocument` reads the kind from the content: PDF or image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF; not HEIC). It
   returns the model, `outline`, `attachments` (with bytes), `layers`, `signatureFields` and `warnings`; `pageText`,
   `search` (with `quadPoints` for text markup) and `textQuads` read the text. The quads are the viewer's search and
-  selection boxes: the core lays the text out as the viewer's pdf.js text layer does, in the system fonts behind
-  `sans-serif`, `serif` and `monospace` measured with `@napi-rs/canvas`, so on the same fonts they are within 1 pt of
-  what Chromium shows at 100 % zoom and above (below 100 % the browser's pixel rounding moves the viewer's own boxes
-  more). Without `@napi-rs/canvas` they follow the PDF font's glyph widths. Wrong or missing passwords throw
+  selection boxes: the core lays the text out as the viewer's pdf.js text layer does, in the fonts that the process
+  running the core resolves `sans-serif`, `serif` and `monospace` to, measured with `@napi-rs/canvas`. Box positions
+  therefore depend on the fonts installed there. The viewer uses the user's browser fonts for the same families:
+  Arial, Times New Roman and Courier New on Windows, Helvetica, Times and Courier on macOS, and usually DejaVu or
+  Liberation fonts on Linux. With the same or metric-compatible fonts (Liberation Sans, Serif and Mono match Arial,
+  Times New Roman and Courier New), the boxes are within 1 pt of what Chromium shows at 100 % zoom and above. Below
+  100 %, the browser's pixel rounding moves the viewer's own boxes further. With other fonts, positions inside a line
+  can drift by up to about 1 % of the line's width (about 4 pt on a 450 pt line); the start and end of each text item
+  stay exact. Without `@napi-rs/canvas`, or when a font reports no ascent, characters follow the PDF font's glyph
+  widths instead; an unknown family still resolves to the system's default font. Wrong or missing passwords throw
   `PdfPasswordError`.
 - `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
   insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature
@@ -300,7 +306,8 @@ await doc.close();
 - `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,
   rejected on any warning: `CoreError` `EXPORT_WARNINGS`); `canEmbedAnnotations(doc, model)` tells whether it may
   replace the opened file. An encrypted PDF keeps its protection in every export, flattened too (the password it was
-  opened with and its permissions), as the viewer's export dialog and handle write it. `exportImage` returns an image
+  opened with and its permissions), as the viewer's export dialog and handle write it; a different `protection` for it
+  throws `CoreError` `PROTECTION_LOCKED`, as the dialog refuses it. `exportImage` returns an image
   with stamps (`burnStamps`) or all annotations drawn, as `exportBurnedIn()` does.
 - Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
   `ThumbnailTooLargeError`; a damaged PDF throws pdf.js' `InvalidPDFException`, passed through, recognizable by
