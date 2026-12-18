@@ -329,7 +329,7 @@ await doc.close();
   `notesStart`). XLSX: per visible sheet, one line per non-empty cell (`A1`, shown value, `=formula`) and `cells` with
   address, value (shared strings resolved, cached formula results), the text the viewer shows (`locale`, default
   `en-US`) and the formula. `pageText(i)` returns a section's text, `search` matches carry `section`, `cell` and
-  `inNotes` (at most `maxMatches`, default 10 000; the result's `truncated` says when there were more), and `outline`
+  `inNotes` (same options and `{ matches, truncated }` result as PDF search), and `outline`
   lists DOCX headings, slide titles or sheet names. There is no model: `model`, `mutations`, XFDF, exports, rendering
   and `signatures` throw `CoreError` `READ_ONLY`. Office files are read without a DOM and without new dependencies;
   `officeLimits` caps the file size (50 MiB), ZIP entries (4000), uncompressed sizes (128 MiB per entry, 384 MiB
@@ -343,7 +343,7 @@ await doc.close();
   const doc = await openDocument(bytes, { name: "budget.xlsx", locale: "de-DE" });
   if (doc instanceof OfficeDocument) {
     for (const section of doc.sections) console.log(section.title, section.text);
-    const [hit] = await doc.search("Total"); // hit.section, hit.cell, hit.excerpt
+    const { matches, truncated } = await doc.search("Total"); // matches[0].section, .cell, .excerpt
   }
   ```
 

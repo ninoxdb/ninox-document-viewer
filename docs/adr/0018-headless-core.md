@@ -135,8 +135,9 @@ subclass of `CoreDocument`, so existing callers keep their types and `pageText` 
   without breaks, then headers, footers, footnotes and endnotes; PPTX per slide with speaker notes; XLSX per visible
   sheet with cells (A1 address, value, the text the viewer's number formatter shows, formula; shared formulas are moved
   to each cell). Search matches keep the PDF shape (`pageIndex` and `pageId` are the section's, `quadPoints` empty) and
-  add `section`, `cell` and `inNotes`. Search is linear in the text and the hits (each sheet's line starts are walked
-  once) and returns at most `maxMatches` hits (default 10 000) with `truncated`.
+  add `section`, `cell` and `inNotes`; the result is PDF search's `{ matches, truncated }` with the same `maxMatches`
+  (default 10,000, a positive integer). Search is linear in the text and the hits (each sheet's line starts are walked
+  once).
 - **No DOM, no new dependency.** ZIP entries are read with `fflate`'s streaming inflater, XML with the core's reader
   (`src/lib/xfdf/xml.ts`, now with a `maxDepth` option and `XmlDepthError`), and the XLSX number formatter is the
   viewer's. Scanners are linear; formula references are moved by a single pass without regular expressions.

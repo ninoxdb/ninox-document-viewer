@@ -1,10 +1,13 @@
 import type { DocumentModel, PageRef, SourceFile, SourceRegistry } from "../../model/types";
-import { excerpt, findMatches, type SearchOptions } from "../../search";
+import { excerpt, findMatches } from "../../search";
 import type { FormatLocale } from "../../xlsx/numberFormat";
 import {
   CoreDocument,
+  DEFAULT_MAX_MATCHES,
   registerOfficeReader,
   type CoreSearchMatch,
+  type CoreSearchOptions,
+  type CoreSearchResult,
   type OpenDocumentOptions,
 } from "../document";
 import { CoreError } from "../errors";
@@ -16,17 +19,11 @@ import type { OfficeContent, OfficeFormat, OfficeSection } from "./types";
 import { readXlsx } from "./xlsx";
 import { DEFAULT_OFFICE_LIMITS, OfficePackage, type OfficeLimits } from "./zip";
 
-/** Default of `maxMatches` in {@link OfficeDocument.search}. */
-export const DEFAULT_MAX_MATCHES = 10_000;
-
-/** Options of {@link OfficeDocument.search}. */
-export interface OfficeSearchOptions extends SearchOptions {
-  /** Most hits returned; default {@link DEFAULT_MAX_MATCHES}. */
-  maxMatches?: number;
+/** Result of {@link OfficeDocument.search}: {@link CoreSearchResult} with Office matches. */
+export interface OfficeSearchResult extends CoreSearchResult {
+  /** The first `maxMatches` matches in section order. */
+  matches: OfficeSearchMatch[];
 }
-
-/** Hits of {@link OfficeDocument.search}; `truncated` when there were more than `maxMatches`. */
-export type OfficeSearchMatches = OfficeSearchMatch[] & { truncated: boolean };
 
 /** A search hit in an Office document. `pageIndex` and `pageId` are those of the section. */
 export interface OfficeSearchMatch extends CoreSearchMatch {
@@ -154,34 +151,38 @@ export class OfficeDocument extends CoreDocument {
 
   /**
    * Searches the text of every section, as the viewer's search: whitespace in the term matches any
-   * whitespace. Linear in the text and the number of hits; at most `maxMatches` hits are returned.
+   * whitespace. Same options and result as {@link CoreDocument.search}; linear in the text and the
+   * number of hits.
    *
    * @param term - Search term.
    * @param options - Case and whole-word matching (default neither) and `maxMatches` (default
    *   {@link DEFAULT_MAX_MATCHES}).
-   * @returns Matches in section order with excerpt, section, cell and whether in speaker notes;
-   *   `quadPoints` is empty (Office documents take no text markup). `truncated` is true when there
-   *   are more hits than `maxMatches`.
+   * @returns The first `maxMatches` matches in section order with excerpt, section, cell and
+   *   whether in speaker notes (`quadPoints` is empty: Office documents take no text markup);
+   *   `truncated` when the document has more.
    * @throws {CoreError} `CLOSED`.
+   * @throws {RangeError} When `maxMatches` is not a positive integer.
    */
   override async search(
     term: string,
-    options: OfficeSearchOptions = { caseSensitive: false, wholeWord: false },
-  ): Promise<OfficeSearchMatches> {
+    options: CoreSearchOptions = {},
+  ): Promise<OfficeSearchResult> {
     if (this.closed) throw new CoreError("CLOSED", "The document was closed");
-    const max = validLimit(options.maxMatches) ?? DEFAULT_MAX_MATCHES;
+    const { caseSensitive = false, wholeWord = false, maxMatches = DEFAULT_MAX_MATCHES } = options;
+    if (!Number.isInteger(maxMatches) || maxMatches < 1)
+      throw new RangeError(`maxMatches must be a positive integer, got ${maxMatches}`);
     const found = findMatches(
       this.sections.map((s) => s.text),
       term,
-      options,
-      max + 1,
+      { caseSensitive, wholeWord },
+      maxMatches + 1,
     );
-    const truncated = found.length > max;
+    const truncated = found.length > maxMatches;
     // Matches arrive in order, so one forward walk over each sheet's lines finds every cell.
     let lines: number[] = [];
     let line = 0;
     let current = -1;
-    const matches = found.slice(0, max).map((match): OfficeSearchMatch => {
+    const matches = found.slice(0, maxMatches).map((match): OfficeSearchMatch => {
       const section = this.sections[match.pageIndex];
       let cell: string | null = null;
       if (section.kind === "sheet") {
@@ -203,7 +204,7 @@ export class OfficeDocument extends CoreDocument {
         inNotes: section.notesStart !== null && match.start >= section.notesStart,
       };
     });
-    return Object.assign(matches, { truncated });
+    return { matches, truncated };
   }
 
   /** @throws {CoreError} `READ_ONLY`: quads are for text markup, which Office documents take none of. */

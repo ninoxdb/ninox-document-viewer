@@ -64,8 +64,12 @@ for (const [file, term] of [
     office.sections.length > 0 && office.outline.length > 0,
     `${file} has text and outline`,
   );
-  const [hit] = await office.search(term);
+  const {
+    matches: [hit],
+    truncated: officeTruncated,
+  } = await office.search(term);
   assert.ok(hit && hit.section.title, `search finds "${term}" in ${file}`);
+  assert.equal(officeTruncated, false);
   assert.throws(() => office.model, { code: "READ_ONLY" });
   await office.close();
 }

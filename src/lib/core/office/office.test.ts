@@ -98,7 +98,7 @@ describe("openDocument with Office files", () => {
         ],
       ],
     ]);
-    const hits = await doc.search("larch ridge");
+    const hits = (await doc.search("larch ridge")).matches;
     expect(hits.map((h) => [h.pageIndex, h.pageId, h.section.kind])).toEqual([
       [1, "page-1", "page"],
       [2, "page-2", "page"],
@@ -126,7 +126,7 @@ describe("openDocument with Office files", () => {
       ["Trips by month", 1],
       ["Members by quarter", 2],
     ]);
-    const [hit] = await doc.search("under-26s");
+    const [hit] = (await doc.search("under-26s")).matches;
     expect(hit).toMatchObject({ pageIndex: 2, pageId: "slide-3", inNotes: false });
     expect(hit.section.title).toBe("Members by quarter");
   });
@@ -158,11 +158,11 @@ describe("openDocument with Office files", () => {
     expect(summary.text).toContain("D4\t37.6%\t=C4/$C$9\n");
     expect(summary.text).toContain("A11\tAll figures are fictional. They only show");
     // The hidden "Archive" sheet is not shown in the viewer and not read here.
-    expect(await doc.search("Archived note")).toHaveLength(0);
-    const hits = await doc.search("old mill trail");
+    expect((await doc.search("Archived note")).matches).toHaveLength(0);
+    const hits = (await doc.search("old mill trail")).matches;
     expect(hits[0]).toMatchObject({ pageIndex: 1, cell: "B3", pageId: "sheet-2" });
-    expect((await doc.search("$C$9"))[0].cell).toBe("D4");
-    expect((await doc.search("display"))[0].cell).toBe("A11");
+    expect((await doc.search("$C$9")).matches[0].cell).toBe("D4");
+    expect((await doc.search("display")).matches[0].cell).toBe("A11");
     const german = await office(sample("budget.xlsx"), { locale: "de-DE" });
     expect(german.sections[0].cells.find((c) => c.address === "B16")?.text).toBe("WAHR");
     expect(german.sections[0].cells.find((c) => c.address === "B4")?.text).toBe("6.200,00 €");
@@ -344,7 +344,7 @@ describe("DOCX details", () => {
   it("reads an empty body", async () => {
     const doc = await office(zip({ "word/document.xml": `<w:document ${W}/>` }));
     expect(doc.sections).toEqual([]);
-    expect(await doc.search("x")).toHaveLength(0);
+    expect((await doc.search("x")).matches).toHaveLength(0);
   });
 });
 
@@ -389,9 +389,9 @@ describe("PPTX details", () => {
       ["Named title", "Named title", null],
       ["Slide 3", "", null],
     ]);
-    const [hit] = await doc.search("hello");
+    const [hit] = (await doc.search("hello")).matches;
     expect(hit.inNotes).toBe(true);
-    expect((await doc.search("chosen"))[0].inNotes).toBe(false);
+    expect((await doc.search("chosen")).matches[0].inNotes).toBe(false);
   });
 
   it("puts notes alone on a slide without text", async () => {
@@ -518,21 +518,22 @@ describe("parity and scale (review round 1)", () => {
   it("searches 100 000 hits in linear time with the right cells, and caps the hits", async () => {
     const doc = await office(xlsx(textRows(100_000)));
     const started = performance.now();
-    const all = await doc.search("hit", {
-      caseSensitive: false,
-      wholeWord: false,
-      maxMatches: 200_000,
-    });
+    const all = await doc.search("hit", { maxMatches: 200_000 });
     expect(performance.now() - started).toBeLessThan(3000);
-    expect(all).toHaveLength(100_000);
     expect(all.truncated).toBe(false);
-    expect([all[0].cell, all[54_321].cell, all[99_999].cell]).toEqual(["A1", "A54322", "A100000"]);
+    expect(all.matches).toHaveLength(100_000);
+    const cells = [0, 54_321, 99_999].map((i) => all.matches[i].cell);
+    expect(cells).toEqual(["A1", "A54322", "A100000"]);
     const capped = await doc.search("hit");
-    expect(capped).toHaveLength(10_000);
+    expect(capped.matches).toHaveLength(10_000);
     expect(capped.truncated).toBe(true);
-    expect(capped[9_999].cell).toBe("A10000");
-    const few = await doc.search("hit", { caseSensitive: false, wholeWord: false, maxMatches: 2 });
-    expect([few.length, few.truncated]).toEqual([2, true]);
+    expect(capped.matches[9_999].cell).toBe("A10000");
+    const few = await doc.search("hit", { maxMatches: 2 });
+    expect([few.matches.length, few.truncated]).toEqual([2, true]);
+    // Same option semantics as PDF search: a positive integer.
+    await expect(doc.search("hit", { maxMatches: 0 })).rejects.toThrow(RangeError);
+    // The result is plain data, as for PDF.
+    expect(JSON.parse(JSON.stringify(few))).toEqual(few);
   }, 60_000);
 
   it("refuses more cells than maxCells across visible sheets before reading them", async () => {
@@ -557,8 +558,8 @@ describe("parity and scale (review round 1)", () => {
         <row r="5"><c r="D5" t="inlineStr"><is><t>needle</t></is></c></row>`),
     );
     expect(doc.sections[0].cells[0].formula).toBe('IF(A2>1,\n"big",\r\n"small")');
-    expect((await doc.search("needle")).map((m) => m.cell)).toEqual(["C3", "D5"]);
-    expect((await doc.search("big")).map((m) => m.cell)).toEqual(["C2"]);
+    expect((await doc.search("needle")).matches.map((m) => m.cell)).toEqual(["C3", "D5"]);
+    expect((await doc.search("big")).matches.map((m) => m.cell)).toEqual(["C2"]);
   });
 
   it("reads rows outside comments and CDATA, and reports an unclosed row", async () => {
@@ -575,7 +576,7 @@ describe("parity and scale (review round 1)", () => {
     const hidden = `<w:p><w:r><w:t xml:space="preserve">Visible </w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>SECRET</w:t></w:r><w:r><w:rPr><w:vanish w:val="0"/></w:rPr><w:t>shown</w:t></w:r></w:p>`;
     const doc = await office(docx(hidden));
     expect(doc.sections[0].text).toBe("Visible shown");
-    expect(await doc.search("secret")).toHaveLength(0);
+    expect((await doc.search("secret")).matches).toHaveLength(0);
   });
 
   it("leaves out hidden PPTX shapes and merged-away table cells, as the viewer", async () => {
