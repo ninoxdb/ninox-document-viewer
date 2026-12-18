@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-18
+
 ### Fixed
 
 - After a host save (`onSave`, `onSaveText`) the Versions tab reloads its list, so a version created by the save shows without reopening the tab.
