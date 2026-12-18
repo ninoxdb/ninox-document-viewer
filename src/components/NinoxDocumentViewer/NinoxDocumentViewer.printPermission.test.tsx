@@ -274,6 +274,16 @@ describe("export of a protected PDF (PR4)", { timeout: 30000 }, () => {
       expect(await permissionsOf(out)).toEqual(dialogFlags);
       expect((await PDFDocument.load(out, { password: "" })).getPageCount()).toBe(1);
     }
+    // R10-02: a different protection is refused, not silently replaced.
+    await expect(
+      viewer.handle.exportPdf({
+        protection: {
+          userPassword: "new-fixture-password",
+          ownerPassword: "",
+          permissions: ALLOW_ALL,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "PROTECTION_LOCKED" });
   });
 
   it("exports an unprotected PDF unprotected (guard)", async () => {

@@ -27,6 +27,11 @@ export type CoreErrorCode =
    * mutation would change one (owner decision: signing is the user's act in the viewer).
    */
   | "SIGNATURE_NOT_ALLOWED"
+  /**
+   * An encrypted PDF keeps its own protection in every export; a different `protection` was
+   * asked for (the viewer's export dialog refuses it the same way).
+   */
+  | "PROTECTION_LOCKED"
   /** The document was closed. */
   | "CLOSED";
 

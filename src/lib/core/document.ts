@@ -589,7 +589,8 @@ export interface ExportPdfOptions {
   flattenForms?: boolean;
   /**
    * Encrypts the output. Default none. An encrypted PDF always keeps its own protection (the
-   * password it was opened with and its permissions), as the viewer's export dialog does.
+   * password it was opened with and its permissions); a different `protection` for it throws
+   * `CoreError` `PROTECTION_LOCKED`, as the viewer's export dialog refuses it.
    */
   protection?: PdfProtection | null;
   /** Info and XMP title; default keeps the source's. */
@@ -612,7 +613,8 @@ export interface ExportPdfOptions {
  * @param model - State to export.
  * @param options - See {@link ExportPdfOptions}.
  * @returns PDF bytes and the warnings of a non-strict export.
- * @throws {CoreError} `EXPORT_WARNINGS` in strict mode.
+ * @throws {CoreError} `EXPORT_WARNINGS` in strict mode; `PROTECTION_LOCKED` for a different
+ *   `protection` on an encrypted PDF.
  * @throws {ExportError} For invalid options (e.g. PDF/A with protection).
  */
 export async function exportPdf(

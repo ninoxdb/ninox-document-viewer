@@ -11,22 +11,41 @@ export type HostAnnotations = "include" | "flatten" | "burnStamps";
 /**
  * Protection of a saved PDF, the same for the viewer's export dialog, its handle and the core:
  * an encrypted PDF keeps its own protection (sign-record PR4: the password it was opened with,
- * its permissions and a random owner password), whatever else is asked; any other document gets
- * the given protection or none. Without this the output would keep the source's encryption
- * dictionary without valid keys and open with no password.
+ * its permissions and a random owner password); any other document gets the given protection or
+ * none. Without this the output would keep the source's encryption dictionary without valid keys
+ * and open with no password.
  *
  * @param kind - Kind of the document model.
  * @param firstSource - First source of the document.
- * @param protection - Requested protection, or null.
+ * @param protection - Requested protection, or null. For an encrypted PDF only its own
+ *   protection (same user password and permissions, empty owner password) or none.
  * @returns What to pass to `buildPdf` as `protection`.
+ * @throws {CoreError} `PROTECTION_LOCKED` when an encrypted PDF is asked for a different
+ *   protection, as the export dialog refuses it, instead of exporting with the old one.
  */
 export function savedProtection(
   kind: DocumentModel["kind"] | undefined,
   firstSource: SourceFile | undefined,
   protection: PdfProtection | null | undefined,
 ): PdfProtection | null {
-  if (kind === "pdf" && firstSource?.encrypted) return sourceProtection(firstSource);
-  return protection ?? null;
+  if (kind !== "pdf" || !firstSource?.encrypted) return protection ?? null;
+  const kept = sourceProtection(firstSource);
+  if (protection && !sameProtection(protection, kept))
+    throw new CoreError(
+      "PROTECTION_LOCKED",
+      "An encrypted PDF keeps its own password and permissions; export it without `protection`",
+    );
+  return kept;
+}
+
+function sameProtection(a: PdfProtection, b: PdfProtection): boolean {
+  const keys = Object.keys(b.permissions) as (keyof PdfProtection["permissions"])[];
+  return (
+    a.userPassword === b.userPassword &&
+    a.ownerPassword === b.ownerPassword &&
+    Object.keys(a.permissions).length === keys.length &&
+    keys.every((key) => a.permissions[key] === b.permissions[key])
+  );
 }
 
 /**

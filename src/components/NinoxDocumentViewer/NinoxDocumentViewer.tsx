@@ -378,7 +378,10 @@ export interface NinoxDocumentViewerHandle {
   importXfdf(xfdf: string): void;
   /** Current annotations and field values as XFDF in the format the host stores. */
   exportXfdf(): string;
-  /** Builds a PDF of the current document. */
+  /**
+   * Builds a PDF of the current document. An encrypted PDF keeps its own protection; a different
+   * `protection` for it is rejected (`CoreError` `PROTECTION_LOCKED`), as the export dialog refuses it.
+   */
   exportPdf(options?: Partial<PdfExportOptions>): Promise<Uint8Array>;
   /**
    * Whether the document differs from the one the `file` prop opened (with its `xfdf` imported).

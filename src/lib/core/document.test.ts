@@ -13,6 +13,7 @@ import { buildLayeredPdf } from "../../../tests/fixtures/layeredPdf";
 import { buildSignedPdf } from "../../../tests/fixtures/signedPdf";
 import { HOST_SAMPLE_XFDF } from "../../../tests/fixtures/xfdf/hostSample";
 import { buildAnnotatedPdf, buildFormPdf } from "../../../tests/fixtures/xfdf/syntheticPdf";
+import { sourceProtection } from "../export/protect";
 import { ImageDecodeError } from "../image/decodeError";
 import { PdfPasswordError } from "../pdf/errors";
 import { ThumbnailTooLargeError } from "../thumbnail/errors";
@@ -194,6 +195,34 @@ describe("openDocument", () => {
         annotations,
       ).toEqual(annotations === "embed" ? [stamp.id] : []);
     }
+  }, 60_000);
+
+  // R10-02: an agent is never told it set a protection it did not get.
+  it("refuses a different protection for an encrypted PDF (PROTECTION_LOCKED)", async () => {
+    const password = "fixture-only-password";
+    const { bytes } = await buildFormPdf(password);
+    const doc = await open(bytes, { password });
+    const kept = sourceProtection(doc.firstSource);
+    for (const protection of [
+      { ...kept, userPassword: "another-fixture-password" },
+      { ...kept, ownerPassword: "owner-fixture-password" },
+      { ...kept, permissions: { ...kept.permissions, copying: !kept.permissions.copying } },
+    ]) {
+      await expect(exportPdf(doc, doc.model, { protection })).rejects.toMatchObject({
+        code: "PROTECTION_LOCKED",
+      });
+    }
+    // The same protection, or none, exports as before.
+    for (const protection of [kept, null, undefined]) {
+      const out = await exportPdf(doc, doc.model, { protection });
+      await expect(PDFDocument.load(out.bytes, { password })).resolves.toBeDefined();
+    }
+    // Unencrypted documents take any protection.
+    const plain = await open(await buildSourcePdf());
+    const protectedOut = await exportPdf(plain, plain.model, {
+      protection: { ...kept, userPassword: "another-fixture-password" },
+    });
+    await expect(openDocument(protectedOut.bytes)).rejects.toBeInstanceOf(PdfPasswordError);
   }, 60_000);
 
   it("reads the outline, attachments and layers", async () => {
