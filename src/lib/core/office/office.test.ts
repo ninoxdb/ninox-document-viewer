@@ -158,7 +158,7 @@ describe("openDocument with Office files", () => {
     expect(summary.text).toContain("D4\t37.6%\t=C4/$C$9\n");
     expect(summary.text).toContain("A11\tAll figures are fictional. They only show");
     // The hidden "Archive" sheet is not shown in the viewer and not read here.
-    expect(await doc.search("Archived note")).toEqual([]);
+    expect(await doc.search("Archived note")).toHaveLength(0);
     const hits = await doc.search("old mill trail");
     expect(hits[0]).toMatchObject({ pageIndex: 1, cell: "B3", pageId: "sheet-2" });
     expect((await doc.search("$C$9"))[0].cell).toBe("D4");
@@ -222,7 +222,8 @@ describe("openDocument with Office files", () => {
       ),
     ).rejects.toMatchObject(readOnly);
     await expect(doc.textQuads()).rejects.toMatchObject(readOnly);
-    expect((await signatures(doc, model)).signed).toBe(false);
+    // A foreign model too: the core cannot read Office signatures, so it says nothing about them.
+    await expect(signatures(doc, model)).rejects.toMatchObject(readOnly);
     await expect(
       openDocument(sample("newsletter.docx"), { xfdf: "<xfdf/>" }),
     ).rejects.toMatchObject(readOnly);
@@ -343,7 +344,7 @@ describe("DOCX details", () => {
   it("reads an empty body", async () => {
     const doc = await office(zip({ "word/document.xml": `<w:document ${W}/>` }));
     expect(doc.sections).toEqual([]);
-    expect(await doc.search("x")).toEqual([]);
+    expect(await doc.search("x")).toHaveLength(0);
   });
 });
 
@@ -488,6 +489,120 @@ describe("XLSX details", () => {
     expect(shiftFormula('"say ""A1"""&A1', 1, 0)).toBe('"say ""A1"""&A2');
     expect(shiftFormula("'it''s'!A1+T[x", 1, 0)).toBe("'it''s'!A2+T[x");
     expect(shiftFormula("A1:$:1", 1, 0)).toBe("A2:$:2");
+  });
+});
+
+function xlsx(...sheets: string[]): Uint8Array {
+  const files: Record<string, string> = {
+    "xl/workbook.xml": `<workbook ${X}><sheets>${sheets
+      .map((_, i) => `<sheet name="S${i + 1}" r:id="w${i + 1}"/>`)
+      .join("")}</sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": rels(
+      sheets.map((_, i): [string, string, string] => [`w${i + 1}`, "worksheet", `s${i + 1}.xml`]),
+    ),
+  };
+  sheets.forEach((rows, i) => {
+    files[`xl/s${i + 1}.xml`] = `<worksheet ${X}><sheetData>${rows}</sheetData></worksheet>`;
+  });
+  return zip(files);
+}
+
+/** `count` rows with one text cell "hit" each in column A. */
+const textRows = (count: number) =>
+  Array.from(
+    { length: count },
+    (_, i) => `<row r="${i + 1}"><c r="A${i + 1}" t="inlineStr"><is><t>hit</t></is></c></row>`,
+  ).join("");
+
+describe("parity and scale (review round 1)", () => {
+  it("searches 100 000 hits in linear time with the right cells, and caps the hits", async () => {
+    const doc = await office(xlsx(textRows(100_000)));
+    const started = performance.now();
+    const all = await doc.search("hit", {
+      caseSensitive: false,
+      wholeWord: false,
+      maxMatches: 200_000,
+    });
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(all).toHaveLength(100_000);
+    expect(all.truncated).toBe(false);
+    expect([all[0].cell, all[54_321].cell, all[99_999].cell]).toEqual(["A1", "A54322", "A100000"]);
+    const capped = await doc.search("hit");
+    expect(capped).toHaveLength(10_000);
+    expect(capped.truncated).toBe(true);
+    expect(capped[9_999].cell).toBe("A10000");
+    const few = await doc.search("hit", { caseSensitive: false, wholeWord: false, maxMatches: 2 });
+    expect([few.length, few.truncated]).toEqual([2, true]);
+  }, 60_000);
+
+  it("refuses more cells than maxCells across visible sheets before reading them", async () => {
+    expect(DEFAULT_OFFICE_LIMITS.maxCells).toBe(500_000);
+    const rows = textRows(600);
+    const maxCells = { officeLimits: { maxCells: 1200 } };
+    expect((await office(xlsx(rows, rows), maxCells)).sections).toHaveLength(2);
+    await expect(openDocument(xlsx(rows, rows, "<row><c/></row>"), maxCells)).rejects.toMatchObject(
+      { code: "LIMIT_EXCEEDED" },
+    );
+    // 1.8 million cells: refused by counting, without building them.
+    const huge = xlsx(`<row>${"<c/>".repeat(1_800_000)}</row>`);
+    const started = performance.now();
+    await expect(openDocument(huge)).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" });
+    expect(performance.now() - started).toBeLessThan(3000);
+  }, 60_000);
+
+  it("keeps one line per cell when a formula has line breaks", async () => {
+    const doc = await office(
+      xlsx(`<row r="2"><c r="C2"><f>IF(A2&gt;1,&#10;"big",&#13;&#10;"small")</f><v>0</v></c></row>
+        <row r="3"><c r="C3" t="inlineStr"><is><t>needle</t></is></c></row>
+        <row r="5"><c r="D5" t="inlineStr"><is><t>needle</t></is></c></row>`),
+    );
+    expect(doc.sections[0].cells[0].formula).toBe('IF(A2>1,\n"big",\r\n"small")');
+    expect((await doc.search("needle")).map((m) => m.cell)).toEqual(["C3", "D5"]);
+    expect((await doc.search("big")).map((m) => m.cell)).toEqual(["C2"]);
+  });
+
+  it("reads rows outside comments and CDATA, and reports an unclosed row", async () => {
+    const doc = await office(
+      xlsx(`<!-- <row><c><v>1</v></c></row> --><![CDATA[<row>]]><row><c><v>2</v></c></row><row/>`),
+    );
+    expect(doc.sections[0].text).toBe("A1\t2");
+    await expect(openDocument(xlsx("<row><c><v>1</v></c>"))).rejects.toMatchObject({
+      code: "DAMAGED_FILE",
+    });
+  });
+
+  it("leaves out hidden DOCX runs, as the viewer", async () => {
+    const hidden = `<w:p><w:r><w:t xml:space="preserve">Visible </w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>SECRET</w:t></w:r><w:r><w:rPr><w:vanish w:val="0"/></w:rPr><w:t>shown</w:t></w:r></w:p>`;
+    const doc = await office(docx(hidden));
+    expect(doc.sections[0].text).toBe("Visible shown");
+    expect(await doc.search("secret")).toHaveLength(0);
+  });
+
+  it("leaves out hidden PPTX shapes and merged-away table cells, as the viewer", async () => {
+    const hiddenShape = sp("HIDDENSHAPE").replace('name="Shape"', 'name="Shape" hidden="1"');
+    const hiddenGroup = `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="3" name="G" hidden="true"/></p:nvGrpSpPr>${sp("INGROUP")}</p:grpSp>`;
+    const cell = (text: string, attrs = "") =>
+      `<a:tc${attrs}><a:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></a:txBody></a:tc>`;
+    const table = `<p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tr>${cell("a", ' gridSpan="2"')}${cell("GHOSTMERGED", ' hMerge="true"')}${cell("b")}</a:tr><a:tr>${cell("c")}${cell("GHOSTV", ' vMerge="true"')}${cell("d", ' hMerge="false"')}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+    const bytes = zip({
+      "ppt/presentation.xml": `<p:presentation ${P}><p:sldIdLst><p:sldId r:id="s1"/></p:sldIdLst></p:presentation>`,
+      "ppt/_rels/presentation.xml.rels": rels([["s1", "slide", "slides/slide1.xml"]]),
+      "ppt/slides/slide1.xml": `<p:sld ${P}><p:cSld><p:spTree>${sp("Shown")}${hiddenShape}${hiddenGroup}${table}</p:spTree></p:cSld></p:sld>`,
+    });
+    const doc = await office(bytes);
+    expect(doc.sections[0].text).toBe("Shown\na\tb\nc\td");
+  });
+
+  it("keeps the default when a limit is undefined or not a number", async () => {
+    const files: Record<string, string> = {};
+    for (let i = 0; i < 4001; i++) files[`word/x${i}.xml`] = "<x/>";
+    const many = docx(p("Hello"), files);
+    for (const maxEntries of [undefined, Number.NaN, -1, "9999" as unknown as number]) {
+      await expect(openDocument(many, { officeLimits: { maxEntries } })).rejects.toMatchObject({
+        code: "LIMIT_EXCEEDED",
+      });
+    }
+    expect((await office(many, { officeLimits: { maxEntries: 5000 } })).format).toBe("docx");
   });
 });
 

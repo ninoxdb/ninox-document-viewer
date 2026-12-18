@@ -22,6 +22,11 @@ export interface OfficeLimits {
   maxCompressionRatio: number;
   /** Deepest XML element nesting. Default 256. */
   maxXmlDepth: number;
+  /**
+   * Most cells in the visible sheets of a workbook, together. Default 500 000, as the viewer's
+   * spreadsheet limit.
+   */
+  maxCells: number;
 }
 
 /** Defaults of {@link OfficeLimits}. */
@@ -32,6 +37,7 @@ export const DEFAULT_OFFICE_LIMITS: Readonly<OfficeLimits> = Object.freeze({
   maxTotalBytes: 384 * 1024 * 1024,
   maxCompressionRatio: 200,
   maxXmlDepth: 256,
+  maxCells: 500_000,
 });
 
 /** Entries up to this size are not checked for their compression ratio. */

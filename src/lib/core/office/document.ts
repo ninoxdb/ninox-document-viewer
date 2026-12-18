@@ -254,7 +254,7 @@ export function openOffice(
       ? readDocx(parts)
       : format === "pptx"
         ? readPptx(parts)
-        : readXlsx(parts, locale);
+        : readXlsx(parts, locale, limits.maxCells);
   return new OfficeDocument(format, options.name ?? "document", content);
 }
 

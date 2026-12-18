@@ -26,7 +26,28 @@ export class OfficeParts {
    */
   xml(path: string): XmlElement | null {
     const text = this.pkg.text(path);
-    if (text === null) return null;
+    return text === null ? null : this.parse(path, text);
+  }
+
+  /**
+   * A part's text, unparsed.
+   *
+   * @param path - Part path without leading slash.
+   * @returns The text, or null when the part is missing.
+   */
+  text(path: string): string | null {
+    return this.pkg.text(path);
+  }
+
+  /**
+   * Parses XML text of a part (or a piece of it) with the depth limit.
+   *
+   * @param path - Part path, for the error message.
+   * @param text - XML text.
+   * @returns The root element.
+   * @throws {CoreError} As {@link xml}.
+   */
+  parse(path: string, text: string): XmlElement {
     try {
       return parseXml(text, { maxDepth: this.maxDepth });
     } catch (error) {

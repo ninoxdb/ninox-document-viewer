@@ -6,8 +6,10 @@ import {
   createNumberFormatter,
   type FormatLocale,
 } from "../../xlsx/numberFormat";
+import { CoreError } from "../errors";
 import { buildOutline } from "./outline";
 import { child, children, decodeEscapes, type OfficeParts } from "./parts";
+import { countElements, elementSlices } from "./scan";
 import type { OfficeCell, OfficeContent, OfficeSection } from "./types";
 
 /** Column letters of a zero-based column index, e.g. 27 → `AB`. */
@@ -177,7 +179,11 @@ function styleFormats(styles: XmlElement | null, locale: FormatLocale): string[]
  * @returns One section per visible worksheet, in tab order, and the outline.
  * @throws {CoreError} `DAMAGED_FILE`, `LIMIT_EXCEEDED`.
  */
-export function readXlsx(parts: OfficeParts, locale: FormatLocale): OfficeContent {
+export function readXlsx(
+  parts: OfficeParts,
+  locale: FormatLocale,
+  maxCells: number,
+): OfficeContent {
   const workbookPath = "xl/workbook.xml";
   const workbook = parts.required(workbookPath);
   const relationships = parts.relationships(workbookPath);
@@ -203,12 +209,23 @@ export function readXlsx(parts: OfficeParts, locale: FormatLocale): OfficeConten
     sheets.push({ name: sheet.getAttribute("name") ?? "", path: target.path });
   }
 
+  let cellCount = 0;
   const sections: OfficeSection[] = sheets.map((sheet, index) => {
-    const root = parts.xml(sheet.path);
+    const xml = parts.text(sheet.path) ?? "";
+    // Count the cells of all visible sheets before anything is built from them, then parse one row
+    // at a time: memory follows the cells read, not the size of the sheet's XML.
+    cellCount += countElements(xml, "c", maxCells - cellCount);
+    if (cellCount > maxCells) {
+      throw new CoreError(
+        "LIMIT_EXCEEDED",
+        `The workbook has more than ${maxCells} cells; the viewer shows at most that many`,
+      );
+    }
     const cells: OfficeCell[] = [];
     const shared = new Map<string, SharedFormula>();
     let rowIndex = -1;
-    for (const row of children(child(root, "sheetData"), "row")) {
+    for (const rowXml of elementSlices(xml, "row")) {
+      const row = parts.parse(sheet.path, rowXml);
       const r = Number(row.getAttribute("r"));
       rowIndex = Number.isInteger(r) && r > 0 ? r - 1 : rowIndex + 1;
       if (rowIndex > MAX_ROW) break;
@@ -244,11 +261,13 @@ export function readXlsx(parts: OfficeParts, locale: FormatLocale): OfficeConten
       }
     }
     cells.sort((a, b) => a.row - b.row || a.col - b.col);
-    // One line per cell: line breaks inside a cell become spaces, so a line is always one cell.
+    // One line per cell: line breaks in the shown text and the formula become spaces, so a line is
+    // always one cell (`cells[i].formula` keeps them).
     const text = cells
       .map((c) => {
         const shown = c.text.replace(/[\r\n]+/g, " ");
-        return `${c.address}\t${shown}${c.formula === null ? "" : `\t=${c.formula}`}`;
+        const formula = c.formula === null ? "" : `\t=${c.formula.replace(/[\r\n]+/g, " ")}`;
+        return `${c.address}\t${shown}${formula}`;
       })
       .join("\n");
     return {
