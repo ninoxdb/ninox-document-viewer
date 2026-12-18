@@ -306,12 +306,15 @@ await doc.close();
   `notesStart`). XLSX: per visible sheet, one line per non-empty cell (`A1`, shown value, `=formula`) and `cells` with
   address, value (shared strings resolved, cached formula results), the text the viewer shows (`locale`, default
   `en-US`) and the formula. `pageText(i)` returns a section's text, `search` matches carry `section`, `cell` and
-  `inNotes`, and `outline` lists DOCX headings, slide titles or sheet names. There is no model: `model`, `mutations`,
-  XFDF, exports and rendering throw `CoreError` `READ_ONLY`. Office files are read without a DOM and without new
-  dependencies; `officeLimits` caps the file size (50 MiB), ZIP entries (4000), uncompressed sizes (128 MiB per entry,
-  384 MiB together), the compression ratio (200) and XML nesting (256), with `LIMIT_EXCEEDED`; a broken file gives
-  `DAMAGED_FILE`, an encrypted or legacy one `UNSUPPORTED_FILE`. Charts, images and their alternative text, list
-  numbers and bullets are not part of the text.
+  `inNotes` (at most `maxMatches`, default 10 000; the result's `truncated` says when there were more), and `outline`
+  lists DOCX headings, slide titles or sheet names. There is no model: `model`, `mutations`, XFDF, exports, rendering
+  and `signatures` throw `CoreError` `READ_ONLY`. Office files are read without a DOM and without new dependencies;
+  `officeLimits` caps the file size (50 MiB), ZIP entries (4000), uncompressed sizes (128 MiB per entry, 384 MiB
+  together), the cells of all visible sheets (500 000), the compression ratio (200) and XML nesting (256), with
+  `LIMIT_EXCEEDED`; an unset limit keeps its default. A broken file gives `DAMAGED_FILE`, an encrypted or legacy one
+  `UNSUPPORTED_FILE`. Text the viewer hides is left out too: hidden DOCX runs (`w:vanish`), hidden PPTX shapes and
+  merged-away table cells, hidden sheets. Charts, images and their alternative text, list numbers and bullets are not
+  part of the text.
 
   ```ts
   const doc = await openDocument(bytes, { name: "budget.xlsx", locale: "de-DE" });
