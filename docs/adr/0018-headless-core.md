@@ -16,7 +16,8 @@ provide the document logic.
 
 - A new entry `@ninox/ninox-document-viewer/core` (`src/core.ts`), an ES module for Node.js without React or DOM, built
   like `./thumbnail` (`vite build --mode node`, shared chunks in `dist/lib/node`, dependencies stay imports).
-- **Scope: PDF and images.** `openDocument` (model, page text, search with text quads, outline, attachments, layers,
+- **Scope: PDF and images.** `openDocument` (model, page text, search with text quads (`{ matches, truncated }`, capped by `maxMatches`, default 10,000, so an
+  unbounded PDF search cannot tie up a server and an agent sees in the JSON that results are missing), outline, attachments, layers,
   signature fields, password handling, stored XFDF), `applyXfdf`/`toXfdf`, `exportPdf` (the host save by default; also
   flatten, burn stamps, exclude, page selection, PDF versions, PDF/A, protection; an encrypted PDF keeps its own
   protection, decided in one place, `savedProtection`, for the core, the export dialog and the handle; a different

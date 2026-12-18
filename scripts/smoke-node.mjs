@@ -23,8 +23,12 @@ assert.equal(thumbnail?.mimeType, "image/jpeg");
 const core = await import(`${name}/core`);
 const doc = await core.openDocument(sample, { name: "text.pdf" });
 try {
-  const [hit] = await doc.search("handbook");
+  const {
+    matches: [hit],
+    truncated,
+  } = await doc.search("handbook");
   assert.ok(hit, "search finds text");
+  assert.equal(truncated, false, "search reports whether it was capped");
   const pageId = doc.model.pages[hit.pageIndex].id;
   const who = { author: "Smoke test", authorId: "smoke" };
   let model = core.mutations.addAnnotations(doc.model, [

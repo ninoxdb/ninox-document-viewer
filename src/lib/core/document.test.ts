@@ -25,6 +25,7 @@ import {
   attachFile,
   canEmbedAnnotations,
   CoreDocument,
+  DEFAULT_MAX_MATCHES,
   exportImage,
   exportPdf,
   insertFile,
@@ -70,7 +71,8 @@ describe("openDocument", () => {
     expect((await doc.pageText(1)).text).toContain("Page 2");
     // Cached.
     expect(doc.pageText(1)).toBe(doc.pageText(doc.model.pages[1]));
-    const matches = await doc.search("page 2");
+    const { matches, truncated } = await doc.search("page 2");
+    expect(truncated).toBe(false);
     expect(matches).toHaveLength(1);
     expect(matches[0]).toMatchObject({ pageIndex: 1, pageId: doc.model.pages[1].id });
     expect(matches[0].excerpt.hit).toBe("Page 2");
@@ -79,7 +81,9 @@ describe("openDocument", () => {
     expect(x1).toBeCloseTo(72, 0);
     expect(x2).toBeGreaterThan(x1);
     expect(y1).toBeGreaterThan(841.89 - 72);
-    expect(await doc.search("Page", { caseSensitive: true, wholeWord: true })).toHaveLength(2);
+    expect(
+      (await doc.search("Page", { caseSensitive: true, wholeWord: true })).matches,
+    ).toHaveLength(2);
     expect(await doc.textQuads(0, 0, 4)).toHaveLength(8);
     expect(await doc.textQuads(0, 100, 200)).toEqual([]);
     await expect(doc.pageText(5)).rejects.toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
@@ -87,11 +91,48 @@ describe("openDocument", () => {
     expect(doc.xfdf).toBeNull();
   });
 
+  it("caps search results at maxMatches and says so (truncated)", async () => {
+    const doc = await open(await buildSourcePdf({ embeddedText: true }));
+    const all = await doc.search("page");
+    expect(all).toMatchObject({ truncated: false });
+    expect(all.matches).toHaveLength(2);
+    // Exactly at the cap: everything, not truncated.
+    expect(await doc.search("page", { maxMatches: 2 })).toMatchObject({ truncated: false });
+    const capped = await doc.search("page", { maxMatches: 1 });
+    expect(capped.truncated).toBe(true);
+    expect(capped.matches).toEqual([all.matches[0]]);
+    // Plain data, so an agent gets the flag over JSON.
+    expect(JSON.parse(JSON.stringify(capped))).toEqual(capped);
+    expect(await doc.search("absent term")).toEqual({ matches: [], truncated: false });
+    for (const maxMatches of [0, -1, 1.5, Number.NaN])
+      await expect(doc.search("page", { maxMatches })).rejects.toThrow(RangeError);
+    expect(DEFAULT_MAX_MATCHES).toBe(10_000);
+  });
+
+  it("searches an image document with the same result shape (no text, no OCR)", async () => {
+    const doc = await open(TINY_PNG, { name: "scan.png" });
+    expect(await doc.search("page")).toEqual({ matches: [], truncated: false });
+  });
+
+  it("measures character boundaries on first use and keeps an assigned value", async () => {
+    const doc = await open(await buildSourcePdf({ embeddedText: true }));
+    const item = (await doc.pageText(0)).items.find((i) => i.length > 1)!;
+    const measured = item.offsets!;
+    expect(measured).toHaveLength(item.length + 1);
+    expect(item.offsets).toBe(measured);
+    const even = measured.map((_, i) => i / item.length);
+    item.offsets = even;
+    expect(item.offsets).toBe(even);
+  });
+
   // Parity T3-02: boxes as the viewer's pdf.js text layer lays the text out, in the system font
   // behind the generic family. The e2e spec core-search-parity compares them with Chromium.
   it("places search quads as the viewer's text layer does (T3-02)", async () => {
     const doc = await open(new Uint8Array(readFileSync("samples/documents/text.pdf")));
-    const hits = await doc.search("Handbook", { caseSensitive: true, wholeWord: true });
+    const { matches: hits } = await doc.search("Handbook", {
+      caseSensitive: true,
+      wholeWord: true,
+    });
     // The title: one text item, 28 pt, baseline y = 566, starting at x = 64.
     const hit = hits.find((h) => h.quadPoints[1] > 566 + 14)!;
     const page = await doc.pageText(hit.pageIndex);
@@ -407,7 +448,9 @@ describe("annotating and exporting", () => {
     const doc = await open(await buildSourcePdf({ embeddedText: true }), { name: "a.pdf" });
     const pageId = doc.model.pages[0].id;
     const at = { x: 100, y: 500 };
-    const [hit] = await doc.search("Page 1");
+    const {
+      matches: [hit],
+    } = await doc.search("Page 1");
     const annotations = [
       create.textMarkup({
         ...author,

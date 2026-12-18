@@ -76,6 +76,23 @@ export interface XfdfApplied {
   exact: boolean;
 }
 
+/** Default cap of {@link CoreDocument.search}: enough for any review, bounded for a server. */
+export const DEFAULT_MAX_MATCHES = 10_000;
+
+/** Options of {@link CoreDocument.search}. */
+export interface CoreSearchOptions extends Partial<SearchOptions> {
+  /** Stop after this many matches (a positive integer); default {@link DEFAULT_MAX_MATCHES}. */
+  maxMatches?: number;
+}
+
+/** Result of {@link CoreDocument.search}; plain data, so it can be sent as JSON as is. */
+export interface CoreSearchResult {
+  /** The first `maxMatches` matches in page order. */
+  matches: CoreSearchMatch[];
+  /** The document has more matches than `maxMatches`; narrow the term or raise the cap. */
+  truncated: boolean;
+}
+
 /** A search hit with its context and position. */
 export interface CoreSearchMatch extends SearchMatch {
   /** Id of the page in the model searched. */
@@ -235,29 +252,40 @@ export class CoreDocument {
   }
 
   /**
-   * Searches the text of every page, like the viewer's search.
+   * Searches the text of every page, like the viewer's search. Works the same for every kind; image
+   * and blank pages have no text (no OCR).
    *
    * @param term - Search term; whitespace matches any run of whitespace.
-   * @param options - Case and whole-word matching; default neither.
+   * @param options - Case and whole-word matching (default neither) and `maxMatches` (default
+   *   {@link DEFAULT_MAX_MATCHES}).
    * @param model - The state whose pages are searched; default the opened model.
-   * @returns Matches in page order, with excerpt and quads.
+   * @returns The first `maxMatches` matches in page order, with excerpt and quads; `truncated` when
+   *   the document has more.
+   * @throws {RangeError} When `maxMatches` is not a positive integer.
    */
   async search(
     term: string,
-    options: SearchOptions = { caseSensitive: false, wholeWord: false },
+    options: CoreSearchOptions = {},
     model: DocumentModel = this.model,
-  ): Promise<CoreSearchMatch[]> {
+  ): Promise<CoreSearchResult> {
+    const { caseSensitive = false, wholeWord = false, maxMatches = DEFAULT_MAX_MATCHES } = options;
+    if (!Number.isInteger(maxMatches) || maxMatches < 1)
+      throw new RangeError(`maxMatches must be a positive integer, got ${maxMatches}`);
     const texts = await Promise.all(model.pages.map((p) => this.pageText(p)));
-    return findMatches(
+    const found = findMatches(
       texts.map((t) => t.text),
       term,
-      options,
-    ).map((m) => ({
+      { caseSensitive, wholeWord },
+      maxMatches + 1,
+    );
+    const truncated = found.length > maxMatches;
+    const matches = found.slice(0, maxMatches).map((m) => ({
       ...m,
       pageId: model.pages[m.pageIndex].id,
       excerpt: excerpt(texts[m.pageIndex].text, m),
       quadPoints: quadsForRange(texts[m.pageIndex], m.start, m.end),
     }));
+    return { matches, truncated };
   }
 
   /**

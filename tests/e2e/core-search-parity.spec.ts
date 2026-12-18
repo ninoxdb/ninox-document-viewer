@@ -32,7 +32,7 @@ for (const zoom of [1, 1.5]) {
     await viewer.openDocument(files.text, 3);
     const core = await openDocument(new Uint8Array(readFileSync(files.text)));
     const pageSize = { width: core.model.pages[0].width, height: core.model.pages[0].height };
-    const expected = (await core.search("synthetic report"))
+    const expected = (await core.search("synthetic report")).matches
       .filter((m) => m.pageIndex === 0)
       .flatMap((m) => quadBoxes(m.quadPoints));
     await core.close();

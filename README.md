@@ -235,7 +235,8 @@ import {
 
 const doc = await openDocument(bytes, { name: "contract.pdf", password, xfdf: storedXfdf });
 const text = (await doc.pageText(0)).text;
-const [hit] = await doc.search("termination", { caseSensitive: false, wholeWord: true });
+const { matches, truncated } = await doc.search("termination", { wholeWord: true }); // at most maxMatches (10,000)
+const [hit] = matches;
 const who = { author: "Review agent", authorId: "agent-42" }; // required for annotations and replies
 
 let model = mutations.addAnnotations(doc.model, [
@@ -263,7 +264,10 @@ await doc.close();
 
 - `openDocument` reads the kind from the content: PDF or image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF; not HEIC). It
   returns the model, `outline`, `attachments` (with bytes), `layers`, `signatureFields` and `warnings`; `pageText`,
-  `search` (with `quadPoints` for text markup) and `textQuads` read the text. The quads are the viewer's search and
+  `search` and `textQuads` read the text. `search` returns `{ matches, truncated }` for every kind (image and blank
+  pages have no text): at most `maxMatches` matches (default 10,000, `DEFAULT_MAX_MATCHES`), each with `excerpt` and
+  `quadPoints` for text markup, and `truncated: true` when the document has more, so a broad term in a large PDF
+  cannot tie up a server and an agent reading the JSON sees that the list is incomplete. The quads are the viewer's search and
   selection boxes: the core lays the text out as the viewer's pdf.js text layer does, in the fonts that the process
   running the core resolves `sans-serif`, `serif` and `monospace` to, measured with `@napi-rs/canvas`. Box positions
   therefore depend on the fonts installed there. The viewer uses the user's browser fonts for the same families:
