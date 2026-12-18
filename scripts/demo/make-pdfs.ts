@@ -681,6 +681,12 @@ async function buildForm(): Promise<Uint8Array> {
     color: INK,
   });
   form.updateFieldAppearances(fonts.regular);
+  // pdf-lib writes the size it computed for the empty field into /DA (20 and 53 pt here); keep
+  // the fields auto-sized so filled text is fitted to the box.
+  for (const field of form.getFields()) {
+    const da = field.acroField.getDefaultAppearance();
+    if (da) field.acroField.setDefaultAppearance(da.replace(/[\d.]+(\s+Tf)/, "0$1"));
+  }
   return doc.save({ useObjectStreams: false });
 }
 

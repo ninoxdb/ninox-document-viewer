@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Headless core: a Node.js entry `@ninox/ninox-document-viewer/core` for PDF and images, without React or a DOM, so hosts can build server-side tools (for example for AI agents) on the viewer's document logic. `openDocument` (model, page text, search with text quads, outline, attachments, layers, signature fields, passwords, stored XFDF), `applyXfdf` and `toXfdf`, `exportPdf` (the host save of `exportAnnotatedPdf()` by default; flatten, burn stamps, exclude, pages, PDF versions, PDF/A, protection), `exportImage`, `canEmbedAnnotations`, `renderPage` (any page as JPEG or PNG with annotations drawn), `insertFile`, `attachFile`, `signatures` (whether a document is signed: digital fields, not verified, and handwritten signatures with parsed signing line and image), `mutations`, `create` factories (author and author id required; no factory for handwritten signatures; the core's mutations refuse to add or change a signature or signing line) and `diff`. Errors are typed (`CoreError`), warnings are returned. See ADR 0018.
+- Headless core: a Node.js entry `@ninox/ninox-document-viewer/core` for PDF and images, without React or a DOM, so hosts can build server-side tools (for example for AI agents) on the viewer's document logic. `openDocument` (model, page text, search with text quads returning `{ matches, truncated }` capped by `maxMatches`, default 10,000, outline, attachments, layers, signature fields, passwords, stored XFDF), `applyXfdf` and `toXfdf`, `exportPdf` (the host save of `exportAnnotatedPdf()` by default; flatten, burn stamps, exclude, pages, PDF versions, PDF/A, protection), `exportImage`, `canEmbedAnnotations`, `renderPage` (any page as JPEG or PNG with annotations drawn), `insertFile`, `attachFile`, `signatures` (whether a document is signed: digital fields, not verified, and handwritten signatures with parsed signing line and image), `mutations`, `create` factories (author and author id required; no factory for handwritten signatures; the core's mutations refuse to add or change a signature or signing line) and `diff`. Errors are typed (`CoreError`), warnings are returned. See ADR 0018.
 - Headless core reads Office files: `openDocument` detects DOCX, PPTX and XLSX by content and returns a read-only `OfficeDocument` (`kind` `office`) with the text a user sees in the viewer, in sections and in reading order: DOCX per page (explicit and Word-rendered breaks; per paragraph or table without breaks) with headers, footers, footnotes and endnotes; PPTX per slide with title, shape and table text and speaker notes; XLSX per visible sheet with every cell's A1 address, value, the text the viewer shows (number formats, `locale` option) and formula. `search` returns the section, an excerpt, the cell and whether a hit is in the speaker notes; `outline` lists DOCX headings, slide titles and sheet names. Mutations, XFDF and exports throw `CoreError` `READ_ONLY`. `signatures` refuses Office documents with `READ_ONLY` too. Text the viewer hides (hidden DOCX runs, hidden PPTX shapes and merged-away table cells, hidden sheets) is left out. Search returns at most `maxMatches` hits (default 10 000, `truncated` when there were more). Limits on file size, entries, uncompressed size, cells (500 000, as the viewer), compression ratio and XML depth (`officeLimits`; an unset limit keeps its default) throw `LIMIT_EXCEEDED`, broken files `DAMAGED_FILE`. No new dependency (#76).
 - `nodeFontProvider` for `buildPdf` in Node.js, using the bundled Noto fonts.
 - `npm run test:smoke` imports the built `.`, `./thumbnail` and `./core` entries in plain Node.js; CI runs it after the build.
@@ -20,7 +20,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The handle's `exportPdf()` of an encrypted PDF wrote a file that did not open with its password; it now keeps the source's protection, as the export dialog does, and rejects a different `protection` with `CoreError` `PROTECTION_LOCKED` instead of ignoring it.
+
+## [0.3.1] - 2026-12-18
+
+### Fixed
+
+- After a host save (`onSave`, `onSaveText`) the Versions tab reloads its list, so a version created by the save shows without reopening the tab.
 - The author and date line of a text stamp no longer runs past the stamp's border. Stamps with short labels (DRAFT, PAID, COPY) are created wide enough for it, and on screen the line shrinks to the box width as it already did in the exported PDF.
+- In dark mode, PDF form check boxes, radio buttons, list boxes and multiline text fields are drawn in light style on the page instead of dark grey, and their scrollbars stay light.
 
 ## [0.3.0] - 2026-12-11
 

@@ -261,6 +261,31 @@ describe("export of a protected PDF (PR4)", { timeout: 30000 }, () => {
     expect(flags).not.toContain(BIT.PRINT_HIGH);
   });
 
+  // Parity T3-01: the handle writes what the export dialog writes, a file that opens.
+  it("handle.exportPdf keeps the source's protection, as the dialog does", async () => {
+    const source = await protectedPdf({ printing: "none", copying: false });
+    const viewer = await open(source);
+
+    const dialogFlags = await permissionsOf(await exportPdf(viewer));
+    const handleOut = await viewer.handle.exportPdf();
+    const flattened = await viewer.handle.exportPdf({ annotations: "flatten" });
+
+    for (const out of [handleOut, flattened]) {
+      expect(await permissionsOf(out)).toEqual(dialogFlags);
+      expect((await PDFDocument.load(out, { password: "" })).getPageCount()).toBe(1);
+    }
+    // R10-02: a different protection is refused, not silently replaced.
+    await expect(
+      viewer.handle.exportPdf({
+        protection: {
+          userPassword: "new-fixture-password",
+          ownerPassword: "",
+          permissions: ALLOW_ALL,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "PROTECTION_LOCKED" });
+  });
+
   it("exports an unprotected PDF unprotected (guard)", async () => {
     const viewer = await open(await makePdf());
 

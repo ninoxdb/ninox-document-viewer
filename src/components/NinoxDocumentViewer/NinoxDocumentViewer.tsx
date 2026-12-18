@@ -43,6 +43,7 @@ import { ViewerController, readFile, type InputFile } from "../../state/controll
 import { ViewerRuntime } from "../../state/runtime.browser";
 import { createViewerStore, selectDirty, selectDoc, type ViewerStore } from "../../state/store";
 import { changesStructure } from "../../state/structural";
+import { refreshVersions } from "../../state/versions";
 import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
 import { EmptyState, Toasts, type SampleDocument } from "../Chrome/EmptyState";
 import { CloseButton, MainMenu } from "../Chrome/MainMenu";
@@ -377,7 +378,10 @@ export interface NinoxDocumentViewerHandle {
   importXfdf(xfdf: string): void;
   /** Current annotations and field values as XFDF in the format the host stores. */
   exportXfdf(): string;
-  /** Builds a PDF of the current document. */
+  /**
+   * Builds a PDF of the current document. An encrypted PDF keeps its own protection; a different
+   * `protection` for it is rejected (`CoreError` `PROTECTION_LOCKED`), as the export dialog refuses it.
+   */
   exportPdf(options?: Partial<PdfExportOptions>): Promise<Uint8Array>;
   /**
    * Whether the document differs from the one the `file` prop opened (with its `xfdf` imported).
@@ -494,8 +498,8 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       onDocumentChange,
       versioning,
       onFlatten,
-      onSaveText,
-      onSave,
+      onSaveText: hostSaveText,
+      onSave: hostOnSave,
       openAction,
       documentInfo,
       signingLine,
@@ -521,6 +525,25 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       // eslint-disable-next-line react-hooks/exhaustive-deps -- only the file at mount matters
     }, []);
     const { store, runtime } = instance;
+    // The host versions on save: reload the list so an open Versions tab shows the new version.
+    const onSave = useMemo(
+      () =>
+        hostOnSave &&
+        (async () => {
+          await hostOnSave();
+          if (versioning) void refreshVersions(store, versioning);
+        }),
+      [hostOnSave, versioning, store],
+    );
+    const onSaveText = useMemo(
+      () =>
+        hostSaveText &&
+        (async (bytes: Uint8Array) => {
+          await hostSaveText(bytes);
+          if (versioning) void refreshVersions(store, versioning);
+        }),
+      [hostSaveText, versioning, store],
+    );
     const settings = useStore(store, (s) => s.settings);
     const systemDark = useStore(store, (s) => s.systemDark);
     // A fixed host language ignores the stored one (kept for the standalone viewer) and the browser's.
@@ -895,10 +918,11 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
             pageIndices: doc ? doc.pages.map((_, i) => i) : [],
             annotations: "include",
             flattenForms: false,
-            protection: null,
             title: store.getState().fileName,
             author: store.getState().settings.author,
             ...options,
+            // An encrypted PDF keeps its protection, as in the export dialog (PR4).
+            protection: controller.savedProtection(options?.protection),
           });
           return bytes;
         },

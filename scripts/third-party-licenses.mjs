@@ -2,7 +2,7 @@
 // its dependencies), so they travel with the package as Apache-2.0, MIT and OFL-1.1 require.
 // shortcut: includes dependencies that are installed but not bundled (jszip's Node build), harmless; no dedupe by text.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 
 const root = process.cwd();
 const out = join(root, "dist/lib/THIRD_PARTY_LICENSES.txt");
@@ -153,7 +153,10 @@ for (const [dir, pkg] of [...seen].sort((a, b) => a[1].name.localeCompare(b[1].n
   text += `\n${"=".repeat(78)}\n${pkg.name}@${pkg.version} (${license})\n${"=".repeat(78)}\n`;
   text += files.length
     ? files
-        .map((f) => `\n--- ${f.slice(dir.length + 1)}\n${readFileSync(f, "utf8").trim()}\n`)
+        .map(
+          (f) =>
+            `\n--- ${relative(dir, f).split(sep).join("/")}\n${readFileSync(f, "utf8").trim()}\n`,
+        )
         .join("")
     : FALLBACK_TEXT[pkg.name]
       ? `\n--- (no licence file in the package; text of the upstream licence)\n${FALLBACK_TEXT[pkg.name]}\n`

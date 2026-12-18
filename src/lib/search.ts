@@ -30,7 +30,7 @@ function fold(text: string, caseSensitive: boolean): string {
  * @param term - Search term; blank terms find nothing.
  * @param options - Case and whole-word matching.
  * @param limit - Stop after this many matches; default all.
- * @returns Matches in document order.
+ * @returns Matches in document order, at most `limit`.
  */
 export function findMatches(
   pageTexts: readonly string[],
@@ -46,11 +46,10 @@ export function findMatches(
     .join("\\s+");
   const regex = new RegExp(pattern, "gu");
   const matches: SearchMatch[] = [];
-  for (let pageIndex = 0; pageIndex < pageTexts.length && matches.length < limit; pageIndex++) {
-    const text = pageTexts[pageIndex];
+  pageTexts.forEach((text, pageIndex) => {
+    if (matches.length >= limit) return;
     const haystack = fold(text, options.caseSensitive);
     for (const m of haystack.matchAll(regex)) {
-      if (matches.length >= limit) break;
       const start = m.index;
       const end = start + m[0].length;
       if (options.wholeWord) {
@@ -59,8 +58,9 @@ export function findMatches(
         if ((before && WORD_CHAR.test(before)) || (after && WORD_CHAR.test(after))) continue;
       }
       matches.push({ pageIndex, start, end });
+      if (matches.length >= limit) return;
     }
-  }
+  });
   return matches;
 }
 

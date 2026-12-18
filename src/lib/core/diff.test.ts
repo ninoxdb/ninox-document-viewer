@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { makeModel, makePage, makeSquare, makeWidget } from "../../../tests/fixtures/factories";
 import { makeAttachment, makeBookmark, makeReply } from "../../../tests/fixtures/modelFactories";
+import { A4, blankPageAt } from "../model/blankPage";
+import { CUSTOM_STAMP_COLOR, PRESET_STAMPS, stampSubLabel } from "../stamps";
 import { diff } from "./diff";
 import * as create from "./factories";
 import * as mutations from "./mutations";
@@ -184,6 +186,59 @@ describe("factories", () => {
       height: 841.89,
       source: { kind: "blank" },
     });
+  });
+
+  // Parity T3-03: the defaults are the viewer's, from the same source (src/lib/stamps.ts,
+  // src/lib/model/blankPage.ts).
+  it("make text stamps with the stamp dialog's defaults", () => {
+    const now = "2026-12-16T09:05:00.000Z";
+    const at = { ...author, now, pageId: "p1", center: { x: 100, y: 100 } };
+    const approved = create.textStamp({ ...at, label: "GENEHMIGT" });
+    expect(approved.appearance).toEqual({
+      kind: "text",
+      label: "GENEHMIGT",
+      subLabel: stampSubLabel("Agent", new Date(now), "de-DE"),
+      color: PRESET_STAMPS.find((p) => p.key === "approved")!.color,
+    });
+    expect(approved.rect[3] - approved.rect[1]).toBe(44);
+    expect(create.textStamp({ ...at, label: "APPROVED" }).appearance).toMatchObject({
+      color: "#15803D",
+      subLabel: stampSubLabel("Agent", new Date(now), "en-US"),
+    });
+    const custom = create.textStamp({ ...at, label: "CHECKED", subLabel: null });
+    expect(custom.appearance).toEqual({
+      kind: "text",
+      label: "CHECKED",
+      color: CUSTOM_STAMP_COLOR,
+    });
+    expect(custom.rect[3] - custom.rect[1]).toBe(32);
+    expect(
+      create.textStamp({
+        ...at,
+        label: "REJECTED",
+        color: "#000000",
+        subLabel: "x",
+        locale: "fr-FR",
+      }).appearance,
+    ).toMatchObject({ color: "#000000", subLabel: "x" });
+  });
+
+  it("size a blank page like its neighbour, as the viewer does", () => {
+    const model = makeModel({
+      pages: [
+        makePage({ id: "a", width: 640, height: 400 }),
+        makePage({ id: "b", width: 300, height: 500 }),
+      ],
+    });
+    expect(create.blankPage({ model, index: 1 })).toMatchObject({ width: 640, height: 400 });
+    expect(create.blankPage({ model, index: 0 })).toMatchObject({ width: 640, height: 400 });
+    expect(create.blankPage({ model })).toMatchObject({ width: 300, height: 500 });
+    expect(create.blankPage({ model, index: 2, width: 10 })).toMatchObject({
+      width: 10,
+      height: 500,
+    });
+    expect(create.blankPage({ model: makeModel({ pages: [] }) })).toMatchObject(A4);
+    expect(blankPageAt(model.pages, 1)).toMatchObject({ width: 640, height: 400 });
   });
 
   it("export no signature factory", () => {

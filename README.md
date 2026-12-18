@@ -235,7 +235,8 @@ import {
 
 const doc = await openDocument(bytes, { name: "contract.pdf", password, xfdf: storedXfdf });
 const text = (await doc.pageText(0)).text;
-const [hit] = await doc.search("termination", { caseSensitive: false, wholeWord: true });
+const { matches, truncated } = await doc.search("termination", { wholeWord: true }); // at most maxMatches (10,000)
+const [hit] = matches;
 const who = { author: "Review agent", authorId: "agent-42" }; // required for annotations and replies
 
 let model = mutations.addAnnotations(doc.model, [
@@ -263,12 +264,29 @@ await doc.close();
 
 - `openDocument` reads the kind from the content: PDF or image (PNG, JPEG, GIF, BMP, WebP, AVIF, TIFF; not HEIC). It
   returns the model, `outline`, `attachments` (with bytes), `layers`, `signatureFields` and `warnings`; `pageText`,
-  `search` (with `quadPoints` for text markup) and `textQuads` read the text. Wrong or missing passwords throw
+  `search` and `textQuads` read the text. `search` returns `{ matches, truncated }` for every kind (image and blank
+  pages have no text): at most `maxMatches` matches (default 10,000, `DEFAULT_MAX_MATCHES`), each with `excerpt` and
+  `quadPoints` for text markup, and `truncated: true` when the document has more, so a broad term in a large PDF
+  cannot tie up a server and an agent reading the JSON sees that the list is incomplete. The quads are the viewer's search and
+  selection boxes: the core lays the text out as the viewer's pdf.js text layer does, in the fonts that the process
+  running the core resolves `sans-serif`, `serif` and `monospace` to, measured with `@napi-rs/canvas`. Box positions
+  therefore depend on the fonts installed there. The viewer uses the user's browser fonts for the same families:
+  Arial, Times New Roman and Courier New on Windows, Helvetica, Times and Courier on macOS, and usually DejaVu or
+  Liberation fonts on Linux. With the same or metric-compatible fonts (Liberation Sans, Serif and Mono match Arial,
+  Times New Roman and Courier New), the boxes are within 1 pt of what Chromium shows at 100 % zoom and above. Below
+  100 %, the browser's pixel rounding moves the viewer's own boxes further. With other fonts, positions inside a line
+  can drift by up to about 1 % of the line's width (about 4 pt on a 450 pt line); the start and end of each text item
+  stay exact. Without `@napi-rs/canvas`, or when a font reports no ascent, characters follow the PDF font's glyph
+  widths instead; an unknown family still resolves to the system's default font. Wrong or missing passwords throw
   `PdfPasswordError`.
 - `create` makes annotations (text markup, ink, line and arrow, rectangle, ellipse, polygon, polyline, text box, callout,
   insert and replace marks, note, text and image stamp, check, cross, date), replies, form fields (including signature
   fields), bookmarks and blank pages. `author` and `authorId` are required, here and in `mutations.addReply`
-  (`CoreError` `AUTHOR_REQUIRED`).
+  (`CoreError` `AUTHOR_REQUIRED`). Defaults are the viewer's, from the same code: `textStamp` gives a built-in label in
+  any UI language (`GENEHMIGT`, `APPROVED`) its colour and other labels the stamp dialog's custom colour, adds the
+  "author, date" line (date format of `locale`, default the label's language; time zone of the process; `subLabel: null`
+  leaves it out) and sizes the stamp to match; `blankPage({ model, index })` takes the size of the page before `index`,
+  as "Insert blank page" does, and A4 only without one.
 - No handwritten signatures from the core (owner decision; signing is the user's act in the viewer): there is no factory
   for signatures or signing lines, and `mutations.addAnnotations`, `insertPages` and `updateAnnotation` throw
   `CoreError` `SIGNATURE_NOT_ALLOWED` when they would add a signature or signing line or change one. Signatures already
@@ -291,8 +309,13 @@ await doc.close();
   bookmarks, attachments, layer visibility); `insertFile` and `attachFile` also register the bytes with the document.
 - `exportPdf` defaults to the host save (every page, annotations embedded, the source's title, author and layer state,
   rejected on any warning: `CoreError` `EXPORT_WARNINGS`); `canEmbedAnnotations(doc, model)` tells whether it may
-  replace the opened file. `exportImage` returns an image with stamps (`burnStamps`) or all annotations drawn, as
-  `exportBurnedIn()` does.
+  replace the opened file. An encrypted PDF keeps its protection in every export, flattened too (the password it was
+  opened with and its permissions), as the viewer's export dialog and handle write it; a different `protection` for it
+  throws `CoreError` `PROTECTION_LOCKED`, as the dialog refuses it. The viewer's host save differs for encrypted PDFs:
+  `exportAnnotatedPdf({ burnStamps })`, `exportBurnedIn()` and Flatten annotations… refuse with `CoreError`
+  `PROTECTED_PDF` instead of drawing into the file, while the core's `exportPdf` and the handle's `exportPdf` keep the
+  source protection. `exportImage` returns an image
+  with stamps (`burnStamps`) or all annotations drawn, as `exportBurnedIn()` does.
 - Errors are typed (`CoreError` with `code`, `PdfPasswordError`, `XfdfParseError`, `ExportError`, `ImageDecodeError`,
   `ThumbnailTooLargeError`; a damaged PDF throws pdf.js' `InvalidPDFException`, passed through, recognizable by
   `error.name`); recoverable problems come back as `warnings` and nothing is logged.

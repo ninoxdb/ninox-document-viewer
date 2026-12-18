@@ -3,7 +3,13 @@ import { useState } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import { createId } from "../../lib/model/id";
 import type { StampAppearance } from "../../lib/model/types";
-import { PRESET_STAMPS, stampSubLabel, textStampSize } from "../../lib/stamps";
+import {
+  CUSTOM_STAMP_COLOR,
+  PRESET_STAMPS,
+  STAMP_INCLUDES_DATE,
+  stampSubLabel,
+  textStampSize,
+} from "../../lib/stamps";
 import { useViewer, useViewerState } from "../context";
 import type { LibraryItem, LibraryList } from "../../lib/storage/library";
 import { ColorPicker, Dialog, Field, IconButton, Segmented } from "../ui/ui";
@@ -19,9 +25,9 @@ export function StampDialog() {
   const workspace = useViewerState((s) => s.workspaceStamps);
   const [scope, setScope] = useState<"stamps" | "workspace-stamps">("stamps");
   const author = useViewerState((s) => s.settings.author);
-  const [withDate, setWithDate] = useState(true);
+  const [withDate, setWithDate] = useState(STAMP_INCLUDES_DATE);
   const [label, setLabel] = useState("");
-  const [color, setColor] = useState("#1D4ED8");
+  const [color, setColor] = useState(CUSTOM_STAMP_COLOR);
   if (!open) return null;
   const close = () => {
     setScope("stamps");

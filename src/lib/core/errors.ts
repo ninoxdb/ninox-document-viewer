@@ -14,8 +14,6 @@ export type CoreErrorCode =
   | "UNSUPPORTED_FILE"
   /** A page index is outside the document. */
   | "PAGE_OUT_OF_RANGE"
-  /** Flattening or burning stamps into an encrypted PDF would drop its encryption (LC10). */
-  | "PROTECTED_PDF"
   /** A strict export produced warnings; see {@link CoreError.warnings}. */
   | "EXPORT_WARNINGS"
   /** The operation needs the optional dependency `@napi-rs/canvas`, which is not installed. */
@@ -29,6 +27,16 @@ export type CoreErrorCode =
    * mutation would change one (owner decision: signing is the user's act in the viewer).
    */
   | "SIGNATURE_NOT_ALLOWED"
+  /**
+   * An encrypted PDF keeps its own protection in every export; a different `protection` was
+   * asked for (the viewer's export dialog refuses it the same way).
+   */
+  | "PROTECTION_LOCKED"
+  /**
+   * The viewer's host save (`exportBurnedIn()`, "Flatten annotations…") does not draw into a
+   * protected PDF (LC10, security S1). The core's `exportPdf` keeps the protection instead.
+   */
+  | "PROTECTED_PDF"
   /** The document was closed. */
   | "CLOSED"
   /** An Office document is read-only: it has no model, and nothing can be changed or exported. */
