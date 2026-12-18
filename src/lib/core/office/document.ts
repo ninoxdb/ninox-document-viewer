@@ -1,7 +1,12 @@
 import type { DocumentModel, PageRef, SourceFile, SourceRegistry } from "../../model/types";
 import { excerpt, findMatches, type SearchOptions } from "../../search";
 import type { FormatLocale } from "../../xlsx/numberFormat";
-import { CoreDocument, type CoreSearchMatch, type OpenDocumentOptions } from "../document";
+import {
+  CoreDocument,
+  registerOfficeReader,
+  type CoreSearchMatch,
+  type OpenDocumentOptions,
+} from "../document";
 import { CoreError } from "../errors";
 import type { PageText } from "../pdfExtras";
 import { readDocx } from "./docx";
@@ -209,3 +214,5 @@ export function openOffice(
         : readXlsx(parts, locale);
   return new OfficeDocument(format, options.name ?? "document", content);
 }
+
+registerOfficeReader(openOffice);

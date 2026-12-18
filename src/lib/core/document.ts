@@ -39,6 +39,7 @@ import {
   type PdfEmbeddedFile,
 } from "./pdfExtras";
 import { detectOffice } from "./office/detect";
+import type { OfficeFormat } from "./office/types";
 import type { OfficeLimits } from "./office/zip";
 import { quadsForRange } from "./textGeometry";
 import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "./xfdf";
@@ -47,6 +48,27 @@ import { mergeXfdf, readXfdf, writeXfdf, xfdfMayDuplicate } from "./xfdf";
 const MAX_PIXELS = 100_000_000;
 
 const fonts = nodeFontProvider();
+
+/** Opens an Office file; see `openOffice` in `office/document.ts`. */
+type OfficeReader = (
+  bytes: Uint8Array,
+  format: OfficeFormat,
+  options: OpenDocumentOptions,
+) => CoreDocument;
+
+// The Office reader registers itself: `OfficeDocument extends CoreDocument`, so this module
+// cannot import it without an import cycle (and a dynamic import would warn in the build, as the
+// core entry imports it statically).
+let officeReader: OfficeReader | null = null;
+
+/**
+ * @internal Called once by `office/document.ts` when it loads.
+ *
+ * @param reader - Opens an Office file.
+ */
+export function registerOfficeReader(reader: OfficeReader): void {
+  officeReader = reader;
+}
 
 /** Options for {@link openDocument}. */
 export interface OpenDocumentOptions {
@@ -398,9 +420,10 @@ export async function openDocument(
   const name = options.name ?? "document";
   const office = detectOffice(bytes);
   if (office) {
-    // Loaded on demand: the Office reader extends CoreDocument, so it cannot be a static import.
-    const { openOffice } = await import("./office/document");
-    return openOffice(bytes, office, options);
+    if (!officeReader) {
+      throw new Error("The Office reader is not loaded: import openDocument from the core entry");
+    }
+    return officeReader(bytes, office, options);
   }
   const maxPixels = options.maxPixels ?? MAX_PIXELS;
   const kind = detectFileKind(bytes, "");
@@ -950,6 +973,13 @@ export async function signatures(
   options: SignaturesOptions = {},
 ): Promise<DocumentSignatures> {
   if (doc.closed) throw new CoreError("CLOSED", "The document was closed");
+  if (doc.kind === "office") {
+    // The core reads no Office signatures; "not signed" would be a claim it cannot make.
+    throw new CoreError(
+      "READ_ONLY",
+      "Office documents are read-only, as in the viewer: signatures are not available",
+    );
+  }
   const stamps = model.annotations.filter(
     (a): a is StampAnnotation => a.type === "stamp" && a.isSignature,
   );
