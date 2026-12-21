@@ -45,6 +45,10 @@ describe("unsaved changes guard (#87)", () => {
     drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
     await flush();
     within(openDialog()).getByText(t("closeAskTitle", { name: "first.pdf" }));
+    // Enter right away must not discard the changes.
+    expect(document.activeElement).toBe(
+      within(openDialog()).getByRole("button", { name: t("cancel") }),
+    );
     fireEvent.click(within(openDialog()).getByRole("button", { name: t("cancel") }));
     await flush();
     expect(viewer.store.getState().fileName).toBe("first.pdf");
@@ -57,6 +61,15 @@ describe("unsaved changes guard (#87)", () => {
     await flush();
     fireEvent.click(within(openDialog()).getByRole("button", { name: t("dontSave") }));
     await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+  });
+
+  it("imports a dropped XFDF without asking, as it merges into the document", async () => {
+    const viewer = await dirtyViewer();
+    const xfdf = '<?xml version="1.0"?><xfdf xmlns="http://ns.adobe.com/xfdf/"><annots/></xfdf>';
+    drop(fileOf(new TextEncoder().encode(xfdf), "notes.xfdf"));
+    await flush();
+    expect(viewer.store.getState().dialog).toBeNull();
+    expect(viewer.store.getState().fileName).toBe("first.pdf");
   });
 
   it("warns on page unload only while there are unsaved changes", async () => {

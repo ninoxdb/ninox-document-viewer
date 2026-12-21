@@ -985,12 +985,16 @@ export class ViewerController {
    * Opens a file the user chose (picker or drop). With a host `onPickFile` the file is checked and
    * handed to the host instead: an unsupported one shows `unsupportedFile`; a supported one shows
    * the loading state until the host's promise settles, then the start page again. Picks and drops
-   * meanwhile are ignored. With unsaved changes the open confirm asks first, unless `confirmed`.
+   * meanwhile are ignored. With unsaved changes the open confirm asks first, unless `confirmed`;
+   * an XFDF is merged into the document, not replacing it, so it never asks.
    */
   async openLocal(file: File, confirmed = false): Promise<void> {
     if (!confirmed && selectDirty(this.store.getState())) {
-      this.store.setState({ pendingOpen: file, dialog: "openAsk" });
-      return;
+      const { bytes, name } = await readFile(file);
+      if (detectFileKind(bytes, name) !== "xfdf") {
+        this.store.setState({ pendingOpen: file, dialog: "openAsk" });
+        return;
+      }
     }
     const handler = this.pickHandler;
     if (!handler) return this.open(await readFile(file));

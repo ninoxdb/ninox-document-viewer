@@ -1,5 +1,5 @@
 import { Lock, Monitor, Moon, Sun } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LOCALE_LABELS, LOCALE_TAGS } from "../../lib/i18n";
 import { isOwnedBy } from "../../lib/annotations/ownership";
 import { addRadioGroup } from "../../lib/model/formDesign";
@@ -344,6 +344,7 @@ export function CloseAskDialog() {
 /**
  * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel.
  * Save runs the usual save and keeps the document open; the user opens the file again after it.
+ * Cancel takes the initial focus, so Enter right away cannot discard the changes.
  */
 export function OpenAskDialog() {
   const viewer = useViewer();
@@ -353,6 +354,11 @@ export function OpenAskDialog() {
   const saveAction = (s: ViewerState) =>
     hostSave(s, viewer) ?? (allowSave && s.mode ? () => saveDocument(viewer) : undefined);
   const canSave = useViewerState((s) => saveAction(s) !== undefined);
+  const cancel = useRef<HTMLButtonElement>(null);
+  // After Dialog's showModal (child effects run first), which focuses the first button.
+  useEffect(() => {
+    if (pending) cancel.current?.focus();
+  }, [pending]);
   if (!pending) return null;
   const close = () => store.setState({ dialog: null, pendingOpen: null });
   const dontSave = () => {
@@ -370,7 +376,7 @@ export function OpenAskDialog() {
           <button type="button" className="ndv-button" onClick={dontSave}>
             {t("dontSave")}
           </button>
-          <button type="button" className="ndv-button" onClick={close}>
+          <button ref={cancel} type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
           {canSave && (
