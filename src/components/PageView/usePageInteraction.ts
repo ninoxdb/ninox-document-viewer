@@ -120,7 +120,7 @@ export function usePageInteraction(
   page: PageRef,
   scale: number,
 ) {
-  const { store, runtime, t, locale } = useViewer();
+  const { store, runtime, locale } = useViewer();
   const gesture = useRef<Gesture | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -136,11 +136,11 @@ export function usePageInteraction(
     const { settings, identity } = store.getState();
     return {
       pageId: page.id,
-      author: settings.author || t("author"),
+      author: settings.author,
       authorId: identity.authorId,
       now: now(),
     };
-  }, [store, page.id, t]);
+  }, [store, page.id]);
 
   const styleOf = (tool: StyledTool) => store.getState().settings.toolStyles[tool];
 
