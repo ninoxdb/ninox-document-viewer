@@ -45,8 +45,9 @@ test.describe("ribbon tabs in the embedded layout", () => {
   async function chooseMenuTabs(option: "Labels" | "Icons" | "Both") {
     await viewer.chooseFromMainMenu("Settings");
     const dialog = viewer.dialog("Settings");
-    await expect(dialog.getByRole("radio", { name: option })).toBeVisible();
-    await dialog.getByRole("radio", { name: option }).click();
+    const group = dialog.getByRole("radiogroup", { name: "Menu tabs" });
+    await expect(group.getByRole("radio", { name: option })).toBeVisible();
+    await group.getByRole("radio", { name: option }).click();
     await dialog.getByRole("button", { name: "Done" }).click();
     await expect(dialog).toBeHidden();
   }

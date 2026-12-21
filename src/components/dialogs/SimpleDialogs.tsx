@@ -104,6 +104,19 @@ export function SettingsDialog() {
             onChange={(ribbonTabs) => update({ ribbonTabs })}
           />
         </fieldset>
+        <fieldset className="ndv-fieldset">
+          <legend>{t("ribbonTools")}</legend>
+          <Segmented
+            label={t("ribbonTools")}
+            value={settings.ribbonTools}
+            options={[
+              { value: "labels", label: t("ribbonTabsLabels") },
+              { value: "icons", label: t("ribbonTabsIcons") },
+              { value: "both", label: t("ribbonTabsBoth") },
+            ]}
+            onChange={(ribbonTools) => update({ ribbonTools })}
+          />
+        </fieldset>
         {!languageFixed && (
           <Field label={t("language")}>
             <select

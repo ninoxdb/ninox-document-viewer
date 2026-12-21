@@ -346,6 +346,7 @@ export const de: Messages = {
   ribbonTabsLabels: "Beschriftung",
   ribbonTabsIcons: "Symbole",
   ribbonTabsBoth: "Beides",
+  ribbonTools: "Werkzeug-Schaltflächen",
   language: "Sprache",
   languageAuto: "Automatisch",
   authorName: "Ihr Name (wird an Kommentaren angezeigt)",

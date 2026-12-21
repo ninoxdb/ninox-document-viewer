@@ -390,6 +390,7 @@ export const ru: Messages = {
   ribbonTabsLabels: "Подписи",
   ribbonTabsIcons: "Значки",
   ribbonTabsBoth: "Оба варианта",
+  ribbonTools: "Кнопки инструментов",
   language: "Язык",
   languageAuto: "Автоматически",
   authorName: "Ваше имя (показывается в комментариях)",

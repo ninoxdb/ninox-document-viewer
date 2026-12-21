@@ -361,6 +361,7 @@ export const enUS = {
   ribbonTabsLabels: "Labels",
   ribbonTabsIcons: "Icons",
   ribbonTabsBoth: "Both",
+  ribbonTools: "Tool buttons",
   language: "Language",
   languageAuto: "Automatic",
   authorName: "Your name (shown on comments)",
