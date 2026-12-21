@@ -425,6 +425,8 @@ export const pl: Messages = {
   collapseAll: "Zwiń wszystko",
   expandAll: "Rozwiń wszystko",
   expandAuto: "Auto",
+  expandAutoHint: "Rozwiń karty z tekstem lub odpowiedziami, zwiń puste",
+  cards: "Karty",
   drawing: "Rysunek",
   foldLine: "Zwiń wiersz",
   unfoldLine: "Rozwiń wiersz",

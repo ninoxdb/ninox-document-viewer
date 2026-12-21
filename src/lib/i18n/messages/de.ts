@@ -383,6 +383,8 @@ export const de: Messages = {
   collapseAll: "Alle einklappen",
   expandAll: "Alle ausklappen",
   expandAuto: "Auto",
+  expandAutoHint: "Karten mit Text oder Antworten ausklappen, leere einklappen",
+  cards: "Karten",
   drawing: "Zeichnung",
   foldLine: "Zeilen einklappen",
   unfoldLine: "Zeilen ausklappen",

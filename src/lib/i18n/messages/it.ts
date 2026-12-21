@@ -405,6 +405,8 @@ export const it: Messages = {
   collapseAll: "Comprimi tutto",
   expandAll: "Espandi tutto",
   expandAuto: "Auto",
+  expandAutoHint: "Espandi le schede con testo o risposte, comprimi quelle vuote",
+  cards: "Schede",
   drawing: "Disegno",
   // CodeMirror phrases
   foldLine: "Comprimi righe",

@@ -408,8 +408,14 @@ export function Segmented<T extends string>({
 }: {
   label: string;
   value: T;
-  /** `disabledReason` disables an option and is its tooltip. */
-  options: Array<{ value: T; label: string; icon?: ReactNode; disabledReason?: string }>;
+  /** `disabledReason` disables an option and is its tooltip; `tooltip` explains an enabled one. */
+  options: Array<{
+    value: T;
+    label: string;
+    icon?: ReactNode;
+    tooltip?: string;
+    disabledReason?: string;
+  }>;
   onChange: (value: T) => void;
 }) {
   return (
@@ -421,7 +427,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={o.value === value}
           aria-label={o.icon ? o.label : undefined}
-          data-tooltip={o.disabledReason ?? (o.icon ? o.label : undefined)}
+          data-tooltip={o.disabledReason ?? o.tooltip ?? (o.icon ? o.label : undefined)}
           disabled={o.disabledReason !== undefined}
           onClick={() => onChange(o.value)}
         >

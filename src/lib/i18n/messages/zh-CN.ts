@@ -394,6 +394,8 @@ export const zhCN: Messages = {
   collapseAll: "全部折叠",
   expandAll: "全部展开",
   expandAuto: "自动",
+  expandAutoHint: "展开有文本或回复的卡片，折叠空卡片",
+  cards: "卡片",
   drawing: "绘图",
   foldLine: "折叠行",
   unfoldLine: "展开行",

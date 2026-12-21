@@ -425,6 +425,8 @@ export const ru: Messages = {
   collapseAll: "Свернуть все",
   expandAll: "Развернуть все",
   expandAuto: "Авто",
+  expandAutoHint: "Развернуть карточки с текстом или ответами, свернуть пустые",
+  cards: "Карточки",
   drawing: "Рисунок",
   foldLine: "Свернуть строку",
   unfoldLine: "Развернуть строку",

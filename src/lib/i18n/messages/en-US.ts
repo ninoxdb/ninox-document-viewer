@@ -401,6 +401,8 @@ export const enUS = {
   collapseAll: "Collapse all",
   expandAll: "Expand all",
   expandAuto: "Auto",
+  expandAutoHint: "Expand cards with text or replies, collapse empty ones",
+  cards: "Cards",
   drawing: "Drawing",
   // CodeMirror phrases
   foldLine: "Fold line",

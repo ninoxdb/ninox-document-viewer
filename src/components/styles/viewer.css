@@ -1663,6 +1663,13 @@ fieldset.ndv-form-props {
   gap: 6px;
 }
 
+/* "Cards" label plus the expand-mode group (#100). */
+.ndv-comments-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Header text of a card; a click selects the card. */
 .ndv-comment-summary {
   display: flex;

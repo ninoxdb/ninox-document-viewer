@@ -26,7 +26,8 @@ export const ca: Messages = {
   more: "Més",
   unsaved: "Canvis no desats",
   dropTitle: "Deixeu anar un document aquí",
-  dropHint: "PDF, imatges, documents de Word, PowerPoint i Excel, dibuixos de CAD i fitxers de text",
+  dropHint:
+    "PDF, imatges, documents de Word, PowerPoint i Excel, dibuixos de CAD i fitxers de text",
   dropOverlay: "Deixeu anar per obrir",
   dropInsert: "Deixeu anar per inserir pàgines",
   orChoose: "o trieu un fitxer",
@@ -405,6 +406,8 @@ export const ca: Messages = {
   collapseAll: "Plega-ho tot",
   expandAll: "Desplega-ho tot",
   expandAuto: "Auto",
+  expandAutoHint: "Desplega les targetes amb text o respostes, plega les buides",
+  cards: "Targetes",
   drawing: "Dibuix",
   foldLine: "Plega la línia",
   unfoldLine: "Desplega la línia",

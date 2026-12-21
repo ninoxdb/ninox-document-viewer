@@ -27,7 +27,8 @@ export const es: Messages = {
   unsaved: "Cambios sin guardar",
   // empty state
   dropTitle: "Suelte un documento aquí",
-  dropHint: "PDF, imágenes, documentos de Word, PowerPoint y Excel, dibujos CAD y archivos de texto",
+  dropHint:
+    "PDF, imágenes, documentos de Word, PowerPoint y Excel, dibujos CAD y archivos de texto",
   dropOverlay: "Suelte para abrir",
   dropInsert: "Suelte para insertar páginas",
   orChoose: "o elija un archivo",
@@ -407,6 +408,8 @@ export const es: Messages = {
   collapseAll: "Contraer todo",
   expandAll: "Expandir todo",
   expandAuto: "Auto",
+  expandAutoHint: "Expandir las tarjetas con texto o respuestas, contraer las vacías",
+  cards: "Tarjetas",
   drawing: "Dibujo",
   // CodeMirror phrases
   foldLine: "Contraer líneas",

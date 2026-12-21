@@ -393,6 +393,8 @@ export const zhTW: Messages = {
   collapseAll: "全部摺疊",
   expandAll: "全部展開",
   expandAuto: "自動",
+  expandAutoHint: "展開有文字或回覆的卡片，摺疊空白卡片",
+  cards: "卡片",
   drawing: "繪圖",
   foldLine: "摺疊行",
   unfoldLine: "展開行",
