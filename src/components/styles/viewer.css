@@ -3411,8 +3411,9 @@ fieldset.ndv-form-props {
     ndv-toast-out 0.3s ease-in 9s forwards;
 }
 
+/* Only the fade-out pauses; the fade-in still runs when the toast appears under the pointer. */
 .ndv-toast[data-undo]:is(:hover, :focus-within) {
-  animation-play-state: paused;
+  animation-play-state: running, paused;
 }
 
 .ndv-toast[data-kind="success"]::before {

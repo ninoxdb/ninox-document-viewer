@@ -272,6 +272,17 @@ describe("delete toast: Undo button (AC4, AC5)", { timeout: 30000 }, () => {
     expect(undoButton()).not.toBeNull();
   });
 
+  it("shows no Undo button while a version is shown", async () => {
+    const v = await deleted();
+
+    expect(undoButton()).not.toBeNull();
+    act(() => v.store.setState({ versionView: { n: 3, compare: false } }));
+    await flush();
+
+    expect(toastEl("Annotation deleted")).not.toBeNull();
+    expect(undoButton()).toBeNull();
+  });
+
   it("read-only mode shows no Undo button", async () => {
     const v = await deleted();
 

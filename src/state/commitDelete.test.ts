@@ -100,4 +100,33 @@ describe("commitDelete", () => {
     expect(selectDoc(store.getState())!.pages).toHaveLength(1);
     expect(store.getState().toasts.map((t) => t.message)).toEqual(["Page 2 deleted"]);
   });
+
+  it("binds each toast to its own delete when two run back to back", async () => {
+    const store = storeWithDoc(
+      makeModel({
+        pages: [makePage({ id: "p1" }), makePage({ id: "p2" }), makePage({ id: "p3" })],
+      }),
+    );
+
+    const first = commitDelete(store, (d) => deletePages(d, ["p1"]), "Page 1 deleted");
+    const second = commitDelete(store, (d) => deletePages(d, ["p2"]), "Page 2 deleted");
+    await Promise.all([first, second]);
+
+    const { history, toasts } = store.getState();
+    expect(toasts.map((t) => t.message)).toEqual(["Page 1 deleted", "Page 2 deleted"]);
+    expect(toasts[0].undoOf).toBe(history!.past.at(-1));
+    expect(toasts[1].undoOf).toBe(history!.present);
+  });
+
+  it("shows no toast when another document replaces the held one", async () => {
+    const store = structuralStore(twoPages());
+
+    const done = commitDelete(store, (d) => deletePages(d, ["p2"]), "Page 2 deleted");
+    await Promise.resolve();
+    store.setState({ history: createHistory(twoPages()) });
+    store.getState().answerStructural(false);
+    await done;
+
+    expect(store.getState().toasts).toEqual([]);
+  });
 });

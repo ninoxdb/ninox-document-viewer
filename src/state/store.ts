@@ -516,10 +516,19 @@ export async function commitDelete(
   message: string,
 ): Promise<void> {
   const before = selectDoc(store.getState());
-  store.getState().commit(change);
+  let applied: DocumentModel | undefined;
+  store.getState().commit((d) => (applied = change(d)));
   await store.getState().structuralSettled();
-  const after = selectDoc(store.getState());
-  if (after && after !== before) store.getState().toast(message, "info", after);
+  const history = store.getState().history;
+  // This delete's own result, only if it was recorded: not a later change, a cancelled confirm or
+  // another document. A held batch with further changes records their result instead: no toast.
+  if (
+    applied &&
+    applied !== before &&
+    history &&
+    (history.present === applied || history.past.includes(applied))
+  )
+    store.getState().toast(message, "info", applied);
 }
 
 /**

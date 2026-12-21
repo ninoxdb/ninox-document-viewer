@@ -188,7 +188,10 @@ function ToastItem({
 }) {
   const { store, t } = useViewer();
   // Undo only while the document is still exactly what the delete made (issue #94 D3).
-  const canUndo = useViewerState((s) => !!undoOf && s.history?.present === undoOf && !s.readOnly);
+  // Not while a version is shown: the current document is hidden then (keys are off there too).
+  const canUndo = useViewerState(
+    (s) => !!undoOf && s.history?.present === undoOf && !s.readOnly && !s.versionView,
+  );
   return (
     <div
       className="ndv-toast"
