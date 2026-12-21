@@ -25,7 +25,7 @@ function storeWithDoc(doc: DocumentModel) {
 }
 
 /** Structural save on, so deleting a page that holds an annotation needs a confirm. */
-function structuralStore(doc: DocumentModel) {
+function structuralStore(doc: DocumentModel, foreignIds: ReadonlySet<string> = new Set()) {
   const store = storeWithDoc(doc);
   const inputs: StructuralInputs = {
     opened: doc,
@@ -34,7 +34,7 @@ function structuralStore(doc: DocumentModel) {
     tooLarge: false,
     signed: false,
     signedConfirmed: false,
-    foreignIds: new Set(),
+    foreignIds,
     unknownSources: new Set(),
     unreadableSources: new Set(),
   };
@@ -99,6 +99,36 @@ describe("commitDelete", () => {
 
     expect(selectDoc(store.getState())!.pages).toHaveLength(1);
     expect(store.getState().toasts.map((t) => t.message)).toEqual(["Page 2 deleted"]);
+  });
+
+  it("toasts after the foreign-annotation and delete confirms are accepted", async () => {
+    const store = structuralStore(twoPages(), new Set(["a1"]));
+
+    const done = commitDelete(store, (d) => deletePages(d, ["p1"]), "Page 1 deleted");
+    await Promise.resolve();
+    expect(store.getState().structuralHold?.confirm.kind).toBe("foreign");
+    while (store.getState().structuralHold) store.getState().answerStructural(true);
+    await done;
+
+    const { history, toasts } = store.getState();
+    expect(history!.present.pages).toHaveLength(1);
+    expect(toasts.map((t) => t.message)).toEqual(["Page 1 deleted"]);
+    expect(toasts[0].undoOf).toBe(history!.present);
+  });
+
+  it("toasts with the batch result when a change is queued behind the confirm", async () => {
+    const store = structuralStore(twoPages());
+
+    const done = commitDelete(store, (d) => deletePages(d, ["p2"]), "Page 2 deleted");
+    await Promise.resolve();
+    store.getState().commit((d) => ({ ...d }));
+    store.getState().answerStructural(true);
+    await done;
+
+    const { history, toasts } = store.getState();
+    expect(history!.past).toHaveLength(1);
+    expect(toasts.map((t) => t.message)).toEqual(["Page 2 deleted"]);
+    expect(toasts[0].undoOf).toBe(history!.present);
   });
 
   it("binds each toast to its own delete when two run back to back", async () => {
