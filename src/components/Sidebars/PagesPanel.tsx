@@ -16,7 +16,7 @@ import { createId } from "../../lib/model/id";
 import { deletePages, movePages, rotatePages, toggleBookmark } from "../../lib/model/mutations";
 import type { PageRef } from "../../lib/model/types";
 import { readFile } from "../../state/controller.browser";
-import { selectDoc } from "../../state/store";
+import { commitDelete, selectDoc } from "../../state/store";
 import { AnnotationShape } from "../annotations/AnnotationShape";
 import {
   usePageLayers,
@@ -183,7 +183,11 @@ export function PagesPanel() {
       state().toast(t("cannotDeleteLast"), "error");
       return;
     }
-    state().commit((d) => deletePages(d, selection));
+    const message =
+      selection.length === 1
+        ? t("pageDeleted", { page: pages.findIndex((p) => p.id === selection[0]) + 1 })
+        : t("pagesDeleted", { count: selection.length });
+    void commitDelete(store, (d) => deletePages(d, selection), message);
     store.setState({ selectedPageIds: [] });
   };
 

@@ -22,7 +22,7 @@ import {
 } from "../../lib/model/mutations";
 import type { Annotation } from "../../lib/model/types";
 import type { CommentsFilter } from "../../lib/storage/settings";
-import { selectDoc } from "../../state/store";
+import { commitDelete, selectDoc } from "../../state/store";
 import { useViewer, useViewerState } from "../context";
 import { annotationLabel } from "../toolLabel";
 import { Dialog, FilterButton, IconButton, Segmented } from "../ui/ui";
@@ -294,7 +294,13 @@ function CommentCard({
               label={t("delete")}
               icon={<Trash2 size={14} />}
               disabled={readOnly || !canEdit(a, identity)}
-              onClick={() => state().commit((d) => deleteAnnotations(d, [a.id]))}
+              onClick={() =>
+                void commitDelete(
+                  store,
+                  (d) => deleteAnnotations(d, [a.id]),
+                  t("annotationDeleted"),
+                )
+              }
             />
           </>
         )}

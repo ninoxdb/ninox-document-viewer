@@ -14,7 +14,7 @@ import { canEdit } from "../../lib/annotations/ownership";
 import { bringToFront, deleteAnnotations, updateAnnotation } from "../../lib/model/mutations";
 import type { Annotation, FontStyle, LineEnding } from "../../lib/model/types";
 import { STYLED_TOOLS, type StyledTool, type Tool } from "../../lib/tools";
-import { selectDoc } from "../../state/store";
+import { commitDelete, selectDoc } from "../../state/store";
 import { useViewer, useViewerState } from "../context";
 import { toolLabel } from "../toolLabel";
 import { ColorPicker, Field, IconButton, Segmented, Slider } from "../ui/ui";
@@ -396,11 +396,16 @@ export function StylePanel() {
             icon={<Trash2 size={16} />}
             disabled={editable.length === 0}
             onClick={() => {
-              state().commit((d) =>
-                deleteAnnotations(
-                  d,
-                  editable.map((a) => a.id),
-                ),
+              void commitDelete(
+                store,
+                (d) =>
+                  deleteAnnotations(
+                    d,
+                    editable.map((a) => a.id),
+                  ),
+                editable.length === 1
+                  ? t("annotationDeleted")
+                  : t("annotationsDeleted", { count: editable.length }),
               );
               state().select(null);
             }}

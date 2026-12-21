@@ -24,7 +24,7 @@ import {
 } from "../../lib/model/formDesign";
 import { deleteWidgets, setFormValue, updateWidget } from "../../lib/model/mutations";
 import type { FormWidget } from "../../lib/model/types";
-import { selectDoc } from "../../state/store";
+import { commitDelete, selectDoc } from "../../state/store";
 import { useStructuralBlockReason, useViewer, useViewerState } from "../context";
 import { toolLabel } from "../toolLabel";
 import { ColorPicker, Field, FilterButton, IconButton } from "../ui/ui";
@@ -274,7 +274,7 @@ function WidgetProperties({ widget: w }: { widget: FormWidget }) {
           icon={<Trash2 size={16} />}
           disabledReason={blocked}
           onClick={() => {
-            state().commit((d) => deleteWidgets(d, [w.id]));
+            void commitDelete(store, (d) => deleteWidgets(d, [w.id]), t("fieldDeleted"));
             state().select(null);
           }}
         />
@@ -321,7 +321,11 @@ function MultiProperties({ ids }: { ids: string[] }) {
           icon={<Trash2 size={16} />}
           disabledReason={blocked}
           onClick={() => {
-            state().commit((d) => deleteWidgets(d, ids));
+            void commitDelete(
+              store,
+              (d) => deleteWidgets(d, ids),
+              ids.length === 1 ? t("fieldDeleted") : t("fieldsDeleted", { count: ids.length }),
+            );
             state().select(null);
           }}
         />

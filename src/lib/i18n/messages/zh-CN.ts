@@ -84,6 +84,18 @@ export const zhCN: Messages = {
   pagesInserted: {
     other: "已插入 {count} 页",
   },
+  pageDeleted: "已删除第 {page} 页",
+  pagesDeleted: {
+    other: "已删除 {count} 页",
+  },
+  annotationDeleted: "已删除批注",
+  annotationsDeleted: {
+    other: "已删除 {count} 个批注",
+  },
+  fieldDeleted: "已删除表单域",
+  fieldsDeleted: {
+    other: "已删除 {count} 个表单域",
+  },
   selectAll: "全选",
   copy: "复制",
   cut: "剪切",

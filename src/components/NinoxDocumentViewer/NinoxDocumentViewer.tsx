@@ -41,7 +41,13 @@ import {
 } from "../../lib/storage/settings";
 import { ViewerController, readFile, type InputFile } from "../../state/controller.browser";
 import { ViewerRuntime } from "../../state/runtime.browser";
-import { createViewerStore, selectDirty, selectDoc, type ViewerStore } from "../../state/store";
+import {
+  commitDelete,
+  createViewerStore,
+  selectDirty,
+  selectDoc,
+  type ViewerStore,
+} from "../../state/store";
 import { changesStructure } from "../../state/structural";
 import { refreshVersions } from "../../state/versions";
 import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
@@ -1444,8 +1450,19 @@ function useKeyboardShortcuts(
         e.preventDefault();
         const ids = editableIds(s, doc);
         if (ids.length === 0) return;
-        s.commit((d) =>
-          s.selection?.kind === "widget" ? deleteWidgets(d, ids) : deleteAnnotations(d, ids),
+        const widgets = s.selection.kind === "widget";
+        const count = widgets ? selectionUnits(doc.fields, ids).length : ids.length;
+        const message = widgets
+          ? count === 1
+            ? t("fieldDeleted")
+            : t("fieldsDeleted", { count })
+          : count === 1
+            ? t("annotationDeleted")
+            : t("annotationsDeleted", { count });
+        void commitDelete(
+          store,
+          (d) => (widgets ? deleteWidgets(d, ids) : deleteAnnotations(d, ids)),
+          message,
         );
         s.select(null);
       } else if (e.key.startsWith("Arrow") && s.selection?.kind === "widget" && doc) {

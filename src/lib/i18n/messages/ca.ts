@@ -88,6 +88,21 @@ export const ca: Messages = {
     one: "S'ha inserit {count} pàgina",
     other: "S'han inserit {count} pàgines",
   },
+  pageDeleted: "S'ha suprimit la pàgina {page}",
+  pagesDeleted: {
+    one: "S'ha suprimit {count} pàgina",
+    other: "S'han suprimit {count} pàgines",
+  },
+  annotationDeleted: "S'ha suprimit l'anotació",
+  annotationsDeleted: {
+    one: "S'ha suprimit {count} anotació",
+    other: "S'han suprimit {count} anotacions",
+  },
+  fieldDeleted: "S'ha suprimit el camp de formulari",
+  fieldsDeleted: {
+    one: "S'ha suprimit {count} camp de formulari",
+    other: "S'han suprimit {count} camps de formulari",
+  },
   selectAll: "Selecciona-ho tot",
   copy: "Copia",
   cut: "Retalla",
