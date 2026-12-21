@@ -204,7 +204,7 @@ function CommentCard({
     state().commit((d) =>
       addReply(d, a.id, {
         id: createId(),
-        author: author || t("author"),
+        author,
         ...(identity.authorId ? { authorId: identity.authorId } : {}),
         contents: reply.trim(),
         createdAt: new Date().toISOString(),
