@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
@@ -76,6 +76,8 @@ function ExportForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const annotationHintId = useId();
+  const flattenFormsHintId = useId();
 
   const close = () => {
     store.getState().openDialog(null);
@@ -263,6 +265,7 @@ function ExportForm() {
           <Segmented
             label={t("annotationsOutput")}
             value={annotationChoice}
+            describedBy={annotationHintId}
             options={[
               ...(format === "pdf"
                 ? [{ value: "include" as const, label: t("includeAnnotations") }]
@@ -272,18 +275,23 @@ function ExportForm() {
             ]}
             onChange={setAnnotations}
           />
-          <p className="ndv-field-hint">{t(ANNOTATION_HINTS[annotationChoice])}</p>
+          <p id={annotationHintId} className="ndv-field-hint" aria-live="polite">
+            {t(ANNOTATION_HINTS[annotationChoice])}
+          </p>
           {format === "pdf" && doc.fields.length > 0 && (
             <>
               <label>
                 <input
                   type="checkbox"
                   checked={flattenForms}
+                  aria-describedby={flattenFormsHintId}
                   onChange={(e) => setFlattenForms(e.target.checked)}
                 />{" "}
                 {t("flattenForms")}
               </label>
-              <p className="ndv-field-hint">{t("flattenFormsHint")}</p>
+              <p id={flattenFormsHintId} className="ndv-field-hint">
+                {t("flattenFormsHint")}
+              </p>
             </>
           )}
         </fieldset>

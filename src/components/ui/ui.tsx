@@ -405,15 +405,23 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  describedBy,
 }: {
   label: string;
   value: T;
   /** `disabledReason` disables an option and is its tooltip. */
   options: Array<{ value: T; label: string; icon?: ReactNode; disabledReason?: string }>;
   onChange: (value: T) => void;
+  /** Id of an element that explains the group. */
+  describedBy?: string;
 }) {
   return (
-    <div className="ndv-segmented" role="radiogroup" aria-label={label}>
+    <div
+      className="ndv-segmented"
+      role="radiogroup"
+      aria-label={label}
+      aria-describedby={describedBy}
+    >
       {options.map((o) => (
         <button
           key={o.value}
