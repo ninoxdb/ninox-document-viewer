@@ -76,6 +76,8 @@ describe("delete toast: pages (AC1)", { timeout: 30000 }, () => {
     expect(v.doc()!.pages).toHaveLength(2);
     expect(toastEl("Page 2 deleted")).not.toBeNull();
     expect(undoButton()).not.toBeNull();
+    // Centred on the document area, not the whole viewer with the open Pages panel.
+    expect(toastEl("Page 2 deleted")!.closest(".ndv-center")).not.toBeNull();
   });
 
   it("counts the pages when several are deleted", async () => {
