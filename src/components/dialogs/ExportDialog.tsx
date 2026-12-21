@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
 import { PageRangeError, resolvePages } from "../../lib/pageRange";
@@ -20,6 +21,13 @@ const VERSIONS: PdfVersion[] = [
 
 type Format = "pdf" | "png" | "jpeg";
 type PageChoice = PageSelection;
+
+const ANNOTATION_HINTS = {
+  include: "includeAnnotationsHint",
+  flatten: "flattenAnnotationsHint",
+  exclude: "excludeAnnotationsHint",
+  burnStamps: "includeAnnotationsHint",
+} as const satisfies Record<AnnotationOutput, MessageKey>;
 
 /** Save as / export: PDF (incl. PDF/A), PNG or JPEG, with page range, annotations and protection. */
 export function ExportDialog() {
@@ -87,6 +95,9 @@ function ExportForm() {
         ? "pdf14NoProtection"
         : null;
   const effectiveName = name || fileName;
+  // Images cannot carry editable annotations, so "include" shows as "flatten" there.
+  const annotationChoice =
+    format === "pdf" ? annotations : annotations === "exclude" ? "exclude" : "flatten";
 
   const run = async () => {
     setError(null);
@@ -187,7 +198,7 @@ function ExportForm() {
           onChange={setFormat}
         />
         {format === "pdf" && (
-          <Field label={t("pdfVersion")} hint={pdfa ? t("pdfaHint") : undefined}>
+          <Field label={t("pdfVersion")} hint={pdfa ? t("pdfaHint") : t("pdfVersionHint")}>
             <select value={version} onChange={(e) => setVersion(e.target.value as PdfVersion)}>
               {VERSIONS.map((v) => (
                 <option
@@ -251,9 +262,7 @@ function ExportForm() {
           <legend>{t("annotationsOutput")}</legend>
           <Segmented
             label={t("annotationsOutput")}
-            value={
-              format === "pdf" ? annotations : annotations === "exclude" ? "exclude" : "flatten"
-            }
+            value={annotationChoice}
             options={[
               ...(format === "pdf"
                 ? [{ value: "include" as const, label: t("includeAnnotations") }]
@@ -263,15 +272,19 @@ function ExportForm() {
             ]}
             onChange={setAnnotations}
           />
+          <p className="ndv-field-hint">{t(ANNOTATION_HINTS[annotationChoice])}</p>
           {format === "pdf" && doc.fields.length > 0 && (
-            <label>
-              <input
-                type="checkbox"
-                checked={flattenForms}
-                onChange={(e) => setFlattenForms(e.target.checked)}
-              />{" "}
-              {t("flattenForms")}
-            </label>
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={flattenForms}
+                  onChange={(e) => setFlattenForms(e.target.checked)}
+                />{" "}
+                {t("flattenForms")}
+              </label>
+              <p className="ndv-field-hint">{t("flattenFormsHint")}</p>
+            </>
           )}
         </fieldset>
         {format === "pdf" && (

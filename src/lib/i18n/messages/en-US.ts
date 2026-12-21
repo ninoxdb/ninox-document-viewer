@@ -311,6 +311,8 @@ export const enUS = {
   exportTitle: "Save as / Export",
   format: "Format",
   pdfVersion: "PDF version",
+  pdfVersionHint:
+    "PDF 1.7 opens in every current PDF reader. Choose another version only if the recipient requires it.",
   pdfaHint:
     "PDF/A is for long-term archiving: fonts are embedded, encryption is not allowed. PDF/A-3 can carry attachments (e.g. e-invoices).",
   pageRange: "Pages",
@@ -323,6 +325,12 @@ export const enUS = {
   flattenAnnotations: "Flatten into page",
   excludeAnnotations: "Exclude",
   flattenForms: "Flatten form fields",
+  includeAnnotationsHint:
+    "Annotations stay editable: anyone can still change or delete them in a PDF reader.",
+  flattenAnnotationsHint:
+    "Annotations become part of the page and can no longer be edited or removed.",
+  excludeAnnotationsHint: "The exported file contains no annotations.",
+  flattenFormsHint: "Field values become part of the page; the fields can no longer be filled in.",
   protect: "Protect with password",
   userPassword: "Password to open",
   ownerPassword: "Permissions password",
