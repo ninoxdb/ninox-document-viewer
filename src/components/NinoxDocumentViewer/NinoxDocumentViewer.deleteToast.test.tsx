@@ -186,6 +186,17 @@ describe("delete toast: form fields (AC3)", { timeout: 30000 }, () => {
     expect(toastEl("2 form fields deleted")).toBeNull();
   });
 
+  it("Delete key on a caption alone deletes its box too (the Forms list selects a caption by itself)", async () => {
+    const v = await openFields();
+    select(v, "widget", "cap");
+
+    press("Delete");
+    await flush();
+
+    expect(v.doc()!.fields.map((w) => w.id)).toEqual(["f1", "f2"]);
+    expect(toastEl("Form field deleted")).not.toBeNull();
+  });
+
   it("Delete key with 2 fields shows '2 form fields deleted'", async () => {
     const v = await openFields();
     select(v, "widget", "f1", "f2");

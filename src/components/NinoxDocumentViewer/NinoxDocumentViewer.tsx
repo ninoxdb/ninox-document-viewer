@@ -1452,7 +1452,8 @@ function useKeyboardShortcuts(
         const ids = editableIds(s, doc);
         if (ids.length === 0) return;
         const widgets = s.selection.kind === "widget";
-        const count = widgets ? selectionUnits(doc.fields, ids).length : ids.length;
+        const units = widgets ? selectionUnits(doc.fields, ids) : ids;
+        const count = units.length;
         const message = widgets
           ? count === 1
             ? t("fieldDeleted")
@@ -1462,7 +1463,7 @@ function useKeyboardShortcuts(
             : t("annotationsDeleted", { count });
         void commitDelete(
           store,
-          (d) => (widgets ? deleteWidgets(d, ids) : deleteAnnotations(d, ids)),
+          (d) => (widgets ? deleteWidgets(d, units) : deleteAnnotations(d, units)),
           message,
         );
         s.select(null);
