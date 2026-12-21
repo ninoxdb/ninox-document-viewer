@@ -19,7 +19,7 @@ const PERMISSION_PRINT = 4;
 
 async function openExportDialog(viewer: ViewerPage) {
   await viewer.saveButton.click();
-  const dialog = viewer.dialog("Save as / Export");
+  const dialog = viewer.dialog("Export");
   await expect(dialog).toBeVisible();
   return dialog;
 }

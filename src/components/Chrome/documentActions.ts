@@ -7,7 +7,7 @@ type Viewer = Pick<ViewerContextValue, "store" | "runtime">;
 /**
  * The host Save the viewer shows (SO1/SO2): Ctrl+S, the Save icon and the menu item run it.
  * Text files save through `onSaveText` (LT13); PDFs and images through `onSave` once the host's
- * XFDF imported cleanly. Undefined when none is shown, so Ctrl+S opens Save as / Export.
+ * XFDF imported cleanly. Undefined when none is shown, so Ctrl+S opens Export.
  *
  * @param s - The viewer state.
  * @param viewer - Runtime and the host's save props.

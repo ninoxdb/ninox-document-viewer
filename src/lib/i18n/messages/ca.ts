@@ -6,7 +6,7 @@ export const ca: Messages = {
   open: "Obre",
   openFile: "Obre un fitxer",
   save: "Desa",
-  saveAs: "Desa com a / Exporta",
+  saveAs: "Exporta",
   print: "Imprimeix",
   undo: "Desfés",
   redo: "Refés",
@@ -26,7 +26,8 @@ export const ca: Messages = {
   more: "Més",
   unsaved: "Canvis no desats",
   dropTitle: "Deixeu anar un document aquí",
-  dropHint: "PDF, imatges, documents de Word, PowerPoint i Excel, dibuixos de CAD i fitxers de text",
+  dropHint:
+    "PDF, imatges, documents de Word, PowerPoint i Excel, dibuixos de CAD i fitxers de text",
   dropOverlay: "Deixeu anar per obrir",
   dropInsert: "Deixeu anar per inserir pàgines",
   orChoose: "o trieu un fitxer",
@@ -319,7 +320,7 @@ export const ca: Messages = {
   stamp_paid: "PAGAT",
   stamp_forComment: "PER A COMENTARIS",
   stamp_copy: "CÒPIA",
-  exportTitle: "Desa com a / Exporta",
+  exportTitle: "Exporta",
   format: "Format",
   pdfVersion: "Versió de PDF",
   pdfaHint:

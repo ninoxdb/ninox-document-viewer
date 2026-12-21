@@ -6,7 +6,7 @@ export const es: Messages = {
   open: "Abrir",
   openFile: "Abrir archivo",
   save: "Guardar",
-  saveAs: "Guardar como / Exportar",
+  saveAs: "Exportar",
   print: "Imprimir",
   undo: "Deshacer",
   redo: "Rehacer",
@@ -27,7 +27,8 @@ export const es: Messages = {
   unsaved: "Cambios sin guardar",
   // empty state
   dropTitle: "Suelte un documento aquí",
-  dropHint: "PDF, imágenes, documentos de Word, PowerPoint y Excel, dibujos CAD y archivos de texto",
+  dropHint:
+    "PDF, imágenes, documentos de Word, PowerPoint y Excel, dibujos CAD y archivos de texto",
   dropOverlay: "Suelte para abrir",
   dropInsert: "Suelte para insertar páginas",
   orChoose: "o elija un archivo",
@@ -314,7 +315,7 @@ export const es: Messages = {
   stamp_forComment: "PARA COMENTARIOS",
   stamp_copy: "COPIA",
   // export
-  exportTitle: "Guardar como / Exportar",
+  exportTitle: "Exportar",
   format: "Formato",
   pdfVersion: "Versión de PDF",
   pdfaHint:

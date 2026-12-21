@@ -6,7 +6,7 @@ export const it: Messages = {
   open: "Apri",
   openFile: "Apri file",
   save: "Salva",
-  saveAs: "Salva con nome / Esporta",
+  saveAs: "Esporta",
   print: "Stampa",
   undo: "Annulla",
   redo: "Ripristina",
@@ -311,7 +311,7 @@ export const it: Messages = {
   stamp_forComment: "PER COMMENTI",
   stamp_copy: "COPIA",
   // export
-  exportTitle: "Salva con nome / Esporta",
+  exportTitle: "Esporta",
   format: "Formato",
   pdfVersion: "Versione PDF",
   pdfaHint:
