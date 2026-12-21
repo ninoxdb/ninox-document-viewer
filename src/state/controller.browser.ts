@@ -57,6 +57,7 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   NO_LIST_FILTERS,
+  selectDirty,
   selectDoc,
   type OutlineNode,
   type ViewerStore,
@@ -984,9 +985,13 @@ export class ViewerController {
    * Opens a file the user chose (picker or drop). With a host `onPickFile` the file is checked and
    * handed to the host instead: an unsupported one shows `unsupportedFile`; a supported one shows
    * the loading state until the host's promise settles, then the start page again. Picks and drops
-   * meanwhile are ignored.
+   * meanwhile are ignored. With unsaved changes the open confirm asks first, unless `confirmed`.
    */
-  async openLocal(file: File): Promise<void> {
+  async openLocal(file: File, confirmed = false): Promise<void> {
+    if (!confirmed && selectDirty(this.store.getState())) {
+      this.store.setState({ pendingOpen: file, dialog: "openAsk" });
+      return;
+    }
     const handler = this.pickHandler;
     if (!handler) return this.open(await readFile(file));
     if (this.picking) return;

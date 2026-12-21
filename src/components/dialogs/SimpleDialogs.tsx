@@ -5,7 +5,8 @@ import { isOwnedBy } from "../../lib/annotations/ownership";
 import { addRadioGroup } from "../../lib/model/formDesign";
 import { clearComments } from "../../lib/model/mutations";
 import { DEFAULT_SETTINGS } from "../../lib/storage/settings";
-import { hostSave } from "../Chrome/documentActions";
+import type { ViewerState } from "../../state/store";
+import { hostSave, saveDocument } from "../Chrome/documentActions";
 import { useViewer, useViewerState } from "../context";
 import { Dialog, Field, Segmented } from "../ui/ui";
 
@@ -336,6 +337,58 @@ export function CloseAskDialog() {
       <label className="ndv-inline-check">
         <input ref={remember} type="checkbox" /> {t("rememberDecision")}
       </label>
+    </Dialog>
+  );
+}
+
+/**
+ * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel.
+ * Save runs the usual save and keeps the document open; the user opens the file again after it.
+ */
+export function OpenAskDialog() {
+  const viewer = useViewer();
+  const { store, t, controller, allowSave } = viewer;
+  const pending = useViewerState((s) => (s.dialog === "openAsk" ? s.pendingOpen : null));
+  const fileName = useViewerState((s) => s.fileName);
+  const saveAction = (s: ViewerState) =>
+    hostSave(s, viewer) ?? (allowSave && s.mode ? () => saveDocument(viewer) : undefined);
+  const canSave = useViewerState((s) => saveAction(s) !== undefined);
+  if (!pending) return null;
+  const close = () => store.setState({ dialog: null, pendingOpen: null });
+  const dontSave = () => {
+    close();
+    void controller.openLocal(pending, true);
+  };
+  return (
+    <Dialog
+      title={t("closeAskTitle", { name: fileName })}
+      open
+      closeButton={false}
+      onClose={close}
+      footer={
+        <>
+          <button type="button" className="ndv-button" onClick={dontSave}>
+            {t("dontSave")}
+          </button>
+          <button type="button" className="ndv-button" onClick={close}>
+            {t("cancel")}
+          </button>
+          {canSave && (
+            <button
+              type="button"
+              className="ndv-button ndv-button-primary"
+              onClick={() => {
+                close();
+                saveAction(store.getState())?.();
+              }}
+            >
+              {t("save")}
+            </button>
+          )}
+        </>
+      }
+    >
+      {null}
     </Dialog>
   );
 }

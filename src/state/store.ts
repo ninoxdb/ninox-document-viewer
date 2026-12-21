@@ -56,6 +56,7 @@ export type DialogKind =
   | "uploadVersion"
   | "clearComments"
   | "closeAsk"
+  | "openAsk"
   | "discard"
   | "radioOptions";
 
@@ -209,6 +210,8 @@ export interface ViewerState {
   restoreTarget: number | null;
   /** File chosen for "Upload new version…", asked about by the upload dialog (EF18). */
   uploadFile: File | null;
+  /** File the user chose to open while there are unsaved changes; the open confirm asks first. */
+  pendingOpen: File | null;
   /** "Sync scrolling" in compare (spec-sync-scroll SS1); off whenever compare ends, not persisted. */
   compareSync: boolean;
   /** Controller of the version pane once it shows pages; Sync scrolling is offered then (SS1). */
@@ -385,6 +388,7 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     versionView: null,
     restoreTarget: null,
     uploadFile: null,
+    pendingOpen: null,
     compareSync: false,
     comparePeer: null,
     compareDiff: false,

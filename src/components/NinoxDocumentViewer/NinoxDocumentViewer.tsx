@@ -65,6 +65,7 @@ import { SignatureDialog } from "../dialogs/SignatureDialog";
 import {
   ClearCommentsDialog,
   CloseAskDialog,
+  OpenAskDialog,
   DiscardDialog,
   PasswordDialog,
   RadioOptionsDialog,
@@ -972,6 +973,14 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
     );
 
     const hostFile = !!file;
+    // Standalone, a reload or tab close would lose unsaved changes; a host keeps its own file.
+    const unloadGuard = useStore(store, (s) => !hostFile && selectDirty(s));
+    useEffect(() => {
+      if (!unloadGuard) return;
+      const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+      window.addEventListener("beforeunload", warn);
+      return () => window.removeEventListener("beforeunload", warn);
+    }, [unloadGuard]);
     useKeyboardShortcuts(rootRef, store, controller, runtime, {
       t,
       hostFile,
@@ -1223,6 +1232,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
           <StructuralConfirmDialog />
           <ClearCommentsDialog />
           <CloseAskDialog />
+          <OpenAskDialog />
           <DiscardDialog />
           <RadioOptionsDialog />
           <SignatureDialog />
