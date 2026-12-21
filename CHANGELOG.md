@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows
 - The download action is called "Export" everywhere: the title-bar button (before "Save" without a host save), the main-menu item and shortcuts dialog (before "Save as / Export") and the dialog title now match its "Export" button. "Save" is used only for a host save (`onSave`, `onSaveText`).
 - "Clear all comments" in the Annotate toolbar has its own icon and a text label instead of the bin used to delete a single item, and its confirm button is styled as destructive.
 
+### Fixed
+
+- Comment card headers wrap instead of cutting the author name to "Synthetic …" at the default panel width; the page and date line, which an expanded card hid completely, shows again.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed
