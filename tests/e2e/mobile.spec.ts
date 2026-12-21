@@ -80,6 +80,24 @@ test.describe("mobile layout @mobile", () => {
     await expect(viewer.commentCards).toHaveCount(0);
   });
 
+  test("the delete toast's Undo and close buttons are big enough to tap", async ({ viewer }) => {
+    await viewer.topBarButton("Toggle left panel").click();
+    await viewer.pagesPanelButton("Delete page").click();
+    await expect(viewer.thumbnails).toHaveCount(2);
+    const toast = viewer.toast("Page 1 deleted");
+    await expect(toast).toBeVisible();
+
+    for (const name of ["Undo", "Close"]) {
+      const box = (await toast.getByRole("button", { name }).boundingBox())!;
+      expect(box.width, name).toBeGreaterThanOrEqual(44);
+      expect(box.height, name).toBeGreaterThanOrEqual(44);
+    }
+    // One line (48 px); a toast squeezed to half the width wraps onto two.
+    expect((await toast.boundingBox())!.height).toBeLessThan(60);
+    await toast.getByRole("button", { name: "Undo" }).tap();
+    await expect(viewer.thumbnails).toHaveCount(3);
+  });
+
   test("search and zoom controls fit the screen", async ({ viewer, page }) => {
     await viewer.topBarButton("Search").click();
     const search = page.getByRole("search");

@@ -1,5 +1,6 @@
 import { AlertTriangle, FileText, FolderOpen, Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import type { DocumentModel } from "../../lib/model/types";
 import { languageLabel, textFormats } from "../../lib/text/languages";
 import { useViewer, useViewerState } from "../context";
 
@@ -163,6 +164,7 @@ export function Toasts() {
           id={toast.id}
           kind={toast.kind}
           message={toast.message}
+          undoOf={toast.undoOf}
           onDone={() => store.getState().dismissToast(toast.id)}
         />
       ))}
@@ -174,22 +176,43 @@ function ToastItem({
   closeLabel,
   kind,
   message,
+  undoOf,
   onDone,
 }: {
   closeLabel: string;
   id: number;
   kind: string;
   message: string;
+  undoOf?: DocumentModel;
   onDone: () => void;
 }) {
+  const { store, t } = useViewer();
+  // Undo only while the document is still exactly what the delete made (issue #94 D3).
+  // Not while a version is shown: the current document is hidden then (keys are off there too).
+  const canUndo = useViewerState(
+    (s) => !!undoOf && s.history?.present === undoOf && !s.readOnly && !s.versionView,
+  );
   return (
     <div
       className="ndv-toast"
       data-kind={kind}
+      data-undo={undoOf ? "" : undefined}
       role={kind === "error" ? "alert" : "status"}
       onAnimationEnd={(e) => e.animationName === "ndv-toast-out" && onDone()}
     >
       {message}
+      {canUndo && (
+        <button
+          type="button"
+          className="ndv-toast-undo"
+          onClick={() => {
+            if (store.getState().history?.present === undoOf) store.getState().undo();
+            onDone();
+          }}
+        >
+          {t("undo")}
+        </button>
+      )}
       <button type="button" aria-label={closeLabel} data-tooltip={closeLabel} onClick={onDone}>
         ×
       </button>

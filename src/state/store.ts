@@ -115,6 +115,8 @@ export interface Toast {
   id: number;
   message: string;
   kind: "info" | "error" | "success";
+  /** The document a delete produced: the toast offers Undo while this is still the present state. */
+  undoOf?: DocumentModel;
 }
 
 /** Kind of document shown: PDF tools, image, read-only Office document, or text editor. */
@@ -260,7 +262,7 @@ export interface ViewerActions {
   setZoom(zoom: number, mode?: ViewerSettings["zoomMode"]): void;
   setSearch(patch: Partial<SearchState>): void;
   openDialog(dialog: DialogKind | null): void;
-  toast(message: string, kind?: Toast["kind"]): void;
+  toast(message: string, kind?: Toast["kind"], undoOf?: DocumentModel): void;
   dismissToast(id: number): void;
   markSaved(): void;
   /** Answers the pending structural confirm: accept continues (or applies the batch), Cancel discards it. */
@@ -472,9 +474,9 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     openDialog(dialog) {
       set({ dialog });
     },
-    toast(message, kind = "info") {
+    toast(message, kind = "info", undoOf) {
       const id = ++toastCounter;
-      set({ toasts: [...get().toasts, { id, message, kind }].slice(-3) });
+      set({ toasts: [...get().toasts, { id, message, kind, undoOf }].slice(-3) });
     },
     dismissToast(id) {
       set({ toasts: get().toasts.filter((t) => t.id !== id) });
@@ -498,6 +500,31 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
         : Promise.resolve();
     },
   }));
+}
+
+/**
+ * Commits a delete and, once any structural confirm is answered, toasts `message` with Undo
+ * (issue #94) if the document changed.
+ *
+ * @param store - The viewer store.
+ * @param change - The delete to commit.
+ * @param message - Toast text, e.g. "Page 2 deleted".
+ */
+export async function commitDelete(
+  store: ViewerStore,
+  change: Change,
+  message: string,
+): Promise<void> {
+  const before = selectDoc(store.getState());
+  store.getState().commit(change);
+  await store.getState().structuralSettled();
+  const history = store.getState().history;
+  if (!before || !history) return;
+  // The step recorded right after `before` is this delete's (with a confirmed batch, or foreign
+  // annotations marked for flattening). None after it: refused or cancelled; `before` gone: another document.
+  const steps = [...history.past, history.present];
+  const at = steps.indexOf(before);
+  if (at >= 0 && at + 1 < steps.length) store.getState().toast(message, "info", steps[at + 1]);
 }
 
 /**

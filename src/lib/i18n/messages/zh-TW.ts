@@ -84,6 +84,18 @@ export const zhTW: Messages = {
   pagesInserted: {
     other: "已插入 {count} 頁",
   },
+  pageDeleted: "已刪除第 {page} 頁",
+  pagesDeleted: {
+    other: "已刪除 {count} 頁",
+  },
+  annotationDeleted: "已刪除註解",
+  annotationsDeleted: {
+    other: "已刪除 {count} 個註解",
+  },
+  fieldDeleted: "已刪除表單欄位",
+  fieldsDeleted: {
+    other: "已刪除 {count} 個表單欄位",
+  },
   selectAll: "全選",
   copy: "複製",
   cut: "剪下",

@@ -3323,16 +3323,17 @@ fieldset.ndv-form-props {
 
 /* ------------------------------------------------------------------ toasts */
 
+/* Full width (clicks pass through), so a toast is not squeezed to half the area before wrapping. */
 .ndv-toasts {
   position: absolute;
+  right: 0;
   bottom: 70px;
-  left: 50%;
+  left: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -3415,6 +3416,18 @@ fieldset.ndv-form-props {
     ndv-toast-out 0.3s ease-in 9s forwards;
 }
 
+/* issue #94: a toast with Undo stays 9 s and waits while the pointer or focus is on it. */
+.ndv-toast[data-undo] {
+  animation:
+    ndv-toast-in 0.18s ease-out,
+    ndv-toast-out 0.3s ease-in 9s forwards;
+}
+
+/* Only the fade-out pauses; the fade-in still runs when the toast appears under the pointer. */
+.ndv-toast[data-undo]:is(:hover, :focus-within) {
+  animation-play-state: running, paused;
+}
+
 .ndv-toast[data-kind="success"]::before {
   content: "✓";
   color: #4ade80;
@@ -3428,6 +3441,32 @@ fieldset.ndv-form-props {
   font-size: 18px;
   cursor: pointer;
   opacity: 0.7;
+}
+
+/* A visible button, so the area to click or tap shows. */
+.ndv-toast button.ndv-toast-undo {
+  padding: 4px 12px;
+  border-radius: var(--ndv-radius);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: inherit;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.ndv-toast button.ndv-toast-undo:hover {
+  background: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+/* Touch: toast buttons get a 44 px target; the toast's own padding shrinks to keep it compact. */
+@media (pointer: coarse) {
+  .ndv-toast {
+    padding-block: 2px;
+  }
+
+  .ndv-toast button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 @keyframes ndv-toast-in {
@@ -3582,6 +3621,14 @@ fieldset.ndv-form-props {
 
   .ndv-toast {
     animation: ndv-toast-out 0.01ms linear 5s forwards !important;
+  }
+
+  .ndv-toast[data-undo] {
+    animation: ndv-toast-out 0.01ms linear 9s forwards !important;
+  }
+
+  .ndv-toast[data-undo]:is(:hover, :focus-within) {
+    animation-play-state: paused !important;
   }
 }
 
