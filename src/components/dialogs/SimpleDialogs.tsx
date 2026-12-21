@@ -281,7 +281,7 @@ export function ClearCommentsDialog() {
           <button type="button" className="ndv-button" onClick={close}>
             {t("cancel")}
           </button>
-          <button type="button" className="ndv-button ndv-button-primary" onClick={clear}>
+          <button type="button" className="ndv-button ndv-button-danger" onClick={clear}>
             {t("clearComments")}
           </button>
         </>
