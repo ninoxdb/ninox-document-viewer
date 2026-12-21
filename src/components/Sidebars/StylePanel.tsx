@@ -357,8 +357,8 @@ export function StylePanel() {
             : t("annotationCount", { count: selected.length })}
         </p>
         <p className="ndv-meta">
-          {t("author")}: {first.author} · {t("created")}:{" "}
-          {new Date(first.createdAt).toLocaleString(locale)}
+          {first.author && `${t("author")}: ${first.author} · `}
+          {t("created")}: {new Date(first.createdAt).toLocaleString(locale)}
         </p>
         {editable.length > 0 && <StyleEditor {...commonStyles(editable)} onChange={update} />}
         <div className="ndv-panel-actions">

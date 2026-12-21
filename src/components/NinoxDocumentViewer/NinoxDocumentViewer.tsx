@@ -1528,7 +1528,7 @@ function handleClipboardKey(
     const now = new Date().toISOString();
     const { authorId } = s.identity;
     const pasted = pasteAnnotations(page, {
-      author: s.settings.author || t("author"),
+      author: s.settings.author,
       authorId,
       now,
     });
