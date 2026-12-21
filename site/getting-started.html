@@ -60,7 +60,8 @@ cp -r node_modules/@ninox/ninox-document-viewer/dist/lib/pdfjs public/ndv/pdfjs<
               <h3>Render the viewer</h3>
               <p>
                 Give it a container with a height. The viewer fills it. Pass the file as bytes and a
-                name; the name decides the document type.
+                name; the viewer reads the type from the content and the name, so pass the real file
+                name.
               </p>
               <pre><span class="k">import</span> { NinoxDocumentViewer } <span class="k">from</span> <span class="s">"@ninox/ninox-document-viewer"</span>;
 <span class="k">import</span> <span class="s">"@ninox/ninox-document-viewer/style.css"</span>;
@@ -118,6 +119,11 @@ npm ci
 npm run dev   <span class="c"># http://localhost:5173, needs Node 24</span></pre>
           <p class="hint">
             Next: <a href="./docs.html">props and API reference →</a> ·
+            <a
+              href="https://github.com/ninoxdb/ninox-document-viewer/blob/main/docs/guides/integrator-guide.md"
+              >integrator guide →</a
+            >
+            ·
             <a href="./demo.html">try the live demo →</a>
           </p>
         </div>

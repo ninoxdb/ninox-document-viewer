@@ -8,6 +8,15 @@ libraries with licences that allow closed-source commercial use (see [THIRD_PART
 
 It ships as a React component / JavaScript package and as a standalone web app.
 
+## Documentation
+
+- [Integrator guide](docs/guides/integrator-guide.md): install, every prop, the handle API, saving, host callbacks,
+  styling, security notes and troubleshooting, for developers embedding the viewer.
+- [User guide](docs/guides/user-guide.md): what people using the viewer can do, keyboard shortcuts, privacy and
+  limitations.
+- [Docs index](docs/README.md): all guides and architecture decision records. Website and live demo:
+  [ninoxdb.github.io/ninox-document-viewer](https://ninoxdb.github.io/ninox-document-viewer/).
+
 ## Features
 
 | Area                | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -65,6 +74,8 @@ dependencies, so the bundle contains the host's single React.
 
 ## Using the package
 
+A short reference follows; the [integrator guide](docs/guides/integrator-guide.md) explains each part with examples.
+
 ```tsx
 import { NinoxDocumentViewer, type NinoxDocumentViewerHandle } from "@ninox/ninox-document-viewer";
 import "@ninox/ninox-document-viewer/style.css";
@@ -100,7 +111,7 @@ Props: `file`, `xfdf`, `design` (`classic` | `modern`), `theme` (a forced `desig
 settings), `titleBarColor` (`{ background, foreground }` CSS colours replacing the brand colours of the title bar and ribbon
 head in both themes), `appName` (product name above the file name in the title bar; default "NinoxDocumentViewer", translated),
 `locale` (default UI language, see below), `author`, `authorId`
-(user id stored on new annotations and replies; with `author` it decides which annotations the user may change), `users`
+(user id stored on new annotations and replies; with `author` it decides which annotations and replies are the user's own, e.g. for "Clear all comments"), `users`
 (`{ id, name }[]` for `@` mentions and the "Mentions me" filter), `readOnly`, `onClose` (called without arguments),
 `saveOnClose` (the host saves on `onClose`: shows the setting "When closing with unsaved changes"), `onDiscard` (close
 without any write; with `saveOnClose` the viewer asks Save / Don't save / Cancel on a close with unsaved changes and offers
