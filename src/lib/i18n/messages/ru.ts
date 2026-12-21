@@ -26,7 +26,7 @@ export const ru: Messages = {
   more: "Ещё",
   unsaved: "Несохранённые изменения",
   dropTitle: "Перетащите документ сюда",
-  dropHint: "PDF, изображения, документы Word и текстовые файлы",
+  dropHint: "PDF, изображения, документы Word, PowerPoint и Excel, чертежи CAD и текстовые файлы",
   dropOverlay: "Отпустите, чтобы открыть",
   dropInsert: "Отпустите, чтобы вставить страницы",
   orChoose: "или выберите файл",

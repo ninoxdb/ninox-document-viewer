@@ -26,7 +26,7 @@ export const de: Messages = {
   more: "Mehr",
   unsaved: "Ungespeicherte Änderungen",
   dropTitle: "Dokument hier ablegen",
-  dropHint: "PDF, Bilder, Word-Dokumente und Textdateien",
+  dropHint: "PDF, Bilder, Word-, PowerPoint- und Excel-Dokumente, CAD-Zeichnungen und Textdateien",
   dropOverlay: "Zum Öffnen loslassen",
   dropInsert: "Zum Einfügen der Seiten loslassen",
   orChoose: "oder Datei auswählen",

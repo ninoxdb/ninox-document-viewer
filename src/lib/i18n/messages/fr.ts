@@ -30,7 +30,7 @@ export const fr: Messages = {
   unsaved: "Modifications non enregistrées",
   // empty state
   dropTitle: "Déposez un document ici",
-  dropHint: "PDF, images, documents Word et fichiers texte",
+  dropHint: "PDF, images, documents Word, PowerPoint et Excel, dessins CAO et fichiers texte",
   dropOverlay: "Relâchez pour ouvrir",
   dropInsert: "Relâchez pour insérer les pages",
   orChoose: "ou choisissez un fichier",

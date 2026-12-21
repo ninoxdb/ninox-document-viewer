@@ -26,7 +26,7 @@ export const zhCN: Messages = {
   more: "更多",
   unsaved: "未保存的更改",
   dropTitle: "将文档拖放到此处",
-  dropHint: "PDF、图片、Word 文档和文本文件",
+  dropHint: "PDF、图片、Word、PowerPoint 和 Excel 文档、CAD 图纸和文本文件",
   dropOverlay: "松开即可打开",
   dropInsert: "松开即可插入页面",
   orChoose: "或选择文件",

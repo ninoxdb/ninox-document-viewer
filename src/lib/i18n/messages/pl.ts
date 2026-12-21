@@ -26,7 +26,7 @@ export const pl: Messages = {
   more: "Więcej",
   unsaved: "Niezapisane zmiany",
   dropTitle: "Upuść dokument tutaj",
-  dropHint: "PDF, obrazy, dokumenty Word i pliki tekstowe",
+  dropHint: "PDF, obrazy, dokumenty Word, PowerPoint i Excel, rysunki CAD i pliki tekstowe",
   dropOverlay: "Upuść, aby otworzyć",
   dropInsert: "Upuść, aby wstawić strony",
   orChoose: "lub wybierz plik",

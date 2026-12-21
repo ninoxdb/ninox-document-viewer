@@ -26,7 +26,7 @@ export const ca: Messages = {
   more: "Més",
   unsaved: "Canvis no desats",
   dropTitle: "Deixeu anar un document aquí",
-  dropHint: "PDF, imatges, documents de Word i fitxers de text",
+  dropHint: "PDF, imatges, documents de Word, PowerPoint i Excel, dibuixos de CAD i fitxers de text",
   dropOverlay: "Deixeu anar per obrir",
   dropInsert: "Deixeu anar per inserir pàgines",
   orChoose: "o trieu un fitxer",
