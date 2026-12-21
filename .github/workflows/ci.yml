@@ -23,6 +23,8 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run build
+      # The built entries ".", "./thumbnail" and "./core" in plain Node.js, through package exports.
+      - run: npm run test:smoke
       # Production dependencies only: dev tooling findings do not ship.
       - run: npm audit --omit=dev --audit-level=high
 

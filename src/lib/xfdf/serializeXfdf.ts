@@ -17,6 +17,7 @@ import {
   formatNumber,
   formatPointList,
 } from "./values";
+import { parseXml, type XmlElement } from "./xml";
 
 const XFDF_NAMESPACE = "http://ns.adobe.com/xfdf/";
 
@@ -260,13 +261,9 @@ function customDataNode(data: Record<string, string>): XmlNode[] {
 function ignoreWarning(): void {}
 
 /** Parses a single serialized element the way {@link parseXfdf} would see it. */
-function reparse(xml: string): Element {
-  const document = new DOMParser().parseFromString(
-    `<xfdf xmlns="${XFDF_NAMESPACE}"><annots>${xml}</annots></xfdf>`,
-    "application/xml",
-  );
+function reparse(xml: string): XmlElement {
   // writeXml only produces well-formed XML, so the element is always present.
-  return document.getElementsByTagNameNS(XFDF_NAMESPACE, "annots")[0].firstElementChild as Element;
+  return parseXml(`<annots>${xml}</annots>`).children[0];
 }
 
 function annotationNode(annotation: Annotation, pageIndex: number): XmlNode | null {

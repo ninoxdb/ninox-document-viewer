@@ -4,6 +4,7 @@ import {
   PasswordResponses,
   type PDFDocumentProxy,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { passwordError } from "./errors";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -34,13 +35,7 @@ export async function closePdf(doc: PDFDocumentProxy): Promise<void> {
   tasks.delete(doc);
 }
 
-/** Thrown when a PDF needs a password or the given password is wrong. */
-export class PdfPasswordError extends Error {
-  constructor(readonly incorrect: boolean) {
-    super(incorrect ? "Incorrect password" : "Password required");
-    this.name = "PdfPasswordError";
-  }
-}
+export { PdfPasswordError } from "./errors";
 
 /**
  * Opens a PDF with pdf.js.
@@ -67,10 +62,6 @@ export async function openPdf(bytes: Uint8Array, password?: string): Promise<PDF
     tasks.set(doc, task);
     return doc;
   } catch (error) {
-    if (error instanceof Error && error.name === "PasswordException") {
-      const code = (error as Error & { code?: number }).code;
-      throw new PdfPasswordError(code === PasswordResponses.INCORRECT_PASSWORD);
-    }
-    throw error;
+    throw passwordError(error, PasswordResponses.INCORRECT_PASSWORD);
   }
 }

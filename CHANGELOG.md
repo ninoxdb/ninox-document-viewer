@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Headless core: a Node.js entry `@ninox/ninox-document-viewer/core` for PDF and images, without React or a DOM, so hosts can build server-side tools (for example for AI agents) on the viewer's document logic. `openDocument` (model, page text, search with text quads returning `{ matches, truncated }` capped by `maxMatches`, default 10,000, outline, attachments, layers, signature fields, passwords, stored XFDF), `applyXfdf` and `toXfdf`, `exportPdf` (the host save of `exportAnnotatedPdf()` by default; flatten, burn stamps, exclude, pages, PDF versions, PDF/A, protection), `exportImage`, `canEmbedAnnotations`, `renderPage` (any page as JPEG or PNG with annotations drawn), `insertFile`, `attachFile`, `signatures` (whether a document is signed: digital fields, not verified, and handwritten signatures with parsed signing line and image), `mutations`, `create` factories (author and author id required; no factory for handwritten signatures; the core's mutations refuse to add or change a signature or signing line) and `diff`. Errors are typed (`CoreError`), warnings are returned. See ADR 0018.
+- `nodeFontProvider` for `buildPdf` in Node.js, using the bundled Noto fonts.
+- `npm run test:smoke` imports the built `.`, `./thumbnail` and `./core` entries in plain Node.js; CI runs it after the build.
+
+### Changed
+
+- XFDF is read without `DOMParser` (a small built-in XML reader), so `parseXfdf` and `serializeXfdf` work in Node.js and workers. A DOCTYPE with an internal subset is refused.
+- The viewer opens PDFs, imports and exports XFDF and builds the host save through the same functions as the headless core. Its behaviour does not change.
+
+### Fixed
+
+- The handle's `exportPdf()` of an encrypted PDF wrote a file that did not open with its password; it now keeps the source's protection, as the export dialog does, and rejects a different `protection` with `CoreError` `PROTECTION_LOCKED` instead of ignoring it.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed

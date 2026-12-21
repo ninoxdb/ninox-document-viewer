@@ -31,6 +31,7 @@ import {
   parsePointList,
   toRect,
 } from "./values";
+import type { XmlElement } from "./xml";
 
 /** Receives a human-readable message for every recoverable problem. */
 export type WarningSink = (message: string) => void;
@@ -149,7 +150,7 @@ export function iconFromStampLabel(label: string): string | null {
  * @param name - Local name, case-sensitive.
  * @returns The child, or `null`.
  */
-export function childElement(element: Element, name: string): Element | null {
+export function childElement(element: XmlElement, name: string): XmlElement | null {
   for (const child of Array.from(element.children)) {
     if (child.localName === name) return child;
   }
@@ -162,7 +163,7 @@ export function childElement(element: Element, name: string): Element | null {
  * @param element - Annotation element.
  * @returns The parsed object; empty when absent or not a JSON object.
  */
-export function readCustomData(element: Element): Record<string, unknown> {
+export function readCustomData(element: XmlElement): Record<string, unknown> {
   const bytes = childElement(element, "trn-custom-data")?.getAttribute("bytes");
   if (!bytes) return {};
   try {
@@ -175,41 +176,41 @@ export function readCustomData(element: Element): Record<string, unknown> {
   }
 }
 
-function readNumber(element: Element, name: string, fallback: number): number {
+function readNumber(element: XmlElement, name: string, fallback: number): number {
   const raw = element.getAttribute(name);
   const value = raw === null || raw.trim() === "" ? NaN : Number(raw);
   return Number.isFinite(value) ? value : fallback;
 }
 
-function readChildText(element: Element, name: string): string | null {
+function readChildText(element: XmlElement, name: string): string | null {
   return childElement(element, name)?.textContent ?? null;
 }
 
 /** Reads a property that XFDF writers put either in an attribute or a child element. */
-function readAttributeOrChild(element: Element, name: string): string | null {
+function readAttributeOrChild(element: XmlElement, name: string): string | null {
   return element.getAttribute(name) ?? readChildText(element, name);
 }
 
-function readFlags(element: Element): string[] {
+function readFlags(element: XmlElement): string[] {
   return (element.getAttribute("flags") ?? "").split(",").map((flag) => flag.trim().toLowerCase());
 }
 
-function readDash(element: Element): number[] {
+function readDash(element: XmlElement): number[] {
   if (element.getAttribute("style") === "solid") return [];
   return parseNumberList(element.getAttribute("dashes"));
 }
 
-function readLineEnding(element: Element, name: string): LineEnding {
+function readLineEnding(element: XmlElement, name: string): LineEnding {
   const value = element.getAttribute(name);
   return LINE_ENDINGS.find((ending) => ending === value) ?? "None";
 }
 
-function readPoint(element: Element, name: string): Point | null {
+function readPoint(element: XmlElement, name: string): Point | null {
   const points = parsePointList(element.getAttribute(name));
   return points.length === 1 ? points[0] : null;
 }
 
-function readGeometry(element: Element, type: AnnotationType): Point[] {
+function readGeometry(element: XmlElement, type: AnnotationType): Point[] {
   switch (type) {
     case "ink":
       return readStrokes(element).flat();
@@ -225,7 +226,7 @@ function readGeometry(element: Element, type: AnnotationType): Point[] {
   }
 }
 
-function readStrokes(element: Element): Point[][] {
+function readStrokes(element: XmlElement): Point[][] {
   const inklist = childElement(element, "inklist");
   if (!inklist) return [];
   return Array.from(inklist.children)
@@ -239,18 +240,18 @@ function quadFromRect(rect: PdfRect): number[] {
   return [x1, y2, x2, y2, x1, y1, x2, y1];
 }
 
-function readNoteIcon(element: Element): NoteIcon {
+function readNoteIcon(element: XmlElement): NoteIcon {
   const icon = element.getAttribute("icon");
   return NOTE_ICONS.find((candidate) => candidate === icon) ?? "Note";
 }
 
 /** Clockwise model rotation from the counter-clockwise XFDF/PDF `rotation`. */
-function readRotation(element: Element): number {
+function readRotation(element: XmlElement): number {
   const rotation = readNumber(element, "rotation", 0);
   return rotation === 0 ? 0 : (((360 - rotation) % 360) + 360) % 360;
 }
 
-function hasStampSource(element: Element): boolean {
+function hasStampSource(element: XmlElement): boolean {
   return Boolean(
     readChildText(element, "imagedata")?.trim().startsWith("data:image/") ||
     element.getAttribute("icon"),
@@ -258,7 +259,7 @@ function hasStampSource(element: Element): boolean {
 }
 
 /** The stamp's appearance, or null for an image that is not a PNG/JPEG base64 data URL. */
-function readStampAppearance(element: Element, color: HexColor | null): StampAppearance | null {
+function readStampAppearance(element: XmlElement, color: HexColor | null): StampAppearance | null {
   const imageData = readChildText(element, "imagedata")?.trim();
   if (imageData?.startsWith("data:image/")) {
     const image = { kind: "image" as const, dataUrl: imageData };
@@ -274,14 +275,14 @@ function readStampAppearance(element: Element, color: HexColor | null): StampApp
 }
 
 /** `fringe` (`/RD`) as left, top, right, bottom; zeros when absent or malformed. */
-function readFringe(element: Element): number[] {
+function readFringe(element: XmlElement): number[] {
   const fringe = parseNumberList(element.getAttribute("fringe"));
   return fringe.length === 4 ? fringe : [0, 0, 0, 0];
 }
 
 /** A callout's leader line and text box (`intent="FreeTextCallout"`, AP2.5), or null for a plain text box. */
 function readCallout(
-  element: Element,
+  element: XmlElement,
   rect: PdfRect,
 ): Pick<FreeTextAnnotation, "rect" | "callout"> | null {
   const points = parsePointList(element.getAttribute("callout"));
@@ -301,7 +302,7 @@ function readCallout(
 }
 
 function readFreeText(
-  element: Element,
+  element: XmlElement,
 ): Pick<FreeTextAnnotation, "text" | "font" | "textColor" | "align" | "fillColor" | "borderWidth"> {
   const appearance = parseDefaultAppearance(readAttributeOrChild(element, "defaultappearance"));
   const style = parseDefaultStyle(readAttributeOrChild(element, "defaultstyle"));
@@ -326,12 +327,12 @@ function readFreeText(
   };
 }
 
-function readContents(element: Element): string {
+function readContents(element: XmlElement): string {
   return readChildText(element, "contents") ?? element.getAttribute("contents") ?? "";
 }
 
 function readTypeFields(
-  element: Element,
+  element: XmlElement,
   type: AnnotationType,
   color: HexColor | null,
   rect: PdfRect,
@@ -414,7 +415,7 @@ function defaultColor(type: AnnotationType): HexColor {
  * @returns The annotation, or `null` when the element is unsupported or lacks required geometry.
  */
 export function readBaseAnnotation(
-  element: Element,
+  element: XmlElement,
   pageId: string,
   warn: WarningSink,
 ): Annotation | null {
@@ -478,7 +479,7 @@ export function readBaseAnnotation(
  * @returns The annotation, or `null` when it cannot be read.
  */
 export function readAnnotationElement(
-  element: Element,
+  element: XmlElement,
   pageId: string,
   warn: WarningSink,
 ): Annotation | null {
@@ -502,7 +503,7 @@ export function readAnnotationElement(
   return result;
 }
 
-function readNdvData(element: Element, warn: WarningSink): unknown {
+function readNdvData(element: XmlElement, warn: WarningSink): unknown {
   const raw = readCustomData(element)[NDV_DATA_KEY];
   if (typeof raw !== "string") return undefined;
   try {
@@ -519,7 +520,7 @@ function readNdvData(element: Element, warn: WarningSink): unknown {
  * @param element - Reply element.
  * @returns The reply.
  */
-export function readBaseReply(element: Element): Reply {
+export function readBaseReply(element: XmlElement): Reply {
   return {
     id: element.getAttribute("name") || createId(),
     author: element.getAttribute("title") ?? "",
@@ -538,7 +539,7 @@ export function readBaseReply(element: Element): Reply {
  * @param warn - Receives a message for rejected overrides.
  * @returns The reply.
  */
-export function readReplyElement(element: Element, warn: WarningSink): Reply {
+export function readReplyElement(element: XmlElement, warn: WarningSink): Reply {
   const base = readBaseReply(element);
   const overrides = readNdvData(element, warn);
   if (overrides === undefined) return base;
@@ -555,7 +556,7 @@ export function readReplyElement(element: Element, warn: WarningSink): Reply {
  * @param element - State annotation element.
  * @returns The state, or `null` for other state models and unknown states.
  */
-export function readReviewState(element: Element): ReviewStatus | null {
+export function readReviewState(element: XmlElement): ReviewStatus | null {
   if (element.getAttribute("statemodel")?.toLowerCase() !== "review") return null;
   return REVIEW_STATES[(element.getAttribute("state") ?? "").toLowerCase()] ?? null;
 }

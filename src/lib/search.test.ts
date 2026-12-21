@@ -24,6 +24,17 @@ describe("findMatches", () => {
     expect(findMatches(["a b"], "   \t", loose)).toEqual([]);
   });
 
+  it("stops after the limit, across pages", () => {
+    const pages = ["cat cat", "cat", "cat"];
+    expect(findMatches(pages, "cat", loose, 3)).toEqual([
+      { pageIndex: 0, start: 0, end: 3 },
+      { pageIndex: 0, start: 4, end: 7 },
+      { pageIndex: 1, start: 0, end: 3 },
+    ]);
+    expect(findMatches(pages, "cat", loose, 1)).toHaveLength(1);
+    expect(findMatches(pages, "cat", loose)).toHaveLength(4);
+  });
+
   it("returns no matches when there are no pages", () => {
     expect(findMatches([], "cat", loose)).toEqual([]);
   });

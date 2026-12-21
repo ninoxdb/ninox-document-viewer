@@ -4,7 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { HOST_SAMPLE_XFDF } from "../../../tests/fixtures/xfdf/hostSample";
+import { makeAnnotation } from "../../../tests/fixtures/factories";
+import type { StampAnnotation } from "../../lib/model/types";
 import { parseXfdf } from "../../lib/xfdf/parseXfdf";
+import { serializeXfdf } from "../../lib/xfdf/serializeXfdf";
 import { flush, makePdf, press, renderViewer, type RenderedViewer } from "../../test/renderViewer";
 
 /** Opens `bytes` with an optional stored XFDF, as the host does on every view. */
@@ -37,6 +40,29 @@ describe("XFDF round trip through the viewer", { timeout: 30000 }, () => {
 
     expect(summary(exported)).toEqual(summary(HOST_SAMPLE_XFDF));
     expect(summary(exported).map((a) => a.id)).toEqual(["circle-1", "ink-1", "sq-1"]);
+  });
+
+  it("opens a stored XFDF with the user's signatures (R2-01: the core's refusal is not the viewer's)", async () => {
+    const pdf = await makePdf();
+    const first = await reopen(pdf);
+    const doc = first.doc()!;
+    first.unmount();
+    const signature = makeAnnotation<StampAnnotation>({
+      type: "stamp",
+      id: "user-signature",
+      pageId: doc.pages[0].id,
+      appearance: { kind: "text", label: "Jane Doe", color: "#000000" },
+      isSignature: true,
+      signingLine: "Signed with Viewer | Jane Doe [u-1] | 2026-12-16 09:00 UTC",
+      rotation: 0,
+    });
+    const stored = serializeXfdf({ ...doc, annotations: [signature] });
+
+    const viewer = await reopen(pdf, stored);
+
+    expect(viewer.doc()!.annotations).toMatchObject([
+      { id: "user-signature", isSignature: true, signingLine: signature.signingLine },
+    ]);
   });
 
   it("does not duplicate embedded annotations when the PDF is reopened with its saved XFDF", async () => {
