@@ -27,7 +27,7 @@ export const it: Messages = {
   unsaved: "Modifiche non salvate",
   // empty state
   dropTitle: "Trascinare qui un documento",
-  dropHint: "PDF, immagini, documenti Word e file di testo",
+  dropHint: "PDF, immagini, documenti Word, PowerPoint ed Excel, disegni CAD e file di testo",
   dropOverlay: "Rilasciare per aprire",
   dropInsert: "Rilasciare per inserire le pagine",
   orChoose: "oppure scegliere un file",

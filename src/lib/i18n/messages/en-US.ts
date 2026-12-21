@@ -27,7 +27,7 @@ export const enUS = {
   unsaved: "Unsaved changes",
   // empty state
   dropTitle: "Drop a document here",
-  dropHint: "PDF, images, Word documents and text files",
+  dropHint: "PDF, images, Word, PowerPoint and Excel documents, CAD drawings and text files",
   dropOverlay: "Drop to open",
   dropInsert: "Drop to insert pages",
   orChoose: "or choose a file",

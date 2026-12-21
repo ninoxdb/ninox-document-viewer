@@ -27,7 +27,7 @@ export const es: Messages = {
   unsaved: "Cambios sin guardar",
   // empty state
   dropTitle: "Suelte un documento aquí",
-  dropHint: "PDF, imágenes, documentos de Word y archivos de texto",
+  dropHint: "PDF, imágenes, documentos de Word, PowerPoint y Excel, dibujos CAD y archivos de texto",
   dropOverlay: "Suelte para abrir",
   dropInsert: "Suelte para insertar páginas",
   orChoose: "o elija un archivo",
