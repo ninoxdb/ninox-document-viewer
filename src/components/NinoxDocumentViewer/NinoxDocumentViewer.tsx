@@ -41,7 +41,13 @@ import {
 } from "../../lib/storage/settings";
 import { ViewerController, readFile, type InputFile } from "../../state/controller.browser";
 import { ViewerRuntime } from "../../state/runtime.browser";
-import { createViewerStore, selectDirty, selectDoc, type ViewerStore } from "../../state/store";
+import {
+  commitDelete,
+  createViewerStore,
+  selectDirty,
+  selectDoc,
+  type ViewerStore,
+} from "../../state/store";
 import { changesStructure } from "../../state/structural";
 import { refreshVersions } from "../../state/versions";
 import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
@@ -999,6 +1005,8 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
     // "Show differences" (DV1) replaces both compare panes; they stay mounted to keep unsaved text,
     // undo history and folds.
     const diffShown = useStore(store, (s) => s.compareDiff && !!s.versionView?.compare);
+    // An opened version alone, or the text differences, hide the current document (V8).
+    const currentHidden = (!!versionView && !versionView.compare) || diffShown;
     // Compare panes show only the document and its status bar (U4d).
     const comparing = useContext(InComparePane) || !!versionView?.compare;
     const hasDoc = (mode === "pdf" || mode === "image") && status !== "error";
@@ -1154,10 +1162,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
               />
             )}
             {/* Stays mounted while a version is shown, so unsaved changes are kept (V8). */}
-            <div
-              className="ndv-current"
-              hidden={(!!versionView && !versionView.compare) || diffShown}
-            >
+            <div className="ndv-current" hidden={currentHidden}>
               {/* The differences show both labels; one copy each keeps them unambiguous. */}
               {versionView?.compare && !diffShown && <PaneLabel />}
               {titleBar && !comparing && <TopBar />}
@@ -1199,6 +1204,8 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
                     </>
                   )}
                   {hasDoc && pageCount > 0 && <StatusBar pageCount={pageCount} />}
+                  {/* Centred on the document area, not the whole viewer with its sidebars. */}
+                  {!currentHidden && <Toasts />}
                 </main>
                 {showRight && !comparing && <RightSidebar />}
               </div>
@@ -1230,7 +1237,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
             <StampsNotPermanentDialog prompt={stampsPrompt} onDone={() => setStampsPrompt(null)} />
           )}
           <DocumentInfoDialog />
-          <Toasts />
+          {currentHidden && <Toasts />}
           <TooltipLayer rootRef={rootRef} />
         </div>
       </ViewerContext.Provider>
@@ -1444,8 +1451,20 @@ function useKeyboardShortcuts(
         e.preventDefault();
         const ids = editableIds(s, doc);
         if (ids.length === 0) return;
-        s.commit((d) =>
-          s.selection?.kind === "widget" ? deleteWidgets(d, ids) : deleteAnnotations(d, ids),
+        const widgets = s.selection.kind === "widget";
+        const units = widgets ? selectionUnits(doc.fields, ids) : ids;
+        const count = units.length;
+        const message = widgets
+          ? count === 1
+            ? t("fieldDeleted")
+            : t("fieldsDeleted", { count })
+          : count === 1
+            ? t("annotationDeleted")
+            : t("annotationsDeleted", { count });
+        void commitDelete(
+          store,
+          (d) => (widgets ? deleteWidgets(d, units) : deleteAnnotations(d, units)),
+          message,
         );
         s.select(null);
       } else if (e.key.startsWith("Arrow") && s.selection?.kind === "widget" && doc) {

@@ -5,7 +5,7 @@ import { canEdit } from "../../lib/annotations/ownership";
 import { pdfRectToPageSpace } from "../../lib/geometry";
 import { deleteAnnotations, updateAnnotation } from "../../lib/model/mutations";
 import type { Annotation, DocumentModel, FreeTextAnnotation, PageRef } from "../../lib/model/types";
-import { selectDoc } from "../../state/store";
+import { commitDelete, selectDoc } from "../../state/store";
 import { AnnotationShape } from "../annotations/AnnotationShape";
 import { cssFont } from "../annotations/fonts";
 import { useViewer, useViewerState } from "../context";
@@ -356,7 +356,7 @@ function QuickBar({ annotation: a, editable }: { annotation: Annotation; editabl
         icon={<Trash2 size={15} />}
         disabled={!editable}
         onClick={() => {
-          state().commit((d) => deleteAnnotations(d, [a.id]));
+          void commitDelete(store, (d) => deleteAnnotations(d, [a.id]), t("annotationDeleted"));
           state().select(null);
         }}
       />

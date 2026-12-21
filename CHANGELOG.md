@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Deleting pages, annotations or form fields shows a toast ("Page 2 deleted", "2 annotations deleted", "Form field deleted") with an Undo button. Undo is offered while the delete is still the latest change; the toast stays 9 s and pauses while hovered or focused.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed

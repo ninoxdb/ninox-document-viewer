@@ -85,6 +85,18 @@ export const es: Messages = {
   movePageDown: "Bajar página",
   cannotDeleteLast: "La última página no se puede eliminar.",
   pagesInserted: { one: "{count} página insertada", other: "{count} páginas insertadas" },
+  pageDeleted: "Página {page} eliminada",
+  pagesDeleted: { one: "{count} página eliminada", other: "{count} páginas eliminadas" },
+  annotationDeleted: "Anotación eliminada",
+  annotationsDeleted: {
+    one: "{count} anotación eliminada",
+    other: "{count} anotaciones eliminadas",
+  },
+  fieldDeleted: "Campo de formulario eliminado",
+  fieldsDeleted: {
+    one: "{count} campo de formulario eliminado",
+    other: "{count} campos de formulario eliminados",
+  },
   selectAll: "Seleccionar todo",
   copy: "Copiar",
   cut: "Cortar",
