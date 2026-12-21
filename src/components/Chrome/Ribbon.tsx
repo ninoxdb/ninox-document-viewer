@@ -20,6 +20,7 @@ import {
   List,
   Lock,
   MessageSquare,
+  MessageSquareX,
   Minus,
   MousePointer2,
   PanelLeft,
@@ -36,7 +37,6 @@ import {
   Stamp,
   Strikethrough,
   TextCursorInput,
-  Trash2,
   Type,
   Underline,
   Undo2,
@@ -307,7 +307,8 @@ export function Ribbon() {
               )}
               <IconButton
                 label={t("clearComments")}
-                icon={<Trash2 size={18} />}
+                text={t("clearComments")}
+                icon={<MessageSquareX size={18} />}
                 disabled={!hasComments}
                 onClick={() => state().openDialog("clearComments")}
               />

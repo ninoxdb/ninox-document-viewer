@@ -286,6 +286,18 @@
   border-color: transparent;
 }
 
+/* Confirms an action that destroys data document-wide (Clear all comments).
+   The extra class beats the `.ndv button { color: inherit }` reset. */
+.ndv .ndv-button-danger {
+  border-color: transparent;
+  background: var(--ndv-danger);
+  color: #fff;
+}
+
+.ndv-button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ndv-danger) 85%, #000);
+}
+
 /* ------------------------------------------------------------------ top bar */
 
 .ndv-topbar {

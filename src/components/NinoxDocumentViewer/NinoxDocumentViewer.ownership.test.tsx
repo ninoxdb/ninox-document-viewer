@@ -300,9 +300,12 @@ describe("NinoxDocumentViewer shared annotation editing (EF1-EF4)", { timeout: 3
 
     chooseTool("Annotate", "Clear all comments");
     await flush();
-    fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: "Clear all comments" }),
-    );
+    const clear = within(screen.getByRole("dialog")).getByRole("button", {
+      name: "Clear all comments",
+    });
+    // #90: a document-wide delete is confirmed with a destructive-styled button.
+    expect(clear.classList).toContain("ndv-button-danger");
+    fireEvent.click(clear);
     await flush();
 
     expect(confirm).not.toHaveBeenCalled();
