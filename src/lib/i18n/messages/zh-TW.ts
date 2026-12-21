@@ -26,7 +26,7 @@ export const zhTW: Messages = {
   more: "更多",
   unsaved: "未儲存的變更",
   dropTitle: "將文件拖放到這裡",
-  dropHint: "PDF、圖片、Word 文件和文字檔",
+  dropHint: "PDF、圖片、Word、PowerPoint 和 Excel 文件、CAD 圖面和文字檔",
   dropOverlay: "放開即可開啟",
   dropInsert: "放開即可插入頁面",
   orChoose: "或選擇檔案",
