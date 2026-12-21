@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - Deleting pages, annotations or form fields shows a toast ("Page 2 deleted", "2 annotations deleted", "Form field deleted") with an Undo button. Undo is offered while the delete is still the latest change; the toast stays 9 s and pauses while hovered or focused.
 
+### Changed
+
+- "Clear all comments" in the Annotate toolbar has its own icon and a text label instead of the bin used to delete a single item, and its confirm button is styled as destructive.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed
