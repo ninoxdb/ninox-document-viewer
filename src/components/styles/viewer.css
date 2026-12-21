@@ -3312,16 +3312,17 @@ fieldset.ndv-form-props {
 
 /* ------------------------------------------------------------------ toasts */
 
+/* Full width (clicks pass through), so a toast is not squeezed to half the area before wrapping. */
 .ndv-toasts {
   position: absolute;
+  right: 0;
   bottom: 70px;
-  left: 50%;
+  left: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -3431,17 +3432,30 @@ fieldset.ndv-form-props {
   opacity: 0.7;
 }
 
+/* A visible button, so the area to click or tap shows. */
 .ndv-toast button.ndv-toast-undo {
-  padding: 2px 6px;
+  padding: 4px 12px;
   border-radius: var(--ndv-radius);
+  background: color-mix(in srgb, currentColor 16%, transparent);
   font-size: inherit;
   font-weight: 600;
-  text-decoration: underline;
   opacity: 1;
 }
 
 .ndv-toast button.ndv-toast-undo:hover {
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  background: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+/* Touch: toast buttons get a 44 px target; the toast's own padding shrinks to keep it compact. */
+@media (pointer: coarse) {
+  .ndv-toast {
+    padding-block: 2px;
+  }
+
+  .ndv-toast button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 @keyframes ndv-toast-in {
