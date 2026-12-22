@@ -9,7 +9,7 @@ export const fr: Messages = {
   open: "Ouvrir",
   openFile: "Ouvrir un fichier",
   save: "Enregistrer",
-  saveAs: "Enregistrer sous / Exporter",
+  saveAs: "Exporter",
   print: "Imprimer",
   undo: "Annuler",
   redo: "Rétablir",
@@ -321,7 +321,7 @@ export const fr: Messages = {
   stamp_forComment: "POUR AVIS",
   stamp_copy: "COPIE",
   // export
-  exportTitle: "Enregistrer sous / Exporter",
+  exportTitle: "Exporter",
   format: "Format",
   pdfVersion: "Version PDF",
   pdfaHint:

@@ -37,7 +37,7 @@ type Props = NinoxDocumentViewerProps & {
 };
 
 const NO_CHANGES = "No unsaved changes";
-const SAVE_AS = "Save as / Export";
+const SAVE_AS = "Export";
 const LEFT_TOGGLE = "Toggle left panel";
 const FULLSCREEN = "Full screen";
 const utf8 = (text: string) => new TextEncoder().encode(text);
@@ -180,13 +180,16 @@ describe("NinoxDocumentViewer Save and Open icons (SO1–SO4)", { timeout: 30000
       expect(toggle.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it("title bar: the primary button reads Save as / Export with Ctrl+Shift+S when onSave is set", async () => {
-      const { props } = withSave({ titleBar: true });
+    it.each([
+      ["with onSave", {}, "Ctrl+Shift+S"],
+      ["without onSave", { onSave: undefined }, "Ctrl+S"],
+    ])("title bar: the primary button reads Export (%s)", async (_case, extra, shortcut) => {
+      const { props } = withSave({ titleBar: true, ...(extra as Props) });
       await renderPdf(props);
 
       const primary = document.querySelector<HTMLElement>(".ndv-topbar .ndv-btn-primary")!;
       expect(primary.textContent?.trim()).toBe(SAVE_AS);
-      expect(primary.getAttribute("data-tooltip-shortcut")).toBe("Ctrl+Shift+S");
+      expect(primary.getAttribute("data-tooltip-shortcut")).toBe(shortcut);
     });
 
     it.each([

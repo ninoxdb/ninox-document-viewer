@@ -6,7 +6,7 @@ export const zhCN: Messages = {
   open: "打开",
   openFile: "打开文件",
   save: "保存",
-  saveAs: "另存为 / 导出",
+  saveAs: "导出",
   print: "打印",
   undo: "撤销",
   redo: "重做",
@@ -309,7 +309,7 @@ export const zhCN: Messages = {
   stamp_paid: "PAID",
   stamp_forComment: "FOR COMMENT",
   stamp_copy: "COPY",
-  exportTitle: "另存为 / 导出",
+  exportTitle: "导出",
   format: "格式",
   pdfVersion: "PDF 版本",
   pdfaHint:

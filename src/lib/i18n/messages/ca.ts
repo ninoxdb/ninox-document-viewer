@@ -6,7 +6,7 @@ export const ca: Messages = {
   open: "Obre",
   openFile: "Obre un fitxer",
   save: "Desa",
-  saveAs: "Desa com a / Exporta",
+  saveAs: "Exporta",
   print: "Imprimeix",
   undo: "Desfés",
   redo: "Refés",
@@ -319,7 +319,7 @@ export const ca: Messages = {
   stamp_paid: "PAGAT",
   stamp_forComment: "PER A COMENTARIS",
   stamp_copy: "CÒPIA",
-  exportTitle: "Desa com a / Exporta",
+  exportTitle: "Exporta",
   format: "Format",
   pdfVersion: "Versió de PDF",
   pdfaHint:

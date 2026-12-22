@@ -6,7 +6,7 @@ export const ru: Messages = {
   open: "Открыть",
   openFile: "Открыть файл",
   save: "Сохранить",
-  saveAs: "Сохранить как / Экспорт",
+  saveAs: "Экспортировать",
   print: "Печать",
   undo: "Отменить",
   redo: "Повторить",
@@ -338,7 +338,7 @@ export const ru: Messages = {
   stamp_paid: "ОПЛАЧЕНО",
   stamp_forComment: "ДЛЯ КОММЕНТАРИЕВ",
   stamp_copy: "КОПИЯ",
-  exportTitle: "Сохранить как / Экспорт",
+  exportTitle: "Экспортировать",
   format: "Формат",
   pdfVersion: "Версия PDF",
   pdfaHint:
