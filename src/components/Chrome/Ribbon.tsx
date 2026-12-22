@@ -303,14 +303,10 @@ export function Ribbon() {
                 <>
                   <IconButton
                     {...look(t("importXfdf"), <FileUp size={18} />)}
-                    // Labelled in every mode: the two icons are too alike to tell apart.
-                    text={t("importXfdf")}
                     onClick={() => void controller.pickXfdf()}
                   />
                   <IconButton
                     {...look(t("exportXfdf"), <FileDown size={18} />)}
-                    // Labelled in every mode: the two icons are too alike to tell apart.
-                    text={t("exportXfdf")}
                     onClick={() => void controller.downloadXfdf()}
                   />
                 </>

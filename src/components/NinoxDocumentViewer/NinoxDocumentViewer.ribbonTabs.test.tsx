@@ -1,6 +1,6 @@
 /**
  * AC2–AC5: ribbon tab rendering per `ribbonTabs` setting and the settings dialog radio group.
- * Issue #91: tool buttons per `ribbonTools`, and the import/export pair labelled in every mode.
+ * Issue #91: tool buttons per `ribbonTools`.
  */
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -126,13 +126,11 @@ describe("ribbon tool buttons", { timeout: 30000 }, () => {
     return within(within(ribbon()).getByRole("toolbar")).getByRole("button", { name });
   }
 
-  it("icons (default): tools show only an icon; import and export are labelled anyway", async () => {
+  it("icons (default): tools show only an icon", async () => {
     await viewerWith();
 
-    expect(toolbarButton("Underline").textContent).toBe("");
-    expect(toolbarButton("Keep tool active").textContent).toBe("");
-    for (const name of ["Import annotations (XFDF)", "Export annotations (XFDF)"]) {
-      expect(toolbarButton(name)).toHaveTextContent(name);
+    for (const name of ["Underline", "Keep tool active", "Export annotations (XFDF)"]) {
+      expect(toolbarButton(name).textContent).toBe("");
       expect(toolbarButton(name).querySelector("svg")).not.toBeNull();
     }
   });
