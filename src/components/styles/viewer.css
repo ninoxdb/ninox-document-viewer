@@ -584,10 +584,19 @@
 .ndv-filter-menu {
   left: auto;
   right: 0;
-  /* At the narrowest sidebar the default 240px would stick out past the panel's left edge. */
+  /* Never wider than the panel: it would stick out past the panel's left edge and be clipped. */
   min-width: min(240px, calc(var(--ndv-right-w) - 32px));
+  max-width: calc(var(--ndv-right-w) - 32px);
   max-height: 60vh;
   overflow-y: auto;
+}
+
+/* Author names come from the document and can be long: wrap them instead of widening the menu. */
+.ndv-filter-menu .ndv-menu-item {
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ndv-filter-section + .ndv-filter-section {
