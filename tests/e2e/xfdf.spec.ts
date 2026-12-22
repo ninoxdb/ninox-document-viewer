@@ -58,8 +58,13 @@ test.describe("XFDF", () => {
     expect(xml).toContain("<square");
     expect(xml).toContain(XFDF_TEXTS.reply);
 
-    // Start over with the plain PDF and bring the annotations back.
-    await viewer.openDocument(files.text, 3);
+    // Start over with the plain PDF (discarding the unsaved edits) and bring the annotations back.
+    await viewer.open(files.text);
+    await viewer
+      .dialog(/^Save changes to /)
+      .getByRole("button", { name: "Don't save" })
+      .click();
+    await expect(viewer.pageCountLabel).toHaveText("/ 3");
     await viewer.expectAnnotationCount(0);
     await importXfdf(viewer, {
       name: "roundtrip.xfdf",
