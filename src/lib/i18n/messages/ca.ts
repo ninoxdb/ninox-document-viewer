@@ -371,6 +371,7 @@ export const ca: Messages = {
   ribbonTabsLabels: "Etiquetes",
   ribbonTabsIcons: "Icones",
   ribbonTabsBoth: "Totes dues",
+  ribbonTools: "Botons d'eines",
   language: "Idioma",
   languageAuto: "Automàtic",
   authorName: "El vostre nom (es mostra als comentaris)",

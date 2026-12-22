@@ -376,6 +376,7 @@ export const fr: Messages = {
   ribbonTabsLabels: "Libellés",
   ribbonTabsIcons: "Icônes",
   ribbonTabsBoth: "Les deux",
+  ribbonTools: "Boutons d'outils",
   language: "Langue",
   languageAuto: "Automatique",
   authorName: "Votre nom (affiché sur les commentaires)",

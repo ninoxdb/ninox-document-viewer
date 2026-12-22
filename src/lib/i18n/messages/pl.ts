@@ -389,6 +389,7 @@ export const pl: Messages = {
   ribbonTabsLabels: "Etykiety",
   ribbonTabsIcons: "Ikony",
   ribbonTabsBoth: "Oba",
+  ribbonTools: "Przyciski narzędzi",
   language: "Język",
   languageAuto: "Automatycznie",
   authorName: "Twoje imię i nazwisko (widoczne w komentarzach)",

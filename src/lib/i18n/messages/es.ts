@@ -368,6 +368,7 @@ export const es: Messages = {
   ribbonTabsLabels: "Etiquetas",
   ribbonTabsIcons: "Iconos",
   ribbonTabsBoth: "Ambos",
+  ribbonTools: "Botones de herramientas",
   language: "Idioma",
   languageAuto: "Automático",
   authorName: "Su nombre (se muestra en los comentarios)",

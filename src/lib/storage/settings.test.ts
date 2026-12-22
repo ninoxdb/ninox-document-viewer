@@ -32,6 +32,7 @@ describe("parseSettings", () => {
       markdownScrollSync: false,
       textLineNumbers: true,
       ribbonTabs: "both",
+      ribbonTools: "labels",
       tool: "pen",
       toolLocked: true,
       ribbonTab: "draw",
@@ -194,6 +195,17 @@ describe("parseSettings ribbonTabs", () => {
 
   it.each(["icons", "both"])("keeps the valid stored value %j", (ribbonTabs) => {
     expect(parseSettings({ ribbonTabs })).toHaveProperty("ribbonTabs", ribbonTabs);
+  });
+});
+
+describe("parseSettings ribbonTools", () => {
+  it('defaults to "icons" and falls back to it for an invalid value', () => {
+    expect(DEFAULT_SETTINGS).toHaveProperty("ribbonTools", "icons");
+    expect(parseSettings({ ribbonTools: "badges" })).toHaveProperty("ribbonTools", "icons");
+  });
+
+  it.each(["labels", "both"])("keeps the valid stored value %j", (ribbonTools) => {
+    expect(parseSettings({ ribbonTools })).toHaveProperty("ribbonTools", ribbonTools);
   });
 });
 

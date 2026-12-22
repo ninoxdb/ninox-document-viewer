@@ -625,8 +625,10 @@
   gap: 4px;
 }
 
+/* Wraps onto more lines when the buttons (with labels) do not fit; phones scroll instead. */
 .ndv-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   min-height: 50px;
@@ -639,6 +641,7 @@
 
 .ndv-toolbar-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding-right: 6px;
@@ -3520,10 +3523,14 @@ fieldset.ndv-form-props {
     padding: 0 10px;
   }
 
+  .ndv-toolbar,
+  .ndv-toolbar-group {
+    flex-wrap: nowrap;
+  }
+
   .ndv-toolbar {
     min-height: 46px;
     padding: 4px 6px;
-    flex-wrap: nowrap;
   }
 
   .ndv-left {

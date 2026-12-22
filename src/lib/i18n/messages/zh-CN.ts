@@ -361,6 +361,7 @@ export const zhCN: Messages = {
   ribbonTabsLabels: "文字",
   ribbonTabsIcons: "图标",
   ribbonTabsBoth: "文字和图标",
+  ribbonTools: "工具按钮",
   language: "语言",
   languageAuto: "自动",
   authorName: "您的姓名（显示在评论中）",

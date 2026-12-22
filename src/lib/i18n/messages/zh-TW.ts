@@ -360,6 +360,7 @@ export const zhTW: Messages = {
   ribbonTabsLabels: "文字",
   ribbonTabsIcons: "圖示",
   ribbonTabsBoth: "文字和圖示",
+  ribbonTools: "工具按鈕",
   language: "語言",
   languageAuto: "自動",
   authorName: "您的姓名（顯示在留言中）",
