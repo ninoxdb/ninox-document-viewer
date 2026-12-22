@@ -1,4 +1,14 @@
-import { Fragment, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Copy } from "lucide-react";
 import { ViewerContext } from "../context";
 
@@ -390,12 +400,23 @@ export function Field({
   children: ReactNode;
   hint?: string;
 }) {
+  const hintId = useId();
+  // The hint sits outside the label so it describes the control instead of joining its name;
+  // the wrapper is always there so a hint that comes and goes does not remount the control.
   return (
-    <label className="ndv-field">
-      <span className="ndv-field-label">{label}</span>
-      {children}
-      {hint && <span className="ndv-field-hint">{hint}</span>}
-    </label>
+    <div className="ndv-field">
+      <label className="ndv-field">
+        <span className="ndv-field-label">{label}</span>
+        {hint && isValidElement<{ "aria-describedby"?: string }>(children)
+          ? cloneElement(children, { "aria-describedby": hintId })
+          : children}
+      </label>
+      {hint && (
+        <span id={hintId} className="ndv-field-hint">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 
