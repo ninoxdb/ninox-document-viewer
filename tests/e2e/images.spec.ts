@@ -9,7 +9,7 @@ async function exportImage(
   options: { format: "PNG" | "JPEG"; annotations: "Flatten into page" | "Exclude" },
 ) {
   await viewer.saveButton.click();
-  const dialog = viewer.dialog("Save as / Export");
+  const dialog = viewer.dialog("Export");
   await dialog.getByRole("radio", { name: options.format }).click();
   await dialog
     .getByRole("combobox", { name: "Resolution" })
@@ -62,7 +62,7 @@ test.describe("images", () => {
 
   test("offers editable annotations only for PDF output", async ({ viewer }) => {
     await viewer.saveButton.click();
-    const dialog = viewer.dialog("Save as / Export");
+    const dialog = viewer.dialog("Export");
     await dialog.getByRole("radio", { name: "PNG" }).click();
     await expect(dialog.getByRole("radio", { name: "Include (editable)" })).toHaveCount(0);
     await dialog.getByRole("radio", { name: "PDF" }).click();

@@ -6,7 +6,7 @@ export const pl: Messages = {
   open: "Otwórz",
   openFile: "Otwórz plik",
   save: "Zapisz",
-  saveAs: "Zapisz jako / Eksportuj",
+  saveAs: "Eksportuj",
   print: "Drukuj",
   undo: "Cofnij",
   redo: "Ponów",
@@ -338,7 +338,7 @@ export const pl: Messages = {
   stamp_paid: "ZAPŁACONO",
   stamp_forComment: "DO KOMENTARZA",
   stamp_copy: "KOPIA",
-  exportTitle: "Zapisz jako / Eksportuj",
+  exportTitle: "Eksportuj",
   format: "Format",
   pdfVersion: "Wersja PDF",
   pdfaHint:
