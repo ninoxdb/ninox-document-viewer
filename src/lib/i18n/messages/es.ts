@@ -266,7 +266,6 @@ export const es: Messages = {
   showOptions: "Mostrar opciones",
   searchFields: "Buscar campos",
   filter: "Filtro",
-  deselectAll: "Deseleccionar todo",
   types: "Tipos",
   authors: "Autores",
   noMatchingFields: "No hay campos coincidentes",

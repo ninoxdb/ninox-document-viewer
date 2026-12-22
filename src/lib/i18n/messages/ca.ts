@@ -272,7 +272,6 @@ export const ca: Messages = {
   showOptions: "Mostra les opcions",
   searchFields: "Cerca camps",
   filter: "Filtre",
-  deselectAll: "Desselecciona-ho tot",
   types: "Tipus",
   authors: "Autors",
   noMatchingFields: "No hi ha camps coincidents",

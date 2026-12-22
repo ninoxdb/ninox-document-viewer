@@ -262,7 +262,6 @@ export const zhTW: Messages = {
   showOptions: "顯示選項",
   searchFields: "搜尋欄位",
   filter: "篩選",
-  deselectAll: "全部取消選取",
   types: "類型",
   authors: "作者",
   noMatchingFields: "沒有符合的欄位",

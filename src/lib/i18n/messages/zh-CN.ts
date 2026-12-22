@@ -262,7 +262,6 @@ export const zhCN: Messages = {
   showOptions: "显示选项",
   searchFields: "搜索字段",
   filter: "筛选",
-  deselectAll: "全部取消选择",
   types: "类型",
   authors: "作者",
   noMatchingFields: "没有匹配的字段",

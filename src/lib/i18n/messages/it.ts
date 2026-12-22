@@ -262,7 +262,6 @@ export const it: Messages = {
   showOptions: "Mostra opzioni",
   searchFields: "Cerca campi",
   filter: "Filtro",
-  deselectAll: "Deseleziona tutto",
   types: "Tipi",
   authors: "Autori",
   noMatchingFields: "Nessun campo corrispondente",

@@ -1,8 +1,8 @@
 /**
  * spec-live-check-2 L2-12..L2-15: the comments panel's Filter menu.
  * - L2-12: "Filter" opens a popover with sections "Types" and "Authors", one checkbox per type
- *   label / author present (an empty or missing author is one bucket "Author"), each section with
- *   "Select all" / "Deselect all".
+ *   label / author present (an empty or missing author is one bucket "Author"), each section headed
+ *   by a "Select all" checkbox: mixed while only some are checked, toggles the whole section.
  * - L2-13: exclusion-based (types or authors appearing later are shown), ANDed with All / Open /
  *   Mentions; a reply's author does not count; aria-pressed only while an excluded type or author
  *   is present among the annotations.
@@ -112,10 +112,12 @@ const box = (name: string) => screen.getByRole("checkbox", { name });
 const checkboxNames = (title: "Types" | "Authors") =>
   within(section(title))
     .getAllByRole("checkbox")
+    .filter((c) => c !== selectAll(title))
     .map((c) => c.getAttribute("aria-label") ?? c.closest("label")?.textContent?.trim() ?? "")
     .sort();
-const press = (title: "Types" | "Authors", name: "Select all" | "Deselect all") =>
-  fireEvent.click(within(section(title)).getByRole("button", { name }));
+const selectAll = (title: "Types" | "Authors") =>
+  within(section(title)).getByRole("checkbox", { name: "Select all" });
+const toggleAll = (title: "Types" | "Authors") => fireEvent.click(selectAll(title));
 const pick = (name: "All" | "Open" | "Mentions me") =>
   fireEvent.click(within(panel()).getByRole("radio", { name }));
 
@@ -161,23 +163,37 @@ describe("L2-12 filter menu", { timeout: 30000 }, () => {
     expect(listed().sort()).toEqual(["c1", "c2", "c3"]);
   });
 
-  it("Deselect all and Select all work per section", async () => {
+  it("Select all unchecks and checks its whole section", async () => {
     await open();
     await openFilter();
 
-    press("Types", "Deselect all");
+    toggleAll("Types");
     expect(listed()).toEqual([]);
     for (const c of within(section("Types")).getAllByRole("checkbox")) expect(c).not.toBeChecked();
     for (const c of within(section("Authors")).getAllByRole("checkbox")) expect(c).toBeChecked();
 
-    press("Types", "Select all");
+    toggleAll("Types");
     expect(listed()).toHaveLength(5);
 
-    press("Authors", "Deselect all");
+    toggleAll("Authors");
     expect(listed()).toEqual([]);
     for (const c of within(section("Types")).getAllByRole("checkbox")) expect(c).toBeChecked();
 
-    press("Authors", "Select all");
+    toggleAll("Authors");
+    expect(listed()).toHaveLength(5);
+  });
+
+  it("Select all is mixed while only some are checked; checking it checks all", async () => {
+    await open();
+    await openFilter();
+    expect(selectAll("Authors")).toBeChecked();
+
+    fireEvent.click(box("Bob"));
+    expect(selectAll("Authors")).toBePartiallyChecked();
+
+    toggleAll("Authors");
+    expect(selectAll("Authors")).toBeChecked();
+    expect(box("Bob")).toBeChecked();
     expect(listed()).toHaveLength(5);
   });
 
@@ -244,10 +260,10 @@ describe("L2-13 semantics", { timeout: 30000 }, () => {
     expect(listed()).toEqual(["c1"]);
   });
 
-  it("shows a type that appears after Deselect all", async () => {
+  it("shows a type that appears after unchecking Select all", async () => {
     const viewer = await open();
     await openFilter();
-    press("Types", "Deselect all");
+    toggleAll("Types");
 
     await seed(viewer, [{ ...makeInk({ id: "i1", author: "Alice" }), contents: "ink" }]);
 
@@ -255,10 +271,10 @@ describe("L2-13 semantics", { timeout: 30000 }, () => {
     expect(box("Drawing")).toBeChecked();
   });
 
-  it("shows an author that appears after Deselect all", async () => {
+  it("shows an author that appears after unchecking Select all", async () => {
     const viewer = await open();
     await openFilter();
-    press("Authors", "Deselect all");
+    toggleAll("Authors");
 
     await seed(viewer, [note("n9", "Dora", "c9")]);
 
@@ -286,7 +302,7 @@ describe("L2-14 empty result", { timeout: 30000 }, () => {
     await open();
     await openFilter();
 
-    press("Types", "Deselect all");
+    toggleAll("Types");
 
     expect(within(panel()).getByText(NONE)).toBeInTheDocument();
     expect(within(panel()).queryByText("No comments yet.")).toBeNull();

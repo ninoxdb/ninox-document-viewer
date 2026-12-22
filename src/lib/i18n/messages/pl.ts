@@ -288,7 +288,6 @@ export const pl: Messages = {
   showOptions: "Pokaż opcje",
   searchFields: "Szukaj pól",
   filter: "Filtr",
-  deselectAll: "Odznacz wszystko",
   types: "Typy",
   authors: "Autorzy",
   noMatchingFields: "Brak pasujących pól",

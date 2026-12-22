@@ -389,7 +389,6 @@ export function FormPanel() {
               label={t("filter")}
               icon={<ListFilter size={16} />}
               selectAllLabel={t("selectAll")}
-              deselectAllLabel={t("deselectAll")}
               sections={[
                 {
                   items: [...new Set(doc.fields.map((w) => w.type))].map((type) => ({

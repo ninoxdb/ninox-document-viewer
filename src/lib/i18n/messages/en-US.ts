@@ -259,7 +259,6 @@ export const enUS = {
   showOptions: "Show options",
   searchFields: "Search fields",
   filter: "Filter",
-  deselectAll: "Deselect all",
   types: "Types",
   authors: "Authors",
   noMatchingFields: "No matching fields",

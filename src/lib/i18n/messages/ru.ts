@@ -289,7 +289,6 @@ export const ru: Messages = {
   showOptions: "Показать варианты",
   searchFields: "Поиск полей",
   filter: "Фильтр",
-  deselectAll: "Снять выделение",
   types: "Типы",
   authors: "Авторы",
   noMatchingFields: "Нет подходящих полей",
