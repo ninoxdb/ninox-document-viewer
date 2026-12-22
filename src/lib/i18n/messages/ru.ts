@@ -401,6 +401,8 @@ export const ru: Messages = {
   language: "Язык",
   languageAuto: "Автоматически",
   authorName: "Ваше имя (показывается в комментариях)",
+  authorNameHint: "Вы можете изменить это позже в Настройках.",
+  notNow: "Не сейчас",
   storageHint:
     "Настройки, подписи и штампы хранятся только в этом браузере (IndexedDB, без файлов cookie).",
   storageHintServer:

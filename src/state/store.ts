@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { pushHistory, redoHistory, undoHistory, type History } from "../lib/history";
 import type { ViewerIdentity } from "../lib/annotations/ownership";
+import { nameBlankAuthors } from "../lib/model/mutations";
 import type { StampAppearance, DocumentModel } from "../lib/model/types";
 import type { VersionEntry } from "../components/NinoxDocumentViewer/NinoxDocumentViewer";
 import type { ViewerController } from "./controller.browser";
@@ -225,6 +226,8 @@ export interface ViewerState {
   rootWidth: number;
   /** Field search and the field and comment filters; kept per open document, not persisted (L2-11, L2-15). */
   listFilters: ListFilters;
+  /** "Not now" in the name row of the Comments panel (#120); for this viewer only, not persisted. */
+  nameDeclined: boolean;
   /** What compare changed on the current document, given back on exit (U4a); not persisted. */
   compareReturn: {
     leftOpen: boolean;
@@ -249,6 +252,11 @@ export interface ViewerActions {
   preview(doc: DocumentModel): void;
   /** Ends a drag: records one undo step from `original` to the current document. */
   commitPreview(original: DocumentModel): void;
+  /**
+   * Names the given annotations and replies that have no author, in every undo and redo state and
+   * without an undo step, so that undo never brings an unnamed one back (#120).
+   */
+  nameItems(ids: ReadonlySet<string>, author: string): void;
   undo(): void;
   redo(): void;
   setTool(tool: Tool): void;
@@ -394,6 +402,7 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     rootWidth: Infinity,
     compareReturn: null,
     listFilters: NO_LIST_FILTERS,
+    nameDeclined: false,
 
     commit(change, force = false) {
       const { history, readOnly, structuralHold } = get();
@@ -415,6 +424,18 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
       set({ history: { ...history, present: original } });
       // shortcut: a held drag replays its end state, dropping changes queued before it; fine while a drag cannot start during a confirm.
       applyChanges(set, get, settle, [() => previewed], new Set());
+    },
+    nameItems(ids, author) {
+      const { history } = get();
+      if (!history) return;
+      const named = (doc: DocumentModel) => nameBlankAuthors(doc, ids, author);
+      set({
+        history: {
+          past: history.past.map(named),
+          present: named(history.present),
+          future: history.future.map(named),
+        },
+      });
     },
     undo() {
       const { history, readOnly, structuralHold } = get();

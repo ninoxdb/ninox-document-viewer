@@ -128,6 +128,32 @@ export function addReply(doc: DocumentModel, id: string, reply: Reply): Document
 }
 
 /**
+ * Sets the author of the given annotations and replies that have none (empty or only spaces).
+ * Locked ones are included and modification dates stay: only the missing name is filled in.
+ *
+ * @param doc - Current document.
+ * @param ids - Ids of the annotations and replies that may be named.
+ * @param author - The name.
+ * @returns The updated document, or the same object when there is nothing to name.
+ */
+export function nameBlankAuthors(
+  doc: DocumentModel,
+  ids: ReadonlySet<string>,
+  author: string,
+): DocumentModel {
+  const blank = (item: Annotation | Reply) => ids.has(item.id) && item.author.trim() === "";
+  const name = <T extends Annotation | Reply>(item: T): T =>
+    blank(item) ? { ...item, author } : item;
+  if (!doc.annotations.some((a) => blank(a) || a.replies.some(blank))) return doc;
+  return {
+    ...doc,
+    annotations: doc.annotations.map((a) =>
+      a.replies.some(blank) ? { ...name(a), replies: a.replies.map(name) } : name(a),
+    ),
+  };
+}
+
+/**
  * Sets the review status of an annotation (e.g. mark as done).
  *
  * @param doc - Current document.

@@ -357,6 +357,8 @@ export const de: Messages = {
   language: "Sprache",
   languageAuto: "Automatisch",
   authorName: "Ihr Name (wird an Kommentaren angezeigt)",
+  authorNameHint: "Sie können dies später in den Einstellungen ändern.",
+  notNow: "Jetzt nicht",
   storageHint:
     "Einstellungen, Unterschriften und Stempel werden nur in diesem Browser gespeichert (IndexedDB, keine Cookies).",
   storageHintServer:
