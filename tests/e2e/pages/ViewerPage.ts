@@ -67,9 +67,9 @@ export class ViewerPage {
     return this.topBar.getByRole("button", { name, exact: typeof name === "string" });
   }
 
-  /** The "Save as / Export" button; its visible text is "Save". */
+  /** The "Export" button (a download). */
   get saveButton(): Locator {
-    return this.topBar.getByRole("button", { name: "Save", exact: true });
+    return this.topBar.getByRole("button", { name: "Export", exact: true });
   }
 
   get errorAlert(): Locator {
