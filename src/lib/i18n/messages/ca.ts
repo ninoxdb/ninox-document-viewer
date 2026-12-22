@@ -323,6 +323,8 @@ export const ca: Messages = {
   exportTitle: "Exporta",
   format: "Format",
   pdfVersion: "Versió de PDF",
+  pdfVersionHint:
+    "PDF 1.7 s'obre en qualsevol lector de PDF actual. Una altra versió només cal si el destinatari l'exigeix.",
   pdfaHint:
     "PDF/A és per a l'arxivament a llarg termini: els tipus de lletra s'incrusten i no es permet el xifratge. PDF/A-3 pot contenir adjunts (p. ex. factures electròniques).",
   pageRange: "Pàgines",
@@ -335,6 +337,13 @@ export const ca: Messages = {
   flattenAnnotations: "Incrusta-les a la pàgina",
   excludeAnnotations: "Exclou-les",
   flattenForms: "Incrusta els camps de formulari",
+  includeAnnotationsHint:
+    "Les anotacions continuen sent editables: encara es poden canviar o suprimir en un lector de PDF.",
+  flattenAnnotationsHint:
+    "Les anotacions passen a formar part de la pàgina i ja no es poden editar ni suprimir.",
+  excludeAnnotationsHint: "El fitxer exportat no conté anotacions.",
+  flattenFormsHint:
+    "Els valors dels camps passen a formar part de la pàgina; els camps ja no es poden emplenar.",
   protect: "Protegeix amb contrasenya",
   userPassword: "Contrasenya d'obertura",
   ownerPassword: "Contrasenya de permisos",

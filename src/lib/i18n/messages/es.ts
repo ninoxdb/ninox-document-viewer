@@ -318,6 +318,8 @@ export const es: Messages = {
   exportTitle: "Exportar",
   format: "Formato",
   pdfVersion: "Versión de PDF",
+  pdfVersionHint:
+    "PDF 1.7 se abre en cualquier lector de PDF actual. Otra versión solo es necesaria si el destinatario la exige.",
   pdfaHint:
     "PDF/A sirve para el archivado a largo plazo: las fuentes se incrustan y no se permite el cifrado. PDF/A-3 puede contener adjuntos (p. ej., facturas electrónicas).",
   pageRange: "Páginas",
@@ -330,6 +332,13 @@ export const es: Messages = {
   flattenAnnotations: "Integrar en la página",
   excludeAnnotations: "Excluir",
   flattenForms: "Integrar los campos de formulario",
+  includeAnnotationsHint:
+    "Las anotaciones siguen siendo editables: aún se pueden cambiar o eliminar en un lector de PDF.",
+  flattenAnnotationsHint:
+    "Las anotaciones pasan a formar parte de la página y ya no se pueden editar ni eliminar.",
+  excludeAnnotationsHint: "El archivo exportado no contiene anotaciones.",
+  flattenFormsHint:
+    "Los valores de los campos pasan a formar parte de la página; los campos ya no se pueden rellenar.",
   protect: "Proteger con contraseña",
   userPassword: "Contraseña de apertura",
   ownerPassword: "Contraseña de permisos",

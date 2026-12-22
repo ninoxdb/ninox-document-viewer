@@ -313,6 +313,7 @@ export const zhCN: Messages = {
   exportTitle: "导出",
   format: "格式",
   pdfVersion: "PDF 版本",
+  pdfVersionHint: "所有当前的 PDF 阅读器都能打开 PDF 1.7。仅在收件人要求时才选择其他版本。",
   pdfaHint:
     "PDF/A 用于长期存档：字体会被嵌入，且不允许加密。PDF/A-3 可以包含附件（例如电子发票）。",
   pageRange: "页面",
@@ -325,6 +326,10 @@ export const zhCN: Messages = {
   flattenAnnotations: "拼合到页面中",
   excludeAnnotations: "不包含",
   flattenForms: "拼合表单域",
+  includeAnnotationsHint: "注释保持可编辑：仍可在 PDF 阅读器中修改或删除。",
+  flattenAnnotationsHint: "注释成为页面的一部分，无法再编辑或删除。",
+  excludeAnnotationsHint: "导出的文件不包含注释。",
+  flattenFormsHint: "字段值成为页面的一部分；字段无法再填写。",
   protect: "使用密码保护",
   userPassword: "打开密码",
   ownerPassword: "权限密码",
