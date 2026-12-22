@@ -22,7 +22,10 @@ export type RightTab = "style" | "comments" | "form" | "versions";
 export type ZoomMode = "auto" | "fit-width" | "fit-page" | "custom";
 /** What the text view shows for Markdown files: the source, the rendered preview, or both. */
 export type MarkdownView = "source" | "preview" | "split";
-/** How the ribbon tabs render; `labels` and `both` fall back to icons when they do not fit. */
+/**
+ * How the ribbon tabs or the tool buttons render. Tabs in `labels` and `both` fall back to icons
+ * when they do not fit; the toolbar scrolls instead.
+ */
 export type RibbonTabs = "labels" | "icons" | "both";
 /** Which annotations the comments panel lists; `mentions` are those mentioning the author. */
 export type CommentsFilter = "all" | "open" | "mentions";
@@ -87,6 +90,8 @@ const settingsSchema = z.object({
   textLineNumbers: z.boolean(),
   /** Ribbon tabs as text, icons or both. */
   ribbonTabs: z.enum(["labels", "icons", "both"]),
+  /** Toolbar buttons as text, icons or both. */
+  ribbonTools: z.enum(["labels", "icons", "both"]),
   /** Active tool, restored when a document opens (see `restoredTool`). */
   tool: z.custom<Tool>((value) => RIBBON_TOOLS.has(value)),
   /** Keep the tool after creating an annotation. */
@@ -125,6 +130,7 @@ export const DEFAULT_SETTINGS: ViewerSettings = {
   markdownScrollSync: true,
   textLineNumbers: false,
   ribbonTabs: "labels",
+  ribbonTools: "icons",
   tool: "select",
   toolLocked: false,
   ribbonTab: "annotate",

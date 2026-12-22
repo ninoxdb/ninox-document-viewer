@@ -9,7 +9,7 @@ export const fr: Messages = {
   open: "Ouvrir",
   openFile: "Ouvrir un fichier",
   save: "Enregistrer",
-  saveAs: "Enregistrer sous / Exporter",
+  saveAs: "Exporter",
   print: "Imprimer",
   undo: "Annuler",
   redo: "Rétablir",
@@ -322,7 +322,7 @@ export const fr: Messages = {
   stamp_forComment: "POUR AVIS",
   stamp_copy: "COPIE",
   // export
-  exportTitle: "Enregistrer sous / Exporter",
+  exportTitle: "Exporter",
   format: "Format",
   pdfVersion: "Version PDF",
   pdfVersionHint:
@@ -385,6 +385,7 @@ export const fr: Messages = {
   ribbonTabsLabels: "Libellés",
   ribbonTabsIcons: "Icônes",
   ribbonTabsBoth: "Les deux",
+  ribbonTools: "Boutons d'outils",
   language: "Langue",
   languageAuto: "Automatique",
   authorName: "Votre nom (affiché sur les commentaires)",

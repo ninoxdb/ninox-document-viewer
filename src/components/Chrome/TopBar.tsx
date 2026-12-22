@@ -33,7 +33,7 @@ export function TopBar() {
   const leftOpen = useViewerState((s) => s.settings.leftSidebar.open);
   const rightOpen = useViewerState((s) => s.settings.rightSidebar.open);
   const searchOpen = useViewerState((s) => s.search.open);
-  // With a host Save on Ctrl+S, this button is Save as / Export on Ctrl+Shift+S (SO1).
+  // Always "Export" (a download); with a host Save on Ctrl+S it moves to Ctrl+Shift+S (SO1).
   const saveShown = useViewerState((s) => hostSave(s, viewer) !== undefined);
   const hasDoc = mode === "pdf" || mode === "image";
   const state = store.getState;
@@ -112,7 +112,7 @@ export function TopBar() {
             className="ndv-btn-primary"
             label={t("saveAs")}
             shortcut={saveShown ? "Ctrl+Shift+S" : "Ctrl+S"}
-            text={saveShown ? t("saveAs") : t("save")}
+            text={t("saveAs")}
             icon={<Download size={18} />}
             onClick={() => saveDocument(viewer)}
           />

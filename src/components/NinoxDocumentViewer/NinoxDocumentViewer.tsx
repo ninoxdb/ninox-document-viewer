@@ -335,7 +335,7 @@ export interface NinoxDocumentViewerProps {
   /**
    * Saves pending changes to the host without closing (SO1). For writable PDFs and images the viewer
    * shows a Save icon and a "Save" menu item (disabled while nothing is unsaved), and Ctrl/Cmd+S
-   * saves instead of opening Save as / Export (then on Ctrl/Cmd+Shift+S).
+   * saves instead of opening Export (then on Ctrl/Cmd+Shift+S).
    */
   onSave?: () => Promise<void>;
   /** Adds an icon button directly before Full screen (SO3); `label` is its name and tooltip. */

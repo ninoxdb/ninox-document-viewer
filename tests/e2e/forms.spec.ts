@@ -8,7 +8,7 @@ import type { ViewerPage } from "./pages/ViewerPage";
 /** Exports the document as PDF with default options and returns the downloaded bytes. */
 async function exportPdf(viewer: ViewerPage): Promise<Uint8Array> {
   await viewer.saveButton.click();
-  const dialog = viewer.dialog("Save as / Export");
+  const dialog = viewer.dialog("Export");
   const { bytes } = await viewer.download(() =>
     dialog.getByRole("button", { name: "Export", exact: true }).click(),
   );

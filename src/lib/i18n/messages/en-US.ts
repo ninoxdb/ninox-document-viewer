@@ -6,7 +6,7 @@ export const enUS = {
   open: "Open",
   openFile: "Open file",
   save: "Save",
-  saveAs: "Save as / Export",
+  saveAs: "Export",
   print: "Print",
   undo: "Undo",
   redo: "Redo",
@@ -308,7 +308,7 @@ export const enUS = {
   stamp_forComment: "FOR COMMENT",
   stamp_copy: "COPY",
   // export
-  exportTitle: "Save as / Export",
+  exportTitle: "Export",
   format: "Format",
   pdfVersion: "PDF version",
   pdfVersionHint:
@@ -369,6 +369,7 @@ export const enUS = {
   ribbonTabsLabels: "Labels",
   ribbonTabsIcons: "Icons",
   ribbonTabsBoth: "Both",
+  ribbonTools: "Tool buttons",
   language: "Language",
   languageAuto: "Automatic",
   authorName: "Your name (shown on comments)",

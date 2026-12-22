@@ -12,7 +12,7 @@ const ADDED = {
 
 async function exportPdf(viewer: ViewerPage, version: string): Promise<Uint8Array> {
   await viewer.saveButton.click();
-  const dialog = viewer.dialog("Save as / Export");
+  const dialog = viewer.dialog("Export");
   // Images default to image export.
   await dialog.getByRole("radio", { name: "PDF" }).click();
   await dialog.getByRole("combobox", { name: "PDF version" }).selectOption(version);
