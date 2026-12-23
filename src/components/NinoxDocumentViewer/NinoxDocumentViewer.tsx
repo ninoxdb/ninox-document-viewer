@@ -558,18 +558,31 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       [store, runtime],
     );
     useEffect(() => controller.setTranslator(t), [controller, t]);
-    // What the running host saves started from, oldest first: `markSaved()` must not cover later edits.
-    const runningSaves = useRef<{ state: ViewerState; generation: number }[]>([]);
+    // The running host save and what it started from: `markSaved()` must not cover later edits.
+    const runningSave = useRef<{
+      state: ViewerState;
+      generation: number;
+      ended: Promise<void>;
+    } | null>(null);
     const onSave = useMemo(
       () =>
         hostOnSave &&
         (async () => {
-          const save = { state: store.getState(), generation: controller.documentGeneration };
-          runningSaves.current.push(save);
+          const generation = controller.documentGeneration;
+          // One at a time, so `markSaved()` always belongs to the running save.
+          const waits = runningSave.current !== null;
+          while (runningSave.current) await runningSave.current.ended;
+          const state = store.getState();
+          if (waits && (generation !== controller.documentGeneration || !selectDirty(state)))
+            return;
+          let end: () => void = () => undefined;
+          const ended = new Promise<void>((resolve) => (end = resolve));
+          runningSave.current = { state, generation, ended };
           try {
             await hostOnSave();
           } finally {
-            runningSaves.current = runningSaves.current.filter((other) => other !== save);
+            runningSave.current = null;
+            end();
           }
           if (versioning) void refreshVersions(store, versioning);
         }),
@@ -965,7 +978,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
         exportText: () => controller.exportText(),
         markSaved: () => {
           const now = store.getState();
-          const save = runningSaves.current[0];
+          const save = runningSave.current;
           const replaced = !!save && save.generation !== controller.documentGeneration;
           // The host saved the document before this one, whose own edits are still unsaved.
           if (replaced && selectDirty(now)) return;

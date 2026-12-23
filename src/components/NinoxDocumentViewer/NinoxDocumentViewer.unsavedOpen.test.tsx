@@ -307,6 +307,63 @@ describe("unsaved changes guard (#87)", () => {
       await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
     });
 
+    describe("a second host save while one is running", () => {
+      const ctrl = (key: string) => {
+        // The comment field keeps Ctrl+Z to itself.
+        act(() => (document.activeElement as HTMLElement).blur());
+        act(() => press(key, { ctrlKey: true }));
+      };
+      /** A viewer with one save running and a second one requested after another edit. */
+      const twoSaves = async () => {
+        const saves: { ok: () => void; fail: (e: Error) => void }[] = [];
+        const onSave = vi.fn(() => new Promise<void>((ok, fail) => void saves.push({ ok, fail })));
+        const viewer = await openedViewer(true, { onSave });
+        ctrl("s");
+        await addCommentViaUi();
+        ctrl("s");
+        expect(onSave).toHaveBeenCalledOnce();
+        return { viewer, saves, onSave };
+      };
+
+      it("waits, so markSaved() never marks the state of another save", async () => {
+        vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+        const { viewer, saves, onSave } = await twoSaves();
+        saves[0].fail(new Error("offline"));
+        await flush();
+        expect(onSave).toHaveBeenCalledTimes(2);
+        ctrl("z");
+        expect(viewer.doc()!.annotations).toHaveLength(1);
+        act(() => viewer.handle.markSaved());
+        saves[1].ok();
+        await flush();
+        // The host has two comments, the document one.
+        expect(selectDirty(viewer.store.getState())).toBe(true);
+      });
+
+      it("is skipped when the first one left nothing unsaved", async () => {
+        const { viewer, saves, onSave } = await twoSaves();
+        ctrl("z");
+        act(() => viewer.handle.markSaved());
+        saves[0].ok();
+        await flush();
+        expect(selectDirty(viewer.store.getState())).toBe(false);
+        expect(onSave).toHaveBeenCalledOnce();
+      });
+
+      it("is skipped when another document was opened meanwhile", async () => {
+        const { viewer, saves, onSave } = await twoSaves();
+        await dropSecond();
+        clickDontSave();
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+        await flush();
+        await addCommentViaUi();
+        saves[0].ok();
+        await flush();
+        expect(onSave).toHaveBeenCalledOnce();
+        expect(selectDirty(viewer.store.getState())).toBe(true);
+      });
+    });
+
     it("a host save that ends after another document was opened leaves its edits unsaved", async () => {
       let finishSave: () => void = () => undefined;
       const onSave = vi.fn(() => new Promise<void>((resolve) => (finishSave = resolve)));
