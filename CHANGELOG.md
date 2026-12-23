@@ -6,17 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In upload mode (`onPickFile`), a file the user chose is no longer handed to the host after the viewer was closed, for example while the file waited for a save, was still being read or the file picker was open. A file picked after closing is no longer opened in the background either, with or without `onPickFile`.
+
+## [0.4.0] - 2026-12-23
+
 ### Added
 
 - The Comments panel asks for your name while none is set. Saving it stores it as in Settings and also puts it on the unnamed annotations and replies you made before in the open viewer; imported ones stay as they are. "Not now" hides the question for good in this browser; the name can still be set in Settings. It does not appear with an `author` prop or in read-only mode.
 - A "Tool buttons" setting (Labels / Icons / Both) next to "Menu tabs" shows the names of the toolbar buttons as text. The default stays Icons.
 - Deleting pages, annotations or form fields shows a toast ("Page 2 deleted", "2 annotations deleted", "Form field deleted") with an Undo button. Undo is offered while the delete is still the latest change; the toast stays 9 s and pauses while hovered or focused.
+- The export dialog explains the PDF version, the selected annotation option and "Flatten form fields" in a help line below each.
 
 ### Changed
 
 - The download action is called "Export" everywhere: the title-bar button (before "Save" without a host save), the main-menu item and shortcuts dialog (before "Save as / Export") and the dialog title now match its "Export" button. "Save" is used only for a host save (`onSave`, `onSaveText`).
 - The toolbar wraps onto a second line when its buttons do not fit, instead of scrolling sideways. On phones (up to 768 px) it still scrolls.
 - "Clear all comments" in the Annotate toolbar has its own icon and a text label instead of the bin used to delete a single item, and its confirm button is styled as destructive.
+- The card display options in the Comments panel have a visible "Cards" label, and "Auto" has a tooltip that explains it. In the comment filter, one "Select all" checkbox per section replaces the "Select all" and "Deselect all" buttons.
+- The drop zone hint names all supported formats.
 
 ### Fixed
 
@@ -28,7 +37,6 @@ All notable changes to this project are documented here. The format follows
 - Text saves (`onSaveText`) follow the same rules: a second save waits for the running one instead of being ignored, and a save or download that ends after another file was opened no longer changes whether that file counts as unsaved.
 - Ctrl/Cmd+S, P, O and F work while typing in a comment or reply. The comment text typed so far is stored first, so a save or export contains it.
 - A signature placed in a form field without a name set no longer gets the word "Author" as its author; the author stays empty, as for every other annotation.
-- In upload mode (`onPickFile`), a file the user chose is no longer handed to the host after the viewer was closed, for example while the file waited for a save, was still being read or the file picker was open. A file picked after closing is no longer opened in the background either, with or without `onPickFile`.
 
 ## [0.3.1] - 2026-12-18
 
