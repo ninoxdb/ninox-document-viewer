@@ -65,6 +65,8 @@ const settingsSchema = z.object({
   theme: z.enum(["light", "dark", "system"]),
   locale: localeSchema,
   author: z.string().max(100),
+  /** "Not now" was chosen when the Comments panel asked for a name (#120). */
+  nameDeclined: z.boolean(),
   leftSidebar: z.object({
     open: z.boolean(),
     tab: z.enum(["pages", "outline", "layers", "bookmarks", "attachments", "signatures"]),
@@ -118,6 +120,7 @@ export const DEFAULT_SETTINGS: ViewerSettings = {
   theme: "light",
   locale: "auto",
   author: "",
+  nameDeclined: false,
   leftSidebar: { open: true, tab: "pages", expanded: false },
   rightSidebar: { open: false, tab: "style" },
   leftSidebarWidth: 264,

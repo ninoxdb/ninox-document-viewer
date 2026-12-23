@@ -703,7 +703,7 @@ describe("Comments panel asks for a name (#120)", { timeout: 30000 }, () => {
       expect(queryNameField()).toBeNull();
     });
 
-    it("AC5: is not stored, so the next viewer on the same storage asks again", async () => {
+    it("AC5: is stored, so the next viewer on the same storage does not ask again", async () => {
       const storage = createMemoryStore();
       await open({ storage });
       await chooseNotNow();
@@ -712,8 +712,12 @@ describe("Comments panel asks for a name (#120)", { timeout: 30000 }, () => {
       await flush();
 
       await open({ storage });
+      expect(queryPanel()).not.toBeNull();
+      expect(queryNameField()).toBeNull();
 
-      expect(nameField()).toBeVisible();
+      // Settings still takes a name.
+      await setNameInSettings("Anna Berg");
+      await waitFor(async () => expect(await storedAuthor(storage)).toBe("Anna Berg"));
     });
 
     it("AC5: commenting still works and stores an empty author", async () => {

@@ -226,8 +226,6 @@ export interface ViewerState {
   rootWidth: number;
   /** Field search and the field and comment filters; kept per open document, not persisted (L2-11, L2-15). */
   listFilters: ListFilters;
-  /** "Not now" in the name row of the Comments panel (#120); for this viewer only, not persisted. */
-  nameDeclined: boolean;
   /** What compare changed on the current document, given back on exit (U4a); not persisted. */
   compareReturn: {
     leftOpen: boolean;
@@ -402,7 +400,6 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     rootWidth: Infinity,
     compareReturn: null,
     listFilters: NO_LIST_FILTERS,
-    nameDeclined: false,
 
     commit(change, force = false) {
       const { history, readOnly, structuralHold } = get();

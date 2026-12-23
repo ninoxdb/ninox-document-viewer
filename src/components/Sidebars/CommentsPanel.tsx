@@ -464,7 +464,7 @@ function NameForm({ onLeave }: { onLeave: () => void }) {
           className="ndv-button"
           onClick={() => {
             onLeave();
-            store.setState({ nameDeclined: true });
+            store.getState().updateSettings({ nameDeclined: true });
           }}
         >
           {t("notNow")}
@@ -485,7 +485,7 @@ export function CommentsPanel() {
   const selection = useViewerState((s) => s.selection);
   const filter = useViewerState((s) => s.settings.commentsFilter);
   const me = useViewerState((s) => s.settings.author);
-  const nameDeclined = useViewerState((s) => s.nameDeclined);
+  const nameDeclined = useViewerState((s) => s.settings.nameDeclined);
   const listFilters = useViewerState((s) => s.listFilters);
   const [mode, setMode] = useState<ExpandMode>("auto");
   const [manual, setManual] = useState<ReadonlyMap<string, boolean>>(new Map());
