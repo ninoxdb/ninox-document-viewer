@@ -264,10 +264,12 @@ export interface ViewerActions {
   select(selection: Selection | null): void;
   setZoom(zoom: number, mode?: ViewerSettings["zoomMode"]): void;
   setSearch(patch: Partial<SearchState>): void;
+  /** Shows a dialog, or none. Leaving the open confirm this way drops its {@link pendingOpen}. */
   openDialog(dialog: DialogKind | null): void;
   toast(message: string, kind?: Toast["kind"], undoOf?: DocumentModel): void;
   dismissToast(id: number): void;
-  markSaved(): void;
+  /** Marks the document or text as saved; `saved` is the state the save wrote, by default the current one. */
+  markSaved(saved?: Pick<ViewerState, "history" | "text">): void;
   /** Answers the pending structural confirm: accept continues (or applies the batch), Cancel discards it. */
   answerStructural(accept: boolean): void;
   /** Resolves once no structural confirm is pending. */
@@ -476,7 +478,7 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
       set({ search: { ...get().search, ...patch } });
     },
     openDialog(dialog) {
-      set({ dialog });
+      set(get().dialog === "openAsk" ? { dialog, pendingOpen: null } : { dialog });
     },
     toast(message, kind = "info", undoOf) {
       const id = ++toastCounter;
@@ -485,8 +487,12 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     dismissToast(id) {
       set({ toasts: get().toasts.filter((t) => t.id !== id) });
     },
-    markSaved() {
-      set({ savedDoc: get().history?.present ?? null, savedText: get().text, textDirty: false });
+    markSaved(saved = get()) {
+      set({
+        savedDoc: saved.history?.present ?? null,
+        savedText: saved.text,
+        textDirty: get().text !== saved.text,
+      });
     },
     answerStructural(accept) {
       const hold = get().structuralHold;

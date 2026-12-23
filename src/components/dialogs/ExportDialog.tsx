@@ -4,7 +4,7 @@ import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
 import { PageRangeError, resolvePages } from "../../lib/pageRange";
-import { selectDoc } from "../../state/store";
+import { selectDoc, type ViewerState } from "../../state/store";
 import { useViewer, useViewerState } from "../context";
 import { Dialog, Field, Segmented } from "../ui/ui";
 
@@ -81,15 +81,18 @@ function ExportForm() {
 
   // Set when the open confirm asked for this export: the file opens once the export is done.
   const [pendingOpen] = useState(() => store.getState().pendingOpen);
-  const exported = useRef(false);
+  // The state the last successful export wrote.
+  const exported = useRef<ViewerState | null>(null);
 
   const close = () => {
+    // Cancelled while it ran: another dialog can be open by now.
+    if (store.getState().dialog !== "export") return;
     store.getState().openDialog(null);
     setWarnings([]);
     setError(null);
     if (!pendingOpen) return;
     // The export answered the confirm, also as an image, which leaves the document unsaved.
-    if (exported.current) void controller.openPending(pendingOpen, store.getState());
+    if (exported.current) void controller.openPending(pendingOpen, exported.current);
     else store.setState({ pendingOpen: null });
   };
   const pdfa = version.startsWith("PDF/A");
@@ -136,6 +139,7 @@ function ExportForm() {
       author,
     };
     setBusy(true);
+    const written = store.getState();
     try {
       const notes =
         format === "pdf"
@@ -147,7 +151,7 @@ function ExportForm() {
               dpi: mode === "image" && dpi === 72 ? 72 : dpi,
               quality,
             });
-      exported.current = true;
+      exported.current = written;
       if (notes.length > 0) setWarnings(notes);
       else {
         store.getState().toast(t("exported", { name: effectiveName }), "success");

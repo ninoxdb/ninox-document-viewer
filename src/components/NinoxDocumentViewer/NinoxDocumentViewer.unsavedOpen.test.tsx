@@ -12,8 +12,14 @@ import {
   flush,
   makePdf,
   openDialog,
+  press,
   renderViewer,
 } from "../../test/renderViewer";
+
+// jsdom has no canvas to draw the pages of an image export on.
+vi.mock("../../lib/pdf/rasterize.browser", () => ({
+  rasterizePdf: async () => [{ blob: new Blob(["png"]) }],
+}));
 
 const t = createTranslator("en-US");
 
@@ -155,6 +161,91 @@ describe("unsaved changes guard (#87)", () => {
       await flush();
       openDialog();
       expect(viewer.store.getState().fileName).toBe("first.pdf");
+    });
+
+    /** Holds back the download of an export until the returned function is called. */
+    const holdDownload = (viewer: Awaited<ReturnType<typeof openedViewer>>) => {
+      let finish: () => void = () => undefined;
+      viewer.platform.saveFile.mockImplementationOnce(
+        () => new Promise<undefined>((resolve) => (finish = () => resolve(undefined))),
+      );
+      return () => finish();
+    };
+
+    it("an export as PNG answers the prompt too", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      click(t("export"));
+      await flush();
+      fireEvent.click(within(openDialog()).getByText("PNG"));
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(viewer.platform.saveFile.mock.calls[0][2]).toBe("image/png");
+    });
+
+    it.each(["PDF", "PNG"])(
+      "asks again when undo changes the document during the export as %s",
+      async (format) => {
+        const viewer = await openedViewer();
+        await addCommentViaUi();
+        const finishDownload = holdDownload(viewer);
+        await dropSecond();
+        click(t("export"));
+        await flush();
+        fireEvent.click(within(openDialog()).getByText(format));
+        click(t("export"));
+        await waitFor(() => expect(viewer.platform.saveFile).toHaveBeenCalledOnce());
+        act(() => press("z", { ctrlKey: true }));
+        expect(viewer.doc()!.annotations).toHaveLength(1);
+        finishDownload();
+        await waitFor(() => expect(viewer.store.getState().dialog).toBe("openAsk"));
+        expect(viewer.store.getState().fileName).toBe("first.pdf");
+        expect(selectDirty(viewer.store.getState())).toBe(true);
+      },
+    );
+
+    it("a prompt left through another dialog does not open the file after a later export", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      act(() => press("p", { ctrlKey: true }));
+      expect(viewer.store.getState().dialog).toBe("print");
+      click(t("cancel"));
+      act(() => viewer.store.getState().openDialog("export"));
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().dialog).toBeNull());
+      await flush();
+      expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+    });
+
+    it("a failed save keeps the prompt for a file dropped meanwhile", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+      let failSave: (e: Error) => void = () => undefined;
+      const onSave = () => new Promise<void>((_, reject) => (failSave = reject));
+      await openedViewer(true, { onSave });
+      await dropSecond();
+      click(t("save"));
+      drop(fileOf(await makePdf(), "third.pdf", "application/pdf"));
+      await flush();
+      failSave(new Error("offline"));
+      await flush();
+      within(openDialog()).getByText(t("openAskBody", { name: "third.pdf" }));
+    });
+
+    it("an export cancelled while it runs keeps the prompt for a file dropped later", async () => {
+      const viewer = await openedViewer();
+      const finishDownload = holdDownload(viewer);
+      await dropSecond();
+      click(t("export"));
+      await flush();
+      click(t("export"));
+      await waitFor(() => expect(viewer.platform.saveFile).toHaveBeenCalledOnce());
+      click(t("cancel"));
+      drop(fileOf(await makePdf(), "third.pdf", "application/pdf"));
+      await flush();
+      finishDownload();
+      await flush();
+      within(openDialog()).getByText(t("openAskBody", { name: "third.pdf" }));
     });
 
     it("Export of a text file downloads it, then opens the chosen file", async () => {

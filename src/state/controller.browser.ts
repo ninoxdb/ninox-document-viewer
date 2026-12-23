@@ -1400,13 +1400,16 @@ export class ViewerController {
         this.store.getState().mode === "pdf" && source?.encrypted
           ? { ...request.options, protection: sourceProtection(source) }
           : request.options;
+      // Shortcuts such as undo still change the document while the export runs.
+      const written = this.store.getState();
+      const generation = this.documentGeneration;
       const { bytes, warnings } = await this.buildPdf(options);
       await this.platform.saveFile(
         bytes,
         withExtension(request.fileName, "pdf"),
         "application/pdf",
       );
-      this.store.getState().markSaved();
+      if (generation === this.documentGeneration) this.store.getState().markSaved(written);
       return warnings.map((w) => w.message);
     }
     // PR4: images are as good as a print, so the controller refuses them too (security pass S1).

@@ -380,11 +380,12 @@ export function OpenAskDialog() {
     void controller.openLocal(pending, store.getState());
   };
   const save = async () => {
-    // `pendingOpen` stays until the save is done; the export dialog takes it over.
-    store.getState().openDialog(null);
+    // `pendingOpen` stays until the save is done (openDialog drops it); the export dialog takes it over.
+    store.setState({ dialog: null });
     const saved = await saveAction(store.getState())?.();
     if (saved) void controller.openPending(pending);
-    else if (saved === false) store.setState({ pendingOpen: null });
+    else if (saved === false && store.getState().pendingOpen === pending)
+      store.setState({ pendingOpen: null });
   };
   return (
     <Dialog
