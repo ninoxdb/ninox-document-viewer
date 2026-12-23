@@ -7,7 +7,7 @@
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildFormPdf } from "../../../tests/fixtures/e2e/generate";
 import { buildTwoUserPdf } from "../../../tests/fixtures/twoUsers";
 import { xfdfDocument } from "../../../tests/fixtures/xfdf/xfdf";
@@ -304,6 +304,23 @@ describe("Comments panel asks for a name (#120)", { timeout: 30000 }, () => {
       expect(ribbonButton("Select")).toHaveAttribute("aria-pressed", "false");
     });
 
+    it("AC2: Ctrl+S and Cmd+S in the name field save the document, not the browser page", async () => {
+      const onSave = vi.fn();
+      const viewer = await open({ onSave });
+      await draw(viewer);
+      nameField().focus();
+
+      // fireEvent returns false when the browser's own action is prevented.
+      expect(fireEvent.keyDown(nameField(), { key: "s", ctrlKey: true })).toBe(false);
+      await flush(50);
+      expect(onSave).toHaveBeenCalledTimes(1);
+
+      await draw(viewer, "Rectangle", 200);
+      expect(fireEvent.keyDown(nameField(), { key: "s", metaKey: true })).toBe(false);
+      await flush(50);
+      expect(onSave).toHaveBeenCalledTimes(2);
+    });
+
     it("AC2: Enter in the name field submits it and leaves a half-drawn polygon unfinished", async () => {
       const viewer = await open();
       chooseTool("Draw", "Polygon");
@@ -587,6 +604,27 @@ describe("Comments panel asks for a name (#120)", { timeout: 30000 }, () => {
 
       expect(viewer.doc()!.annotations.map((a) => [a.id, a.author])).toEqual([
         [own.id, "Anna Berg"],
+      ]);
+    });
+
+    it("AC4 history: the Undo button of a delete toast stays and works after Save", async () => {
+      const viewer = await open();
+      const first = await draw(viewer);
+      const second = await draw(viewer, "Rectangle", 200);
+      press("Delete");
+      await flush();
+      const toastUndo = () => document.querySelector<HTMLElement>(".ndv-toast-undo");
+      expect(viewer.doc()!.annotations.map((a) => a.id)).toEqual([first.id]);
+      expect(toastUndo()).not.toBeNull();
+
+      await saveName("Anna Berg");
+
+      expect(toastUndo()).not.toBeNull();
+      fireEvent.click(toastUndo()!);
+      await flush();
+      expect(viewer.doc()!.annotations.map((a) => [a.id, a.author])).toEqual([
+        [first.id, "Anna Berg"],
+        [second.id, "Anna Berg"],
       ]);
     });
 

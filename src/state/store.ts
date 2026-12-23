@@ -426,10 +426,19 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
       applyChanges(set, get, settle, [() => previewed], new Set());
     },
     nameItems(ids, author) {
-      const { history } = get();
+      const { history, toasts } = get();
       if (!history) return;
-      const named = (doc: DocumentModel) => nameBlankAuthors(doc, ids, author);
+      // One result per snapshot: a delete toast finds the document it can undo by identity.
+      const done = new Map<DocumentModel, DocumentModel>();
+      const named = (doc: DocumentModel) => {
+        const result = done.get(doc) ?? nameBlankAuthors(doc, ids, author);
+        done.set(doc, result);
+        return result;
+      };
       set({
+        toasts: toasts.map((toast) =>
+          toast.undoOf ? { ...toast, undoOf: named(toast.undoOf) } : toast,
+        ),
         history: {
           past: history.past.map(named),
           present: named(history.present),

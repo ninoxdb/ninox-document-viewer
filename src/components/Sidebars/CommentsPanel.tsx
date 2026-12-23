@@ -434,8 +434,11 @@ function NameForm({ onLeave }: { onLeave: () => void }) {
   return (
     <form
       className="ndv-form-grid ndv-name-form"
-      // Viewer shortcuts and an unfinished polygon (Enter, Escape) must not act while typing.
-      onKeyDown={(e) => e.stopPropagation()}
+      // Viewer shortcuts and an unfinished polygon (Enter, Escape) must not act while typing;
+      // app-level commands (Ctrl/Cmd+S, P, F, O) still work.
+      onKeyDown={(e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key === "Enter") e.stopPropagation();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         onLeave();
