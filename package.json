@@ -1,7 +1,7 @@
 {
   "name": "@ninox/ninox-document-viewer",
   "description": "Browser-only viewer and editor for PDF, images, DOCX, PPTX, XLSX, DXF and text files.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
