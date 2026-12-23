@@ -1,8 +1,8 @@
 /**
  * Issue #87: opening another file or leaving the page with unsaved changes asks first.
  */
-import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, cleanup, configure, fireEvent, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSignedPdf } from "../../../tests/fixtures/signedPdf";
 import { createTranslator } from "../../lib/i18n";
 import { addReply } from "../../lib/model/mutations";
@@ -848,6 +848,109 @@ describe("unsaved changes guard (#87)", () => {
       click(t("export"));
       await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
       expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+    });
+
+    describe("a chosen file is dropped once the viewer is closed (#123)", () => {
+      /** Upload mode with an edited document the host opened. */
+      const uploading = async (props: NinoxDocumentViewerProps = {}, name = "first.pdf") => {
+        const onPickFile = vi.fn(async () => undefined);
+        const viewer = await renderViewer({ onPickFile, ...props });
+        const isText = name.endsWith(".txt");
+        const bytes = isText ? new TextEncoder().encode("hello") : await makePdf();
+        await act(() => viewer.handle.open({ bytes, name }));
+        await flush();
+        if (isText) act(() => viewer.store.setState({ text: "edited", textDirty: true }));
+        else await addCommentViaUi();
+        return { viewer, onPickFile };
+      };
+
+      it("while it waits for a save", async () => {
+        let finishSave: () => void = () => undefined;
+        const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+        const { viewer, onPickFile } = await uploading({ onSave });
+        await dropSecond();
+        click(t("save"));
+        act(() => viewer.handle.markSaved());
+        cleanup();
+        finishSave();
+        await flush();
+        expect(onPickFile).not.toHaveBeenCalled();
+      });
+
+      it.each(["first.pdf", "first.txt"])("while it waits for an export of %s", async (name) => {
+        const { viewer, onPickFile } = await uploading({}, name);
+        const finishDownload = holdDownload(viewer);
+        await dropSecond();
+        click(t("export"));
+        await flush();
+        if (name === "first.pdf") click(t("export"));
+        await waitFor(() => expect(viewer.platform.saveFile).toHaveBeenCalledOnce());
+        cleanup();
+        finishDownload();
+        await flush();
+        expect(onPickFile).not.toHaveBeenCalled();
+      });
+
+      // A text file is read before the viewer decides to open it, a PDF after.
+      it.each(["second.pdf", "second.txt"])("while %s is still being read", async (name) => {
+        const onPickFile = vi.fn(async () => undefined);
+        await renderViewer({ onPickFile });
+        const isText = name.endsWith(".txt");
+        const file = fileOf(isText ? new TextEncoder().encode("new") : await makePdf(), name);
+        const finishRead = await holdRead(file);
+        drop(file);
+        await flush();
+        cleanup();
+        finishRead();
+        await flush();
+        expect(onPickFile).not.toHaveBeenCalled();
+      });
+
+      it.each([true, false])("while the file picker is open; upload mode: %s", async (upload) => {
+        const onPickFile = vi.fn(async () => undefined);
+        const viewer = await renderViewer(upload ? { onPickFile } : {});
+        let pick: (files: File[]) => void = () => undefined;
+        viewer.platform.pickFiles.mockReturnValueOnce(new Promise((resolve) => (pick = resolve)));
+        fireEvent.click(viewer.getAllByRole("button", { name: t("openFile") })[0]);
+        expect(viewer.platform.pickFiles).toHaveBeenCalledOnce();
+        cleanup();
+        pick([fileOf(await makePdf(), "second.pdf", "application/pdf")]);
+        await flush(300);
+        expect(onPickFile).not.toHaveBeenCalled();
+        // Nor does the closed viewer open it, which nothing would clean up.
+        const { fileName, status } = viewer.store.getState();
+        expect([fileName, status]).toEqual(["", "empty"]);
+      });
+    });
+
+    describe("in React StrictMode, which runs the unmount cleanup right after the first mount", () => {
+      beforeEach(() => configure({ reactStrictMode: true }));
+      afterEach(() => configure({ reactStrictMode: false }));
+
+      it.each([false, true])("dropping and saving still work; upload mode: %s", async (upload) => {
+        const onPickFile = vi.fn(async (_file: { name: string }) => undefined);
+        const saved: { markSaved?: () => void } = {};
+        const onSave = vi.fn(async () => saved.markSaved?.());
+        const viewer = await renderViewer({ onSave, ...(upload ? { onPickFile } : {}) });
+        saved.markSaved = () => viewer.handle.markSaved();
+        drop(fileOf(await makePdf(), "first.pdf", "application/pdf"));
+        await flush();
+        if (upload) {
+          expect(onPickFile).toHaveBeenCalledOnce();
+          const bytes = await makePdf();
+          await act(() => viewer.handle.open({ bytes, name: "first.pdf" }));
+        }
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("first.pdf"));
+        await flush();
+        await addCommentViaUi();
+        await dropSecond();
+        click(t("save"));
+        if (upload) {
+          await waitFor(() => expect(onPickFile).toHaveBeenCalledTimes(2));
+          expect(onPickFile.mock.lastCall?.[0].name).toBe("second.pdf");
+        } else await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+        expect(onSave).toHaveBeenCalledOnce();
+      });
     });
   });
 

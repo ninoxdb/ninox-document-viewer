@@ -795,14 +795,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       });
     }, [store, onDocumentChange]);
 
-    useEffect(
-      () => () => {
-        // The document is gone: a save still waiting would write an empty file.
-        controller.documentGeneration++;
-        runtime.reset();
-      },
-      [controller, runtime],
-    );
+    useEffect(() => controller.mount(), [controller]);
 
     // Compare needs a root of at least 1024 px (D4); narrower, compare falls back to Open (V8).
     useEffect(() => {

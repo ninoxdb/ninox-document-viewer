@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In upload mode (`onPickFile`), a file the user chose is no longer handed to the host after the viewer was closed, for example while the file waited for a save, was still being read or the file picker was open. A file picked after closing is no longer opened in the background either, with or without `onPickFile`.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
