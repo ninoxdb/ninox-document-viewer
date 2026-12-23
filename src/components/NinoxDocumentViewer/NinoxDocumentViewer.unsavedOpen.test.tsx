@@ -458,6 +458,68 @@ describe("unsaved changes guard (#87)", () => {
         expect(onPickFile).toHaveBeenCalledOnce();
       });
 
+      it.each([
+        ["cannot be fetched", () => new Response(null, { status: 404 })],
+        ["cannot be opened", () => new Response(new Uint8Array([1, 0, 2, 0]))],
+      ])("for a sample that %s", async (_, response) => {
+        let finishFetch: () => void = () => undefined;
+        const fetching = new Promise<Response>((r) => (finishFetch = () => r(response())));
+        vi.spyOn(globalThis, "fetch").mockReturnValueOnce(fetching);
+        const viewer = await renderViewer({ samples: [{ name: "sample.bin", url: "/sample" }] });
+        fireEvent.click(viewer.getByRole("button", { name: /sample\.bin/ }));
+        drop(fileOf(new TextEncoder().encode("new"), "newer.txt", "text/plain"));
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("newer.txt"));
+        finishFetch();
+        await flush();
+        const state = viewer.store.getState();
+        expect([state.fileName, state.status]).toEqual(["newer.txt", "ready"]);
+      });
+
+      it("for a sample whose pages are still being read", async () => {
+        const sample = new Response((await makePdf()) as BodyInit);
+        vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(sample);
+        const viewer = await renderViewer({
+          samples: [{ name: "sample.pdf", url: "/sample.pdf" }],
+        });
+        let dropped = false;
+        viewer.store.subscribe((s) => {
+          if (dropped || s.loadingMessage !== t("loadingPages")) return;
+          dropped = true;
+          drop(fileOf(new TextEncoder().encode("new"), "newer.txt", "text/plain"));
+        });
+        fireEvent.click(viewer.getByRole("button", { name: /sample\.pdf/ }));
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("newer.txt"));
+        await flush(300);
+        const state = viewer.store.getState();
+        expect([state.fileName, state.mode, state.status]).toEqual(["newer.txt", "text", "ready"]);
+      });
+
+      it.each(["is still read", "is with onPickFile"])(
+        "for a document the host opens while a picked file %s",
+        async (when) => {
+          let finishPick: () => void = () => undefined;
+          const onPickFile = vi.fn(() => new Promise<void>((resolve) => (finishPick = resolve)));
+          const viewer = await renderViewer({ onPickFile });
+          const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
+          const finishRead = await holdRead(second);
+          drop(second);
+          await flush();
+          const read = when === "is still read";
+          if (!read) {
+            finishRead();
+            await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
+          }
+          const bytes = await makePdf();
+          await act(() => viewer.handle.open({ bytes, name: "host.pdf" }));
+          if (read) finishRead();
+          else finishPick();
+          await flush();
+          const state = viewer.store.getState();
+          expect([state.fileName, state.status]).toEqual(["host.pdf", "ready"]);
+          expect(onPickFile).toHaveBeenCalledTimes(read ? 0 : 1);
+        },
+      );
+
       it("for a sample still being fetched", async () => {
         const sample = await makePdf();
         let finishFetch: () => void = () => undefined;
@@ -491,16 +553,62 @@ describe("unsaved changes guard (#87)", () => {
       expect([state.fileName, state.dialog, state.pendingOpen]).toEqual(["host.pdf", null, null]);
     });
 
-    it("a file that can no longer be read is reported and leaves the document open", async () => {
-      vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
-      const viewer = await openedViewer(false);
-      const gone = fileOf(await makePdf(), "gone.pdf", "application/pdf");
-      gone.arrayBuffer = () => Promise.reject(new Error("The file is gone"));
-      drop(gone);
-      await flush();
-      const state = viewer.store.getState();
-      expect([state.fileName, state.status]).toEqual(["first.pdf", "ready"]);
-      expect(state.toasts.map((x) => x.message)).toContain("The file is gone");
+    it.each(["header", "content"])(
+      "a file whose %s can no longer be read is reported and leaves the document open",
+      async (part) => {
+        vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+        const viewer = await openedViewer(false);
+        const gone = fileOf(await makePdf(), "gone.pdf", "application/pdf");
+        const reject = () => Promise.reject(new Error("The file is gone"));
+        if (part === "content") gone.arrayBuffer = reject;
+        else gone.slice = () => Object.assign(new Blob(), { arrayBuffer: reject });
+        drop(gone);
+        await flush();
+        const state = viewer.store.getState();
+        expect([state.fileName, state.status]).toEqual(["first.pdf", "ready"]);
+        expect(state.toasts.map((x) => x.message)).toContain("The file is gone");
+      },
+    );
+
+    describe("an open text file stays", () => {
+      const openedText = async (props: NinoxDocumentViewerProps = {}) => {
+        const viewer = await renderViewer(props);
+        const bytes = new TextEncoder().encode("hello");
+        await act(() => viewer.handle.open({ bytes, name: "notes.txt" }));
+        return viewer;
+      };
+      const expectText = (viewer: Awaited<ReturnType<typeof openedText>>) => {
+        const state = viewer.store.getState();
+        expect([state.fileName, state.text, state.status]).toEqual(["notes.txt", "hello", "ready"]);
+      };
+
+      it("when the password of another file is cancelled", async () => {
+        const viewer = await openedText();
+        drop(fileOf(await buildSignedPdf("fixture-only"), "locked.pdf", "application/pdf"));
+        await waitFor(() => expect(viewer.store.getState().password).not.toBeNull());
+        click(t("cancel"));
+        await flush();
+        expectText(viewer);
+      });
+
+      it("when another file cannot be opened", async () => {
+        vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+        const viewer = await openedText();
+        drop(fileOf(new Uint8Array([1, 0, 2, 0]), "data.xyz"));
+        await flush();
+        expectText(viewer);
+        const messages = viewer.store.getState().toasts.map((x) => x.message);
+        expect(messages).toContain(t("unsupportedFile", { name: "data.xyz" }));
+      });
+
+      it("when the host opens nothing for a picked file", async () => {
+        const onPickFile = vi.fn(async () => undefined);
+        const viewer = await openedText({ onPickFile });
+        await dropSecond();
+        await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
+        await flush();
+        expectText(viewer);
+      });
     });
 
     it("a file waiting for its password does not outlive a newer one", async () => {
