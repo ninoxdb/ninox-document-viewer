@@ -380,6 +380,8 @@ export const es: Messages = {
   language: "Idioma",
   languageAuto: "Automático",
   authorName: "Su nombre (se muestra en los comentarios)",
+  authorNameHint: "Puede cambiarlo más adelante en Configuración.",
+  notNow: "Ahora no",
   storageHint:
     "La configuración, las firmas y los sellos se guardan solo en este navegador (IndexedDB, sin cookies).",
   storageHintServer:

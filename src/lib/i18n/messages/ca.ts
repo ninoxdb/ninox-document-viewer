@@ -383,6 +383,8 @@ export const ca: Messages = {
   language: "Idioma",
   languageAuto: "Automàtic",
   authorName: "El vostre nom (es mostra als comentaris)",
+  authorNameHint: "Podeu canviar-ho més endavant a Configuració.",
+  notNow: "Ara no",
   storageHint:
     "La configuració, les signatures i els segells només es desen en aquest navegador (IndexedDB, sense galetes).",
   storageHintServer:

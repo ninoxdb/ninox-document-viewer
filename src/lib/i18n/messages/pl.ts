@@ -400,6 +400,8 @@ export const pl: Messages = {
   language: "Język",
   languageAuto: "Automatycznie",
   authorName: "Twoje imię i nazwisko (widoczne w komentarzach)",
+  authorNameHint: "Możesz to później zmienić w Ustawieniach.",
+  notNow: "Nie teraz",
   storageHint:
     "Ustawienia, podpisy i pieczątki są przechowywane tylko w tej przeglądarce (IndexedDB, bez plików cookie).",
   storageHintServer:

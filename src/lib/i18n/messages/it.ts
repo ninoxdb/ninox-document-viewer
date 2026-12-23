@@ -377,6 +377,8 @@ export const it: Messages = {
   language: "Lingua",
   languageAuto: "Automatica",
   authorName: "Il proprio nome (mostrato nei commenti)",
+  authorNameHint: "È possibile modificarlo in seguito nelle Impostazioni.",
+  notNow: "Non ora",
   storageHint:
     "Impostazioni, firme e timbri vengono salvati solo in questo browser (IndexedDB, nessun cookie).",
   storageHintServer:

@@ -20,6 +20,7 @@ describe("parseSettings", () => {
       theme: "dark",
       locale: "it-IT",
       author: "Synthetic Author",
+      nameDeclined: true,
       leftSidebar: { open: false, tab: "signatures", expanded: true },
       rightSidebar: { open: true, tab: "form" },
       leftSidebarWidth: 300,

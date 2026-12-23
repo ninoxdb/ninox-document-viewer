@@ -369,6 +369,8 @@ export const zhCN: Messages = {
   language: "语言",
   languageAuto: "自动",
   authorName: "您的姓名（显示在评论中）",
+  authorNameHint: "您以后可以在“设置”中更改。",
+  notNow: "暂不",
   storageHint: "设置、签名和图章仅存储在此浏览器中（IndexedDB，不使用 Cookie）。",
   storageHintServer: "设置存储在此浏览器中。签名和图章存储在您的工作区中。",
   resetSettings: "重置设置",

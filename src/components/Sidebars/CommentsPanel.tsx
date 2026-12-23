@@ -26,7 +26,7 @@ import { commitDelete, selectDoc } from "../../state/store";
 import { isAppShortcut } from "../Chrome/documentActions";
 import { useViewer, useViewerState } from "../context";
 import { annotationLabel } from "../toolLabel";
-import { Dialog, FilterButton, IconButton, Segmented } from "../ui/ui";
+import { Dialog, Field, FilterButton, IconButton, Segmented } from "../ui/ui";
 
 /** Text with the mentions of known users highlighted. */
 function MentionText({ text }: { text: string }) {
@@ -204,9 +204,11 @@ function CommentCard({
 
   const sendReply = () => {
     if (reply.trim() === "") return;
+    const id = createId();
+    runtime.ownItemIds.add(id);
     state().commit((d) =>
       addReply(d, a.id, {
-        id: createId(),
+        id,
         author,
         ...(identity.authorId ? { authorId: identity.authorId } : {}),
         contents: reply.trim(),
@@ -423,13 +425,70 @@ function CommentCard({
   );
 }
 
+/**
+ * Asks for the name shown on comments while there is none (#120). Saving it also names what the
+ * user created before in this viewer.
+ */
+function NameForm({ onLeave }: { onLeave: () => void }) {
+  const { store, runtime, t } = useViewer();
+  const [name, setName] = useState("");
+  const hintId = useId();
+  const author = name.trim();
+  return (
+    <form
+      className="ndv-form-grid ndv-name-form"
+      // Viewer shortcuts and an unfinished polygon (Enter, Escape) must not act while typing;
+      // app-level commands (Ctrl/Cmd+S, P, F, O) still work.
+      onKeyDown={(e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key === "Enter") e.stopPropagation();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onLeave();
+        store.getState().updateSettings({ author });
+        store.getState().nameItems(runtime.ownItemIds, author);
+      }}
+    >
+      <Field label={t("authorName")}>
+        <input
+          value={name}
+          maxLength={100}
+          autoComplete="name"
+          aria-describedby={hintId}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Field>
+      <span id={hintId} className="ndv-field-hint">
+        {t("authorNameHint")}
+      </span>
+      <div className="ndv-field-row">
+        <button
+          type="button"
+          className="ndv-button"
+          onClick={() => {
+            onLeave();
+            store.getState().updateSettings({ nameDeclined: true });
+          }}
+        >
+          {t("notNow")}
+        </button>
+        <button type="submit" className="ndv-button ndv-button-primary" disabled={!author}>
+          {t("save")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** All annotations as a comment thread list with replies, done state and mention filter. */
 export function CommentsPanel() {
-  const { store, t } = useViewer();
+  const { store, t, authorLocked, readOnly } = useViewer();
+  const panel = useRef<HTMLDivElement>(null);
   const doc = useViewerState(selectDoc);
   const selection = useViewerState((s) => s.selection);
   const filter = useViewerState((s) => s.settings.commentsFilter);
   const me = useViewerState((s) => s.settings.author);
+  const nameDeclined = useViewerState((s) => s.settings.nameDeclined);
   const listFilters = useViewerState((s) => s.listFilters);
   const [mode, setMode] = useState<ExpandMode>("auto");
   const [manual, setManual] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -452,7 +511,17 @@ export function CommentsPanel() {
   const setFilters = (patch: Partial<typeof listFilters>) =>
     store.setState({ listFilters: { ...store.getState().listFilters, ...patch } });
   return (
-    <div className="ndv-comments-panel">
+    <div
+      ref={panel}
+      className="ndv-comments-panel"
+      role="group"
+      aria-label={t("comments")}
+      tabIndex={-1}
+    >
+      {!readOnly && !authorLocked && !nameDeclined && me.trim() === "" && (
+        // The form unmounts with the focused button, so the focus moves to the panel first.
+        <NameForm onLeave={() => panel.current?.focus()} />
+      )}
       <div className="ndv-comments-toolbar">
         <Segmented<CommentsFilter>
           label={t("comments")}

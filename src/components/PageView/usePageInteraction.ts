@@ -152,6 +152,7 @@ export function usePageInteraction(
   const add = useCallback(
     (annotation: Annotation, edit = false) => {
       const s = store.getState();
+      runtime.ownItemIds.add(annotation.id);
       s.commit((doc) => addAnnotations(doc, [annotation]));
       finishTool();
       store.setState({
@@ -159,7 +160,7 @@ export function usePageInteraction(
         editingId: edit ? annotation.id : null,
       });
     },
-    [store, finishTool],
+    [store, runtime, finishTool],
   );
 
   const finishPoly = () => {

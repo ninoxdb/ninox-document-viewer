@@ -368,6 +368,8 @@ export const zhTW: Messages = {
   language: "語言",
   languageAuto: "自動",
   authorName: "您的姓名（顯示在留言中）",
+  authorNameHint: "您之後可以在「設定」中變更。",
+  notNow: "暫時不要",
   storageHint: "設定、簽名和圖章只儲存在此瀏覽器中（IndexedDB，不使用 Cookie）。",
   storageHintServer: "設定儲存在此瀏覽器中。簽名和圖章儲存在您的工作區中。",
   resetSettings: "重設設定",

@@ -372,6 +372,8 @@ export const enUS = {
   language: "Language",
   languageAuto: "Automatic",
   authorName: "Your name (shown on comments)",
+  authorNameHint: "You can change this later in Settings.",
+  notNow: "Not now",
   storageHint:
     "Settings, signatures and stamps are stored in this browser only (IndexedDB, no cookies).",
   storageHintServer:

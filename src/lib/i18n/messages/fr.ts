@@ -388,6 +388,8 @@ export const fr: Messages = {
   language: "Langue",
   languageAuto: "Automatique",
   authorName: "Votre nom (affiché sur les commentaires)",
+  authorNameHint: "Vous pourrez le modifier plus tard dans les Paramètres.",
+  notNow: "Pas maintenant",
   storageHint:
     "Les paramètres, signatures et tampons sont enregistrés uniquement dans ce navigateur (IndexedDB, sans cookies).",
   storageHintServer:

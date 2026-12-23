@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The Comments panel asks for your name while none is set. Saving it stores it as in Settings and also puts it on the unnamed annotations and replies you made before in the open viewer; imported ones stay as they are. "Not now" hides the question for good in this browser; the name can still be set in Settings. It does not appear with an `author` prop or in read-only mode.
 - A "Tool buttons" setting (Labels / Icons / Both) next to "Menu tabs" shows the names of the toolbar buttons as text. The default stays Icons.
 - Deleting pages, annotations or form fields shows a toast ("Page 2 deleted", "2 annotations deleted", "Form field deleted") with an Undo button. Undo is offered while the delete is still the latest change; the toast stays 9 s and pauses while hovered or focused.
 
@@ -24,6 +25,7 @@ All notable changes to this project are documented here. The format follows
 - Without a `file` prop, reloading or closing the page with unsaved changes shows the browser's warning.
 - Edits made while a host save (`onSave`) is running stay unsaved when the host then calls `markSaved()`. They were counted as saved.
 - Ctrl/Cmd+S, P, O and F work while typing in a comment or reply. The comment text typed so far is stored first, so a save or export contains it.
+- A signature placed in a form field without a name set no longer gets the word "Author" as its author; the author stays empty, as for every other annotation.
 
 ## [0.3.1] - 2026-12-18
 
