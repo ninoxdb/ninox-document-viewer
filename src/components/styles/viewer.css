@@ -1648,7 +1648,7 @@ fieldset.ndv-form-props {
 }
 
 .ndv-comment-meta {
-  flex: 1;
+  flex: 1 1 auto;
   font-size: 11px;
   color: var(--ndv-muted);
   white-space: nowrap;
@@ -1675,12 +1675,13 @@ fieldset.ndv-form-props {
   gap: 6px;
 }
 
-/* Header text of a card; a click selects the card. */
+/* Header text of a card; a click selects the card. Wraps so the author is not cut off (#99). */
 .ndv-comment-summary {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
   min-width: 0;
 }
 
@@ -1696,13 +1697,13 @@ fieldset.ndv-form-props {
   color: var(--ndv-muted);
 }
 
-/* Collapsed card: one line; author, meta and the marked-text excerpt share the width. */
+/* Collapsed card: the marked-text excerpt takes the free width. */
 .ndv-comment[data-collapsed] .ndv-comment-meta {
   flex: 0 1 auto;
 }
 
 .ndv-comment-excerpt {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   font-size: 11px;

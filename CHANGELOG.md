@@ -17,6 +17,10 @@ All notable changes to this project are documented here. The format follows
 - The toolbar wraps onto a second line when its buttons do not fit, instead of scrolling sideways. On phones (up to 768 px) it still scrolls.
 - "Clear all comments" in the Annotate toolbar has its own icon and a text label instead of the bin used to delete a single item, and its confirm button is styled as destructive.
 
+### Fixed
+
+- Comment card headers wrap instead of cutting the author name to "Synthetic …" at the default panel width; the page and date line, which an expanded card hid completely, shows again.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed
