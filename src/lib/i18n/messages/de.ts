@@ -296,6 +296,8 @@ export const de: Messages = {
   exportTitle: "Exportieren",
   format: "Format",
   pdfVersion: "PDF-Version",
+  pdfVersionHint:
+    "PDF 1.7 öffnet sich in jedem aktuellen PDF-Reader. Eine andere Version ist nur nötig, wenn der Empfänger sie verlangt.",
   pdfaHint:
     "PDF/A dient der Langzeitarchivierung: Schriften werden eingebettet, Verschlüsselung ist nicht erlaubt. PDF/A-3 kann Anhänge enthalten (z. B. E-Rechnungen).",
   pageRange: "Seiten",
@@ -308,6 +310,12 @@ export const de: Messages = {
   flattenAnnotations: "In die Seite einbrennen",
   excludeAnnotations: "Weglassen",
   flattenForms: "Formularfelder einbrennen",
+  includeAnnotationsHint:
+    "Anmerkungen bleiben bearbeitbar: In jedem PDF-Reader lassen sie sich noch ändern oder löschen.",
+  flattenAnnotationsHint:
+    "Anmerkungen werden Teil der Seite und lassen sich nicht mehr bearbeiten oder entfernen.",
+  excludeAnnotationsHint: "Die exportierte Datei enthält keine Anmerkungen.",
+  flattenFormsHint: "Feldwerte werden Teil der Seite; die Felder lassen sich nicht mehr ausfüllen.",
   protect: "Mit Passwort schützen",
   userPassword: "Passwort zum Öffnen",
   ownerPassword: "Berechtigungspasswort",
@@ -345,6 +353,7 @@ export const de: Messages = {
   ribbonTabsLabels: "Beschriftung",
   ribbonTabsIcons: "Symbole",
   ribbonTabsBoth: "Beides",
+  ribbonTools: "Werkzeug-Schaltflächen",
   language: "Sprache",
   languageAuto: "Automatisch",
   authorName: "Ihr Name (wird an Kommentaren angezeigt)",

@@ -8,12 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A "Tool buttons" setting (Labels / Icons / Both) next to "Menu tabs" shows the names of the toolbar buttons as text. The default stays Icons.
 - Deleting pages, annotations or form fields shows a toast ("Page 2 deleted", "2 annotations deleted", "Form field deleted") with an Undo button. Undo is offered while the delete is still the latest change; the toast stays 9 s and pauses while hovered or focused.
 
 ### Changed
 
 - The download action is called "Export" everywhere: the title-bar button (before "Save" without a host save), the main-menu item and shortcuts dialog (before "Save as / Export") and the dialog title now match its "Export" button. "Save" is used only for a host save (`onSave`, `onSaveText`).
+- The toolbar wraps onto a second line when its buttons do not fit, instead of scrolling sideways. On phones (up to 768 px) it still scrolls.
 - "Clear all comments" in the Annotate toolbar has its own icon and a text label instead of the bin used to delete a single item, and its confirm button is styled as destructive.
+
+### Fixed
+
+- Comment card headers wrap instead of cutting the author name to "Synthetic …" at the default panel width; the page and date line, which an expanded card hid completely, shows again.
 
 ## [0.3.1] - 2026-12-18
 

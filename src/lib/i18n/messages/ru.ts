@@ -341,6 +341,8 @@ export const ru: Messages = {
   exportTitle: "Экспортировать",
   format: "Формат",
   pdfVersion: "Версия PDF",
+  pdfVersionHint:
+    "PDF 1.7 открывается в любой современной программе для просмотра PDF. Другая версия нужна, только если её требует получатель.",
   pdfaHint:
     "PDF/A предназначен для долгосрочного архивирования: шрифты встраиваются, шифрование не допускается. PDF/A-3 может содержать вложения (например, электронные счета).",
   pageRange: "Страницы",
@@ -353,6 +355,12 @@ export const ru: Messages = {
   flattenAnnotations: "Впечатать в страницу",
   excludeAnnotations: "Исключить",
   flattenForms: "Впечатать поля формы",
+  includeAnnotationsHint:
+    "Аннотации остаются редактируемыми: их по-прежнему можно изменить или удалить в программе для просмотра PDF.",
+  flattenAnnotationsHint:
+    "Аннотации становятся частью страницы, их больше нельзя изменить или удалить.",
+  excludeAnnotationsHint: "Экспортированный файл не содержит аннотаций.",
+  flattenFormsHint: "Значения полей становятся частью страницы; поля больше нельзя заполнить.",
   protect: "Защитить паролем",
   userPassword: "Пароль для открытия",
   ownerPassword: "Пароль разрешений",
@@ -389,6 +397,7 @@ export const ru: Messages = {
   ribbonTabsLabels: "Подписи",
   ribbonTabsIcons: "Значки",
   ribbonTabsBoth: "Оба варианта",
+  ribbonTools: "Кнопки инструментов",
   language: "Язык",
   languageAuto: "Автоматически",
   authorName: "Ваше имя (показывается в комментариях)",

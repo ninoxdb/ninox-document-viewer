@@ -324,6 +324,8 @@ export const fr: Messages = {
   exportTitle: "Exporter",
   format: "Format",
   pdfVersion: "Version PDF",
+  pdfVersionHint:
+    "PDF\u00a01.7 s'ouvre dans tous les lecteurs PDF actuels. Une autre version n'est utile que si le destinataire l'exige.",
   pdfaHint:
     "PDF/A est destiné à l'archivage à long terme\u00a0: les polices sont incorporées et le chiffrement n'est pas autorisé. PDF/A-3 peut contenir des pièces jointes (p.\u00a0ex. factures électroniques).",
   pageRange: "Pages",
@@ -336,6 +338,13 @@ export const fr: Messages = {
   flattenAnnotations: "Aplatir dans la page",
   excludeAnnotations: "Exclure",
   flattenForms: "Aplatir les champs de formulaire",
+  includeAnnotationsHint:
+    "Les annotations restent modifiables\u00a0: elles peuvent encore être changées ou supprimées dans un lecteur PDF.",
+  flattenAnnotationsHint:
+    "Les annotations font partie de la page et ne peuvent plus être modifiées ni supprimées.",
+  excludeAnnotationsHint: "Le fichier exporté ne contient aucune annotation.",
+  flattenFormsHint:
+    "Les valeurs des champs font partie de la page\u00a0; les champs ne peuvent plus être remplis.",
   protect: "Protéger par mot de passe",
   userPassword: "Mot de passe d'ouverture",
   ownerPassword: "Mot de passe des autorisations",
@@ -375,6 +384,7 @@ export const fr: Messages = {
   ribbonTabsLabels: "Libellés",
   ribbonTabsIcons: "Icônes",
   ribbonTabsBoth: "Les deux",
+  ribbonTools: "Boutons d'outils",
   language: "Langue",
   languageAuto: "Automatique",
   authorName: "Votre nom (affiché sur les commentaires)",
