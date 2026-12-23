@@ -1011,9 +1011,11 @@ export class ViewerController {
    * @param discarded - State the user agreed to discard; edits made after it are asked about again.
    */
   async openLocal(file: File, discarded?: ViewerState): Promise<void> {
+    if (this.picking) return;
     if (!discarded && selectDirty(this.store.getState())) {
       // Telling an XFDF apart takes only the first 1024 bytes (detectFileKind).
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      if (this.picking) return;
       if (this.askBeforeReplacing(file, head)) return;
     }
     const handler = this.pickHandler;
@@ -1024,7 +1026,6 @@ export class ViewerController {
       if (!ask()) await this.open(input, ask);
       return;
     }
-    if (this.picking) return;
     this.picking = true;
     try {
       const { bytes, name } = await readFile(file);
@@ -1053,7 +1054,9 @@ export class ViewerController {
   private askBeforeReplacing(file: File, head: Uint8Array, discarded?: ViewerState): boolean {
     const state = this.store.getState();
     const agreed =
-      discarded?.text === state.text && discarded.history?.present === state.history?.present;
+      discarded?.textFileId === state.textFileId &&
+      discarded.text === state.text &&
+      discarded.history?.present === state.history?.present;
     if (agreed || !selectDirty(state) || detectFileKind(head, file.name) === "xfdf") return false;
     this.store.setState({ status: "ready", pendingOpen: file, dialog: "openAsk" });
     return true;

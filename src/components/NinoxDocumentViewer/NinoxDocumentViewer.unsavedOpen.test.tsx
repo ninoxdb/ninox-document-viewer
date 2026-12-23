@@ -155,6 +155,48 @@ describe("unsaved changes guard (#87)", () => {
     await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
   });
 
+  it("asks about another text file opened meanwhile, even with the same text", async () => {
+    const { store } = await renderViewer();
+    const openText = async (name: string) => {
+      drop(fileOf(new TextEncoder().encode(name), name, "text/plain"));
+      await waitFor(() => expect(store.getState().fileName).toBe(name));
+      act(() => store.setState({ text: "same", textDirty: true }));
+    };
+    await openText("a.txt");
+    const pdf = fileOf(await makePdf(), "slow.pdf", "application/pdf");
+    const finishRead = await holdRead(pdf);
+    drop(pdf);
+    await flush();
+    clickDontSave();
+    act(() => store.getState().markSaved());
+    await openText("b.txt");
+    finishRead();
+    await flush();
+    within(openDialog()).getByText(t("closeAskTitle", { name: "b.txt" }));
+    expect(store.getState().text).toBe("same");
+  });
+
+  it("ignores a drop while the host is still handling the previous file", async () => {
+    let finishPick: () => void = () => undefined;
+    const onPickFile = vi.fn(() => new Promise<void>((resolve) => (finishPick = resolve)));
+    const viewer = await renderViewer({ onPickFile });
+    const bytes = await makePdf();
+    await act(() => viewer.handle.open({ bytes, name: "first.pdf" }));
+    await flush();
+    await addCommentViaUi();
+    drop(fileOf(bytes, "second.pdf", "application/pdf"));
+    await flush();
+    clickDontSave();
+    await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
+    drop(fileOf(bytes, "third.pdf", "application/pdf"));
+    await flush();
+    expect(viewer.store.getState().dialog).toBeNull();
+    expect(viewer.store.getState().status).toBe("loading");
+    finishPick();
+    await flush();
+    expect(onPickFile).toHaveBeenCalledOnce();
+  });
+
   it("does not read the whole file before asking", async () => {
     await openedViewer();
     const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
