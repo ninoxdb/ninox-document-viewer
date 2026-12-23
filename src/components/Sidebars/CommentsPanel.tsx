@@ -461,25 +461,10 @@ export function CommentsPanel() {
           ]}
           onChange={(commentsFilter) => store.getState().updateSettings({ commentsFilter })}
         />
-        <Segmented<ExpandMode>
-          label={t("tabView")}
-          value={mode}
-          options={[
-            { value: "collapsed", label: t("collapseAll"), icon: <ChevronsDownUp size={14} /> },
-            { value: "expanded", label: t("expandAll"), icon: <ChevronsUpDown size={14} /> },
-            { value: "auto", label: t("expandAuto") },
-          ]}
-          // Choosing a mode, also the active one, drops the manual toggles.
-          onChange={(next) => {
-            setMode(next);
-            setManual(new Map());
-          }}
-        />
         <FilterButton
           label={t("filter")}
           icon={<ListFilter size={16} />}
           selectAllLabel={t("selectAll")}
-          deselectAllLabel={t("deselectAll")}
           sections={[
             {
               title: t("types"),
@@ -501,6 +486,26 @@ export function CommentsPanel() {
             },
           ]}
         />
+        <div className="ndv-comments-mode">
+          {/* The radiogroup carries the same name, so this visible label stays out of the a11y tree. */}
+          <span className="ndv-field-label" aria-hidden="true">
+            {t("cards")}
+          </span>
+          <Segmented<ExpandMode>
+            label={t("cards")}
+            value={mode}
+            options={[
+              { value: "collapsed", label: t("collapseAll"), icon: <ChevronsDownUp size={14} /> },
+              { value: "expanded", label: t("expandAll"), icon: <ChevronsUpDown size={14} /> },
+              { value: "auto", label: t("expandAuto"), tooltip: t("expandAutoHint") },
+            ]}
+            // Choosing a mode, also the active one, drops the manual toggles.
+            onChange={(next) => {
+              setMode(next);
+              setManual(new Map());
+            }}
+          />
+        </div>
       </div>
       {items.length === 0 ? (
         <p className="ndv-empty">

@@ -262,7 +262,6 @@ export const it: Messages = {
   showOptions: "Mostra opzioni",
   searchFields: "Cerca campi",
   filter: "Filtro",
-  deselectAll: "Deseleziona tutto",
   types: "Tipi",
   authors: "Autori",
   noMatchingFields: "Nessun campo corrispondente",
@@ -415,6 +414,8 @@ export const it: Messages = {
   collapseAll: "Comprimi tutto",
   expandAll: "Espandi tutto",
   expandAuto: "Auto",
+  expandAutoHint: "Espandi le schede con testo o risposte, comprimi quelle vuote",
+  cards: "Schede",
   drawing: "Disegno",
   // CodeMirror phrases
   foldLine: "Comprimi righe",

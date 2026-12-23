@@ -602,5 +602,16 @@ describe("CommentsPanel", { timeout: 30000 }, () => {
       expect(expanded("Tess Text")).toBe(true);
       expect(expanded("Erik Empty")).toBe(false);
     });
+
+    it("labels the mode group Cards and explains Auto in its tooltip (#100)", async () => {
+      await openWith(THREE());
+
+      const group = within(panel()).getByRole("radiogroup", { name: "Cards" });
+      expect(within(panel()).getByText("Cards")).toBeVisible();
+      expect(within(group).getByRole("radio", { name: "Auto" })).toHaveAttribute(
+        "data-tooltip",
+        "Expand cards with text or replies, collapse empty ones",
+      );
+    });
   });
 });

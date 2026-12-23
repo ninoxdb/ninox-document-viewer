@@ -3,8 +3,8 @@
  * panel.
  * - L2-8: "Search fields" matches a widget's name, tooltip or text, case-insensitive and trimmed;
  *   a check box also matches its caption's text; the caption label stays a list entry.
- * - L2-9: "Filter" opens a popover with one checkbox per widget type present (all checked), "Select
- *   all" / "Deselect all"; exclusion-based; ANDed with the search; aria-pressed only while an
+ * - L2-9: "Filter" opens a popover with one checkbox per widget type present (all checked), headed
+ *   by a "Select all" checkbox; exclusion-based; ANDed with the search; aria-pressed only while an
  *   excluded type is present.
  * - L2-10: "No matching fields" when nothing is left; "no fields at all" is unchanged.
  * - L2-11: query and filter survive selecting a field and switching sidebar tabs, reset when
@@ -177,17 +177,17 @@ describe("L2-9 type filter", { timeout: 30000 }, () => {
     expect(entries().sort()).toEqual(["Country", "Heading", "Label 1", "accept_terms"]);
   });
 
-  it("Deselect all hides everything and shows the empty message, Select all restores", async () => {
+  it("unchecking Select all hides everything and shows the empty message, checking restores", async () => {
     await open();
     await openFilter();
 
-    fireEvent.click(screen.getByRole("button", { name: "Deselect all" }));
+    fireEvent.click(typeBox("Select all"));
     expect(entries()).toEqual([]);
     expect(within(panel()).getByText(NO_MATCH)).toBeInTheDocument();
     for (const name of ["Text field", "Check box", "Combo box", "Label"])
       expect(typeBox(name)).not.toBeChecked();
 
-    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+    fireEvent.click(typeBox("Select all"));
     expect(entries()).toHaveLength(ALL.length);
     expect(within(panel()).queryByText(NO_MATCH)).toBeNull();
   });
@@ -203,10 +203,10 @@ describe("L2-9 type filter", { timeout: 30000 }, () => {
     expect(entries().sort()).toEqual(["Heading", "Label 1", "accept_terms"]);
   });
 
-  it("shows a type that appears after Deselect all", async () => {
+  it("shows a type that appears after unchecking Select all", async () => {
     const { viewer } = await open();
     await openFilter();
-    fireEvent.click(screen.getByRole("button", { name: "Deselect all" }));
+    fireEvent.click(typeBox("Select all"));
 
     const pageId = viewer.doc()!.pages[0].id;
     const radio = createWidget(pageId, "radio", [10, 10, 22, 22], "Group", "One");

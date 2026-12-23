@@ -273,7 +273,6 @@ export const fr: Messages = {
   showOptions: "Afficher les options",
   searchFields: "Rechercher des champs",
   filter: "Filtre",
-  deselectAll: "Tout désélectionner",
   types: "Types",
   authors: "Auteurs",
   noMatchingFields: "Aucun champ correspondant",
@@ -427,6 +426,8 @@ export const fr: Messages = {
   collapseAll: "Tout réduire",
   expandAll: "Tout développer",
   expandAuto: "Auto",
+  expandAutoHint: "Développer les cartes avec du texte ou des réponses, réduire les cartes vides",
+  cards: "Cartes",
   drawing: "Dessin",
   // CodeMirror phrases
   foldLine: "Replier les lignes",
