@@ -4,6 +4,11 @@ import type { ViewerContextValue } from "../context";
 
 type Viewer = Pick<ViewerContextValue, "store" | "runtime">;
 
+/** Ctrl/Cmd+F, S, P and O: app-level commands that also work while typing in a text field. */
+export function isAppShortcut(e: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "key">): boolean {
+  return (e.ctrlKey || e.metaKey) && ["f", "s", "p", "o"].includes(e.key.toLowerCase());
+}
+
 /**
  * The host Save the viewer shows (SO1/SO2): Ctrl+S, the Save icon and the menu item run it.
  * Text files save through `onSaveText` (LT13); PDFs and images through `onSave` once the host's

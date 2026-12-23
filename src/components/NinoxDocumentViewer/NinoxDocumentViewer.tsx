@@ -51,7 +51,7 @@ import {
 } from "../../state/store";
 import { changesStructure } from "../../state/structural";
 import { refreshVersions } from "../../state/versions";
-import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
+import { hostSave, isAppShortcut, printDocument, saveDocument } from "../Chrome/documentActions";
 import { EmptyState, Toasts, type SampleDocument } from "../Chrome/EmptyState";
 import { CloseButton, MainMenu } from "../Chrome/MainMenu";
 import { Ribbon } from "../Chrome/Ribbon";
@@ -1420,8 +1420,7 @@ function useKeyboardShortcuts(
       }
       const mod = e.ctrlKey || e.metaKey;
       // Text fields keep their own editing keys; app-level commands still work from them.
-      if (isEditable(e.target) && !(mod && ["f", "s", "p", "o"].includes(e.key.toLowerCase())))
-        return;
+      if (isEditable(e.target) && !isAppShortcut(e)) return;
       const s = store.getState();
       const doc = selectDoc(s);
       if (mod && e.key.toLowerCase() === "o") {

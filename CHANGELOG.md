@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows
 - Opening another file (button, Ctrl/Cmd+O or drop) no longer discards unsaved changes silently: the viewer asks "Save changes to …?" and names the new file, with Don't save, Cancel and Export ("Save" with a host save). The new file opens after the export or save. Edits made while the new file still loads are asked about too. XFDF files are added to the document without asking, and a file the viewer cannot open only shows the error.
 - Without a `file` prop, reloading or closing the page with unsaved changes shows the browser's warning.
 - Edits made while a host save (`onSave`) is running stay unsaved when the host then calls `markSaved()`. They were counted as saved.
+- Ctrl/Cmd+S, P, O and F work while typing in a comment or reply. The comment text typed so far is stored first, so a save or export contains it.
 
 ## [0.3.1] - 2026-12-18
 

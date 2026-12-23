@@ -23,6 +23,7 @@ import {
 import type { Annotation } from "../../lib/model/types";
 import type { CommentsFilter } from "../../lib/storage/settings";
 import { commitDelete, selectDoc } from "../../state/store";
+import { isAppShortcut } from "../Chrome/documentActions";
 import { useViewer, useViewerState } from "../context";
 import { annotationLabel } from "../toolLabel";
 import { Dialog, FilterButton, IconButton, Segmented } from "../ui/ui";
@@ -39,12 +40,14 @@ function MentionText({ text }: { text: string }) {
 
 /**
  * `@` user picker for a text field: tracks the query before the caret and inserts the chosen
- * `@<name> `. Returns props for the field and the list to render below it.
+ * `@<name> `. `commitDraft` stores the typed text before Save, Print or Open act on the document.
+ * Returns props for the field and the list to render below it.
  */
 function useMentionPicker(
   value: string,
   setValue: (value: string) => void,
   field: React.RefObject<HTMLTextAreaElement | HTMLInputElement | null>,
+  commitDraft?: () => void,
 ) {
   const { users, t } = useViewer();
   const listId = useId();
@@ -79,6 +82,7 @@ function useMentionPicker(
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (isAppShortcut(e)) return commitDraft?.();
     // Viewer shortcuts (Delete, arrows, Escape) must not act while typing.
     e.stopPropagation();
     if (!open) return;
@@ -182,14 +186,6 @@ function CommentCard({
     setDraft(value);
     return true;
   };
-  const textMentions = useMentionPicker(contents, changeText, ref);
-  const replyMentions = useMentionPicker(reply, setReply, replyRef);
-
-  useEffect(() => {
-    if (selected && (a.type === "note" || a.type === "caret") && a.contents === "")
-      ref.current?.focus();
-  }, [selected, a.type, a.contents]);
-
   const saveContents = () => {
     if (draft !== null && draft !== a.contents) {
       state().commit((d) =>
@@ -198,6 +194,13 @@ function CommentCard({
     }
     setDraft(null);
   };
+  const textMentions = useMentionPicker(contents, changeText, ref, saveContents);
+  const replyMentions = useMentionPicker(reply, setReply, replyRef);
+
+  useEffect(() => {
+    if (selected && (a.type === "note" || a.type === "caret") && a.contents === "")
+      ref.current?.focus();
+  }, [selected, a.type, a.contents]);
 
   const sendReply = () => {
     if (reply.trim() === "") return;
