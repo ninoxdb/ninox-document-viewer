@@ -487,7 +487,11 @@ export class ViewerController {
     this.documentGeneration++;
     this.runtime.reset();
     this.store.getState().answerStructural(false);
+    const { dialog } = this.store.getState();
     this.store.setState({
+      // A file waiting to replace the previous document must not replace the new one.
+      pendingOpen: null,
+      dialog: dialog === "openAsk" ? null : dialog,
       structuralInputs: null,
       history: null,
       savedDoc: null,
@@ -1013,6 +1017,9 @@ export class ViewerController {
    */
   async openLocal(file: File, discarded?: ViewerState): Promise<void> {
     if (this.picking) return;
+    // Without a dialog, a pending file waits for a host save; the newer choice wins over it.
+    if (this.store.getState().dialog === null && !/\.xfdf$/i.test(file.name))
+      this.store.setState({ pendingOpen: null });
     if (!discarded && selectDirty(this.store.getState())) {
       // The first 1024 bytes tell the kind (detectFileKind); only text or not takes the whole file.
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());

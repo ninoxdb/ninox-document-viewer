@@ -307,6 +307,79 @@ describe("unsaved changes guard (#87)", () => {
       await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
     });
 
+    it("a host save of an earlier document does not vouch for the XFDF of the next one", async () => {
+      let finishSave: () => void = () => undefined;
+      const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+      const viewer = await renderViewer({
+        onSave,
+        file: { bytes: await makePdf(), name: "a.pdf" },
+      });
+      await addCommentViaUi();
+      act(() => (document.activeElement as HTMLElement).blur());
+      act(() => press("s", { ctrlKey: true }));
+      await viewer.rerender({
+        onSave,
+        file: { bytes: await makePdf(2), name: "b.pdf" },
+        xfdf: "<notxfdf/>",
+      });
+      await waitFor(() => expect(viewer.store.getState().hostXfdfClean).toBe(false));
+      act(() => viewer.handle.markSaved());
+      finishSave();
+      await flush();
+      expect(viewer.store.getState().fileName).toBe("b.pdf");
+      expect(viewer.store.getState().hostXfdfClean).toBe(false);
+      expect(viewer.handle.hostXfdfImported()).toBe(false);
+    });
+
+    describe("a file waiting for a host save the host already marked as saved", () => {
+      const waiting = async () => {
+        let finishSave: () => void = () => undefined;
+        const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+        const viewer = await openedViewer(true, { onSave });
+        await dropSecond();
+        click(t("save"));
+        act(() => viewer.handle.markSaved());
+        return { viewer, finishSave: () => finishSave() };
+      };
+
+      it.each(["dropped by the user", "opened by the host"])(
+        "does not replace a newer file %s",
+        async (how) => {
+          const { viewer, finishSave } = await waiting();
+          const bytes = await makePdf();
+          if (how === "opened by the host")
+            await act(() => viewer.handle.open({ bytes, name: "third.pdf" }));
+          else drop(fileOf(bytes, "third.pdf", "application/pdf"));
+          await waitFor(() => expect(viewer.store.getState().fileName).toBe("third.pdf"));
+          finishSave();
+          await flush(300);
+          expect(viewer.store.getState().fileName).toBe("third.pdf");
+        },
+      );
+
+      it("does not open while a newer file is still being read", async () => {
+        const { viewer, finishSave } = await waiting();
+        const third = fileOf(await makePdf(), "third.pdf", "application/pdf");
+        const finishRead = await holdRead(third);
+        drop(third);
+        finishSave();
+        await flush(300);
+        expect(viewer.store.getState().fileName).toBe("first.pdf");
+        finishRead();
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("third.pdf"));
+      });
+    });
+
+    it("a document opened by the host closes the prompt of the replaced one", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      const bytes = await makePdf();
+      await act(() => viewer.handle.open({ bytes, name: "third.pdf" }));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("third.pdf"));
+      expect(viewer.store.getState().dialog).toBeNull();
+      expect(viewer.store.getState().pendingOpen).toBeNull();
+    });
+
     describe("a second host save while one is running", () => {
       const ctrl = (key: string) => {
         // The comment field keeps Ctrl+Z to itself.

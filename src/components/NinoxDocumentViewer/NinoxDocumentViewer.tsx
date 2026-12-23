@@ -979,10 +979,13 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
         markSaved: () => {
           const now = store.getState();
           const save = runningSave.current;
-          const replaced = !!save && save.generation !== controller.documentGeneration;
-          // The host saved the document before this one, whose own edits are still unsaved.
-          if (replaced && selectDirty(now)) return;
-          const saved = save && !replaced ? save.state : now;
+          if (save && save.generation !== controller.documentGeneration) {
+            // The host saved the document before this one, so this one's edits and XFDF stay as they
+            // are. Without edits it is the baseline: a host can reopen the file while it saves.
+            if (!selectDirty(now)) openedDoc.current = selectDoc(now);
+            return;
+          }
+          const saved = save?.state ?? now;
           now.markSaved(saved);
           openedDoc.current = selectDoc(saved);
           // Structural changes are now stored too: later saves compare against this state (V4).
