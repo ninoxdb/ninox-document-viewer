@@ -74,9 +74,9 @@ test.describe("keyboard shortcuts", () => {
 
   test("Ctrl+S opens the export dialog and Ctrl+P the print dialog", async ({ viewer, page }) => {
     await page.keyboard.press("Control+s");
-    await expect(viewer.dialog("Save as / Export")).toBeVisible();
+    await expect(viewer.dialog("Export")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(viewer.dialog("Save as / Export")).toBeHidden();
+    await expect(viewer.dialog("Export")).toBeHidden();
     await page.keyboard.press("Control+p");
     await expect(viewer.dialog("Print")).toBeVisible();
   });

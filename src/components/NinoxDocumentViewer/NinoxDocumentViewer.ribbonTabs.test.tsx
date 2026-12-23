@@ -1,4 +1,7 @@
-/** AC2–AC5: ribbon tab rendering per `ribbonTabs` setting and the settings dialog radio group. */
+/**
+ * AC2–AC5: ribbon tab rendering per `ribbonTabs` setting and the settings dialog radio group.
+ * Issue #91: tool buttons per `ribbonTools`.
+ */
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createMemoryStore } from "../../lib/storage/kvStore";
@@ -8,9 +11,15 @@ import { flush, makePdf, openDialog, renderViewer, ribbon } from "../../test/ren
 // spec AP4.1: "Fill & Sign" sits between Insert and Forms.
 const TAB_LABELS = ["View", "Annotate", "Draw", "Insert", "Fill & Sign", "Forms"];
 
-async function viewerWith(ribbonTabs?: string) {
+async function viewerWith(ribbonTabs?: string, ribbonTools?: string) {
   const storage = createMemoryStore();
-  if (ribbonTabs) await storage.set(SETTINGS_KEY, { ...DEFAULT_SETTINGS, ribbonTabs });
+  if (ribbonTabs || ribbonTools) {
+    await storage.set(SETTINGS_KEY, {
+      ...DEFAULT_SETTINGS,
+      ribbonTabs: ribbonTabs ?? DEFAULT_SETTINGS.ribbonTabs,
+      ribbonTools: ribbonTools ?? DEFAULT_SETTINGS.ribbonTools,
+    });
+  }
   return renderViewer({ file: { bytes: await makePdf(), name: "doc.pdf" }, storage });
 }
 
@@ -86,12 +95,12 @@ describe("ribbon tabs", { timeout: 30000 }, () => {
 
   it("choosing Icons updates the ribbon immediately and marks the option checked", async () => {
     await viewerWith();
-    const dialog = await openSettings();
+    const group = within(await openSettings()).getByRole("radiogroup", { name: "Menu tabs" });
 
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Icons" }));
+    fireEvent.click(within(group).getByRole("radio", { name: "Icons" }));
     await flush();
 
-    expect(within(dialog).getByRole("radio", { name: "Icons" })).toHaveAttribute(
+    expect(within(group).getByRole("radio", { name: "Icons" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
@@ -101,12 +110,62 @@ describe("ribbon tabs", { timeout: 30000 }, () => {
 
   it("choosing Both after Icons shows the labels next to the icons", async () => {
     await viewerWith("icons");
-    const dialog = await openSettings();
+    const group = within(await openSettings()).getByRole("radiogroup", { name: "Menu tabs" });
 
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Both" }));
+    fireEvent.click(within(group).getByRole("radio", { name: "Both" }));
     await flush();
 
     expect(tab("Draw")).toHaveTextContent("Draw");
     expect(tab("Draw").querySelector("svg")).not.toBeNull();
+  });
+});
+
+describe("ribbon tool buttons", { timeout: 30000 }, () => {
+  /** A button of the Annotate toolbar (the default tab). */
+  function toolbarButton(name: string): HTMLElement {
+    return within(within(ribbon()).getByRole("toolbar")).getByRole("button", { name });
+  }
+
+  it("icons (default): tools show only an icon", async () => {
+    await viewerWith();
+
+    for (const name of ["Underline", "Keep tool active", "Export annotations (XFDF)"]) {
+      expect(toolbarButton(name).textContent).toBe("");
+      expect(toolbarButton(name).querySelector("svg")).not.toBeNull();
+    }
+  });
+
+  it("both: tools show the icon and the label", async () => {
+    await viewerWith(undefined, "both");
+
+    for (const name of ["Underline", "Keep tool active"]) {
+      expect(toolbarButton(name)).toHaveTextContent(name);
+      expect(toolbarButton(name).querySelector("svg")).not.toBeNull();
+    }
+  });
+
+  it("labels: tools show the label and no icon; undo keeps its icon", async () => {
+    await viewerWith(undefined, "labels");
+
+    for (const name of ["Underline", "Keep tool active", "Export annotations (XFDF)"]) {
+      expect(toolbarButton(name)).toHaveTextContent(name);
+      expect(toolbarButton(name).querySelector("svg")).toBeNull();
+    }
+    expect(toolbarButton("Undo").querySelector("svg")).not.toBeNull();
+  });
+
+  it("choosing Both under Tool buttons labels the tools immediately", async () => {
+    await viewerWith();
+    const dialog = await openSettings();
+
+    const group = within(dialog).getByRole("radiogroup", { name: "Tool buttons" });
+    expect(within(group).getByRole("radio", { name: "Icons" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    fireEvent.click(within(group).getByRole("radio", { name: "Both" }));
+    await flush();
+
+    expect(toolbarButton("Underline")).toHaveTextContent("Underline");
   });
 });

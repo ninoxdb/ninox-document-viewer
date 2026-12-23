@@ -2,7 +2,7 @@
  * spec-lock-text-diff LT12/LT13/LT17 (viewer): text/code files are editable when the viewer is not read-only and the
  * file is UTF-8 (BOM or not); UTF-16 and Windows-1252 open read-only with "This file can only be edited when it is
  * UTF-8 encoded."; a "Save" menu item and Ctrl/Cmd+S call the host's `onSaveText(bytes)` (also without `allowSave`),
- * keeping BOM and the dominant line ending; unchanged text writes nothing; "Save as / Export" stays the download;
+ * keeping BOM and the dominant line ending; unchanged text writes nothing; "Export" stays the download;
  * the handle's `isChangedSinceOpen()` includes the text, `exportText()` returns the encoded bytes, `markSaved()`
  * resets the baseline; "Create version…" is offered for text with versioning.
  * Assumed interface: `NinoxDocumentViewerProps.onSaveText`, `NinoxDocumentViewerHandle.exportText()` (spec Interfaces).
@@ -156,12 +156,12 @@ describe("NinoxDocumentViewer editable text files (LT12, LT13, LT17)", { timeout
       expect(onSaveText).toHaveBeenCalledTimes(1);
     });
 
-    it("'Save as / Export' stays a download, not a host save", async () => {
+    it("'Export' stays a download, not a host save", async () => {
       const { onSaveText, platform } = await openText(utf8("x\n"));
 
       await append("y");
       openMainMenu();
-      fireEvent.click(menuItem(/^Save as \/ Export/));
+      fireEvent.click(menuItem(/^Export(?! )/));
       await flush(50);
 
       expect(onSaveText).not.toHaveBeenCalled();

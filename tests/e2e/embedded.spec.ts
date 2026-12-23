@@ -33,15 +33,15 @@ test.describe("without title bar", () => {
     await viewer.mainMenuButton.click();
     await expect(viewer.mainMenu.getByRole("menuitem")).toHaveText([
       "Open fileCtrl+O",
-      "Save as / ExportCtrl+S",
+      "ExportCtrl+S",
       "PrintCtrl+P",
       "Settings",
     ]);
     await expectNoSeriousA11yViolations(page);
 
-    await viewer.mainMenuItem("Save as / Export").click();
+    await viewer.mainMenuItem("Export").click();
     await expect(viewer.mainMenu).toBeHidden();
-    await expect(viewer.dialog("Save as / Export")).toBeVisible();
+    await expect(viewer.dialog("Export")).toBeVisible();
     await page.keyboard.press("Escape");
 
     await viewer.chooseFromMainMenu("Print");
@@ -100,7 +100,7 @@ test.describe("without title bar", () => {
     await viewer.chooseFiles(() => viewer.chooseFromMainMenu("Open file"), files.docx);
     await expect(page.getByText("Word document — read only")).toBeVisible();
     await expect(page.getByRole("button", { name: "Export as PDF" })).toBeEnabled();
-    const { download } = await viewer.download(() => viewer.chooseFromMainMenu("Save as / Export"));
+    const { download } = await viewer.download(() => viewer.chooseFromMainMenu("Export"));
     expect(download.suggestedFilename()).toBe("sample.pdf");
     await expectNoSeriousA11yViolations(page);
   });

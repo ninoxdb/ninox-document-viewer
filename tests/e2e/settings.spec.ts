@@ -183,37 +183,40 @@ test.describe("settings", () => {
     page,
   }) => {
     await viewer.openDocument(files.text);
-    const dialog = await openSettings(viewer);
-    await expect(dialog.getByRole("radiogroup", { name: "Menu tabs" })).toBeVisible();
-    await expect(dialog.getByRole("radio", { name: "Labels" })).toHaveAttribute(
+    // The Tool buttons group offers the same three options.
+    const group = (await openSettings(viewer)).getByRole("radiogroup", { name: "Menu tabs" });
+    await expect(group).toBeVisible();
+    await expect(group.getByRole("radio", { name: "Labels" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
     await expect(viewer.ribbonTab("View")).toHaveText("View");
 
-    await dialog.getByRole("radio", { name: "Icons" }).click();
-    await expect(dialog.getByRole("radio", { name: "Icons" })).toHaveAttribute(
+    await group.getByRole("radio", { name: "Icons" }).click();
+    await expect(group.getByRole("radio", { name: "Icons" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
     await expect(viewer.ribbonTab("View")).toHaveText("");
     await expect(viewer.ribbonTab("View")).toHaveAttribute("aria-label", "View");
 
-    await dialog.getByRole("radio", { name: "Both" }).click();
+    await group.getByRole("radio", { name: "Both" }).click();
     await expect(viewer.ribbonTab("View")).toHaveText("View");
     await expect(viewer.ribbonTab("View").locator("svg")).toBeVisible();
 
-    await dialog.getByRole("radio", { name: "Icons" }).click();
+    await group.getByRole("radio", { name: "Icons" }).click();
     await expect.poll(() => storedSettings(page)).toMatchObject({ ribbonTabs: "icons" });
 
     await page.reload();
     await viewer.openDocument(files.text);
     await expect(viewer.ribbonTab("View")).toHaveText("");
     await viewer.topBarButton("Settings").click();
-    await expect(viewer.dialog("Settings").getByRole("radio", { name: "Icons" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    await expect(
+      viewer
+        .dialog("Settings")
+        .getByRole("radiogroup", { name: "Menu tabs" })
+        .getByRole("radio", { name: "Icons" }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 
   test("resets the settings but keeps the author name", async ({ viewer, page }) => {

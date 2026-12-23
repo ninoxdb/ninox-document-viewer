@@ -6,7 +6,7 @@ export const pl: Messages = {
   open: "Otwórz",
   openFile: "Otwórz plik",
   save: "Zapisz",
-  saveAs: "Zapisz jako / Eksportuj",
+  saveAs: "Eksportuj",
   print: "Drukuj",
   undo: "Cofnij",
   redo: "Ponów",
@@ -338,9 +338,11 @@ export const pl: Messages = {
   stamp_paid: "ZAPŁACONO",
   stamp_forComment: "DO KOMENTARZA",
   stamp_copy: "KOPIA",
-  exportTitle: "Zapisz jako / Eksportuj",
+  exportTitle: "Eksportuj",
   format: "Format",
   pdfVersion: "Wersja PDF",
+  pdfVersionHint:
+    "PDF 1.7 otwiera się w każdym aktualnym czytniku PDF. Inna wersja jest potrzebna tylko wtedy, gdy wymaga jej odbiorca.",
   pdfaHint:
     "PDF/A służy do długoterminowej archiwizacji: czcionki są osadzane, a szyfrowanie jest niedozwolone. PDF/A-3 może zawierać załączniki (np. e-faktury).",
   pageRange: "Strony",
@@ -353,6 +355,12 @@ export const pl: Messages = {
   flattenAnnotations: "Spłaszcz na stronie",
   excludeAnnotations: "Pomiń",
   flattenForms: "Spłaszcz pola formularza",
+  includeAnnotationsHint:
+    "Adnotacje pozostają edytowalne: w czytniku PDF nadal można je zmienić lub usunąć.",
+  flattenAnnotationsHint:
+    "Adnotacje stają się częścią strony i nie można ich już edytować ani usunąć.",
+  excludeAnnotationsHint: "Wyeksportowany plik nie zawiera adnotacji.",
+  flattenFormsHint: "Wartości pól stają się częścią strony; pól nie można już wypełniać.",
   protect: "Chroń hasłem",
   userPassword: "Hasło otwarcia",
   ownerPassword: "Hasło uprawnień",
@@ -389,6 +397,7 @@ export const pl: Messages = {
   ribbonTabsLabels: "Etykiety",
   ribbonTabsIcons: "Ikony",
   ribbonTabsBoth: "Oba",
+  ribbonTools: "Przyciski narzędzi",
   language: "Język",
   languageAuto: "Automatycznie",
   authorName: "Twoje imię i nazwisko (widoczne w komentarzach)",

@@ -6,7 +6,7 @@ export const it: Messages = {
   open: "Apri",
   openFile: "Apri file",
   save: "Salva",
-  saveAs: "Salva con nome / Esporta",
+  saveAs: "Esporta",
   print: "Stampa",
   undo: "Annulla",
   redo: "Ripristina",
@@ -311,9 +311,11 @@ export const it: Messages = {
   stamp_forComment: "PER COMMENTI",
   stamp_copy: "COPIA",
   // export
-  exportTitle: "Salva con nome / Esporta",
+  exportTitle: "Esporta",
   format: "Formato",
   pdfVersion: "Versione PDF",
+  pdfVersionHint:
+    "PDF 1.7 si apre in qualsiasi lettore PDF attuale. Un'altra versione serve solo se il destinatario la richiede.",
   pdfaHint:
     "PDF/A è destinato all'archiviazione a lungo termine: i caratteri vengono incorporati e la crittografia non è consentita. PDF/A-3 può contenere allegati (ad es. fatture elettroniche).",
   pageRange: "Pagine",
@@ -326,6 +328,13 @@ export const it: Messages = {
   flattenAnnotations: "Incorpora nella pagina",
   excludeAnnotations: "Escludi",
   flattenForms: "Incorpora i campi modulo",
+  includeAnnotationsHint:
+    "Le annotazioni restano modificabili: si possono ancora cambiare o eliminare in un lettore PDF.",
+  flattenAnnotationsHint:
+    "Le annotazioni diventano parte della pagina e non si possono più modificare né rimuovere.",
+  excludeAnnotationsHint: "Il file esportato non contiene annotazioni.",
+  flattenFormsHint:
+    "I valori dei campi diventano parte della pagina; i campi non si possono più compilare.",
   protect: "Proteggi con password",
   userPassword: "Password di apertura",
   ownerPassword: "Password delle autorizzazioni",
@@ -365,6 +374,7 @@ export const it: Messages = {
   ribbonTabsLabels: "Etichette",
   ribbonTabsIcons: "Icone",
   ribbonTabsBoth: "Entrambi",
+  ribbonTools: "Pulsanti degli strumenti",
   language: "Lingua",
   languageAuto: "Automatica",
   authorName: "Il proprio nome (mostrato nei commenti)",

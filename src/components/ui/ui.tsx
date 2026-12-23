@@ -1,4 +1,14 @@
-import { Fragment, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Copy } from "lucide-react";
 import { ViewerContext } from "../context";
 
@@ -390,12 +400,23 @@ export function Field({
   children: ReactNode;
   hint?: string;
 }) {
+  const hintId = useId();
+  // The hint sits outside the label so it describes the control instead of joining its name;
+  // the wrapper is always there so a hint that comes and goes does not remount the control.
   return (
-    <label className="ndv-field">
-      <span className="ndv-field-label">{label}</span>
-      {children}
-      {hint && <span className="ndv-field-hint">{hint}</span>}
-    </label>
+    <div className="ndv-field">
+      <label className="ndv-field">
+        <span className="ndv-field-label">{label}</span>
+        {hint && isValidElement<{ "aria-describedby"?: string }>(children)
+          ? cloneElement(children, { "aria-describedby": hintId })
+          : children}
+      </label>
+      {hint && (
+        <span id={hintId} className="ndv-field-hint">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -405,15 +426,23 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  describedBy,
 }: {
   label: string;
   value: T;
   /** `disabledReason` disables an option and is its tooltip. */
   options: Array<{ value: T; label: string; icon?: ReactNode; disabledReason?: string }>;
   onChange: (value: T) => void;
+  /** Id of an element that explains the group. */
+  describedBy?: string;
 }) {
   return (
-    <div className="ndv-segmented" role="radiogroup" aria-label={label}>
+    <div
+      className="ndv-segmented"
+      role="radiogroup"
+      aria-label={label}
+      aria-describedby={describedBy}
+    >
       {options.map((o) => (
         <button
           key={o.value}

@@ -125,6 +125,13 @@ export function Ribbon() {
   const tab = readOnly ? "view" : chosenTab;
   const tabList = readOnly ? TABS.filter((item) => item.id === "view") : TABS;
   const tabMode = useViewerState((s) => s.settings.ribbonTabs);
+  const toolsMode = useViewerState((s) => s.settings.ribbonTools);
+  /** Label, icon and visible text of a toolbar button per the Tool buttons setting. */
+  const look = (label: string, icon: ReactNode) => ({
+    label,
+    icon: toolsMode === "labels" ? null : icon,
+    text: toolsMode === "icons" ? undefined : label,
+  });
   const rowRef = useRef<HTMLElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const iconCopyRef = useRef<HTMLDivElement>(null);
@@ -202,8 +209,7 @@ export function Ribbon() {
   const toolButtons = TAB_TOOLS[tab].map((id) => (
     <IconButton
       key={id}
-      label={t(toolLabel(id))}
-      icon={TOOL_ICONS[id]}
+      {...look(t(toolLabel(id)), TOOL_ICONS[id])}
       pressed={tool === id}
       disabledReason={isFieldTool(id) ? blocked : undefined}
       onClick={() => chooseTool(id)}
@@ -286,29 +292,28 @@ export function Ribbon() {
           {tab === "annotate" && (
             <>
               <IconButton
-                label={showAnnotations ? t("hideAnnotations") : t("showAnnotations")}
-                icon={showAnnotations ? <Eye size={18} /> : <EyeOff size={18} />}
+                {...look(
+                  showAnnotations ? t("hideAnnotations") : t("showAnnotations"),
+                  showAnnotations ? <Eye size={18} /> : <EyeOff size={18} />,
+                )}
                 pressed={!showAnnotations}
                 onClick={() => state().updateSettings({ showAnnotations: !showAnnotations })}
               />
               {allowSave && (
                 <>
                   <IconButton
-                    label={t("importXfdf")}
-                    icon={<FileUp size={18} />}
+                    {...look(t("importXfdf"), <FileUp size={18} />)}
                     onClick={() => void controller.pickXfdf()}
                   />
                   <IconButton
-                    label={t("exportXfdf")}
-                    icon={<FileDown size={18} />}
+                    {...look(t("exportXfdf"), <FileDown size={18} />)}
                     onClick={() => void controller.downloadXfdf()}
                   />
                 </>
               )}
               <IconButton
-                label={t("clearComments")}
+                {...look(t("clearComments"), <MessageSquareX size={18} />)}
                 text={t("clearComments")}
-                icon={<MessageSquareX size={18} />}
                 disabled={!hasComments}
                 onClick={() => state().openDialog("clearComments")}
               />
@@ -317,40 +322,38 @@ export function Ribbon() {
           {tab === "insert" && (
             <>
               <IconButton
-                label={t("insertPages")}
+                {...look(t("insertPages"), <FilePlus size={18} />)}
                 disabledReason={blocked}
-                icon={<FilePlus size={18} />}
                 onClick={() => void controller.pickAndInsert(currentPage + 1)}
               />
               <IconButton
-                label={t("attachFile")}
+                {...look(t("attachFile"), <Paperclip size={18} />)}
                 disabledReason={blocked}
-                icon={<Paperclip size={18} />}
                 onClick={() => void controller.attachFiles()}
               />
             </>
           )}
           {tab === "forms" && (
             <IconButton
-              label={t("formDesign")}
+              {...look(t("formDesign"), <Wrench size={18} />)}
               disabledReason={blocked}
-              icon={<Wrench size={18} />}
               pressed={formDesign}
               onClick={() => store.setState({ formDesign: !formDesign, selection: null })}
             />
           )}
           {tab === "view" && (
             <IconButton
-              label={showAnnotations ? t("hideAnnotations") : t("showAnnotations")}
-              icon={showAnnotations ? <Eye size={18} /> : <EyeOff size={18} />}
+              {...look(
+                showAnnotations ? t("hideAnnotations") : t("showAnnotations"),
+                showAnnotations ? <Eye size={18} /> : <EyeOff size={18} />,
+              )}
               pressed={!showAnnotations}
               onClick={() => state().updateSettings({ showAnnotations: !showAnnotations })}
             />
           )}
           {tab !== "view" && (
             <IconButton
-              label={t("keepTool")}
-              icon={toolLocked ? <Lock size={18} /> : <PenTool size={18} />}
+              {...look(t("keepTool"), toolLocked ? <Lock size={18} /> : <PenTool size={18} />)}
               pressed={toolLocked}
               onClick={() => store.setState({ toolLocked: !toolLocked })}
             />
