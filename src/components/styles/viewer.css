@@ -1604,6 +1604,16 @@ fieldset.ndv-form-props {
   gap: 10px;
 }
 
+.ndv-name-form {
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ndv-border);
+}
+
+.ndv-name-form .ndv-field-row {
+  justify-content: flex-end;
+}
+
 .ndv-comment-list {
   display: flex;
   flex-direction: column;

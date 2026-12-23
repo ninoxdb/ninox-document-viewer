@@ -1430,7 +1430,7 @@ function useKeyboardShortcuts(
       } else if (mod && e.key === "0") {
         e.preventDefault();
         controller.applyZoomMode("fit-width");
-      } else if (mod && !e.altKey && doc && handleClipboardKey(e, s, doc, t)) {
+      } else if (mod && !e.altKey && doc && handleClipboardKey(e, s, runtime, doc, t)) {
         e.preventDefault();
       } else if (e.key === "Escape") {
         // Open dialogs close themselves on Escape (their cancel event).
@@ -1524,6 +1524,7 @@ function useKeyboardShortcuts(
 function handleClipboardKey(
   e: KeyboardEvent,
   s: ReturnType<ViewerStore["getState"]>,
+  runtime: ViewerRuntime,
   doc: DocumentModel,
   t: ReturnType<typeof createTranslator>,
 ): boolean {
@@ -1552,6 +1553,7 @@ function handleClipboardKey(
       now,
     });
     if (pasted.length === 0) return false;
+    for (const a of pasted) runtime.ownItemIds.add(a.id);
     s.commit((d) => addAnnotations(d, pasted));
     s.select({ kind: "annotation", ids: pasted.map((a) => a.id) });
     return true;

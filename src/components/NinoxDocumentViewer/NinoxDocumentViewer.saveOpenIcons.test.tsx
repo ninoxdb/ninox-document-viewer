@@ -54,7 +54,14 @@ const withSave = (props: Props = {}) => {
   return { onSave, props: { onSave, ...props } };
 };
 
-const saveIcon = () => screen.queryByRole("button", { name: "Save" });
+/** The one host Save button; the Comments panel's name form has its own "Save" (#120). */
+const saveIcon = () => {
+  const icons = screen
+    .queryAllByRole("button", { name: "Save" })
+    .filter((el) => !el.closest(".ndv-name-form"));
+  expect(icons.length).toBeLessThanOrEqual(1);
+  return icons[0] ?? null;
+};
 const ribbonHead = () => document.querySelector<HTMLElement>(".ndv-ribbon-head")!;
 const exportDialogOpen = (viewer: Awaited<ReturnType<typeof renderPdf>>) =>
   viewer.store.getState().dialog === "export" || document.querySelector("dialog[open]") !== null;

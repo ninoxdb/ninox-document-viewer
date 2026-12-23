@@ -359,7 +359,7 @@ const lineHeight = (line: string | undefined, width: number) =>
       ).height;
 
 function SignatureEditor() {
-  const { store, controller, t, signingLine } = useViewer();
+  const { store, runtime, controller, t, signingLine } = useViewer();
   const saved = useViewerState((s) => s.library.signatures);
   const signFieldId = useViewerState((s) => s.signFieldId);
   const author = useViewerState((s) => s.settings.author);
@@ -399,7 +399,7 @@ function SignatureEditor() {
       const stamp = createStamp(
         {
           pageId: field.pageId,
-          author: author || t("author"),
+          author,
           authorId: s.identity.authorId,
           now: new Date().toISOString(),
         },
@@ -409,6 +409,7 @@ function SignatureEditor() {
         height,
         true,
       );
+      runtime.ownItemIds.add(stamp.id);
       s.commit((d) => addAnnotations(d, [line ? { ...stamp, signingLine: line } : stamp]));
       return;
     }

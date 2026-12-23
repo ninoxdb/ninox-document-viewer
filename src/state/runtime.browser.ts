@@ -44,6 +44,8 @@ export class ViewerRuntime {
   polyDraft = false;
   /** Comments with replies whose owner confirmed editing them; asked once per viewer session. */
   readonly confirmedEdits = new Set<string>();
+  /** Annotations and replies the user created in this viewer; they get the name given later (#120). */
+  readonly ownItemIds = new Set<string>();
 
   /**
    * Marks whether a page has an unfinished polygon or polyline (see {@link polyDraft}).

@@ -10,6 +10,7 @@ import {
 import { expectNoSeriousA11yViolations } from "./support/a11y";
 import { files } from "./support/files";
 import { viewerUrl } from "./support/host";
+import { storedSettings } from "./support/storage";
 import { expect, test } from "./fixtures";
 import type { ViewerPage } from "./pages/ViewerPage";
 
@@ -37,6 +38,39 @@ test.describe("comments", () => {
     await reply.press("Enter");
     await expect(note.getByText("A reply written by the e2e suite")).toBeVisible();
     await expect(reply).toHaveValue("");
+  });
+
+  test("asks for my name in the panel and still uses it after a reload (#120)", async ({
+    viewer,
+    page,
+  }) => {
+    const nameField = viewer.rightSidebar.getByRole("textbox", {
+      name: "Your name (shown on comments)",
+    });
+    const card = viewer.commentCard(ANNOTATION_TEXTS.reply);
+    const sendReply = async (text: string) => {
+      await card.getByText("Synthetic Reviewer").click();
+      const reply = card.getByRole("textbox", { name: "Reply" });
+      await reply.fill(text);
+      await reply.press("Enter");
+    };
+    const replyItem = (text: string) => card.getByRole("listitem").filter({ hasText: text });
+
+    await sendReply("Sent before the name");
+    await expect(replyItem("Sent before the name")).toBeVisible();
+    await nameField.fill("E2E Author");
+    await viewer.rightSidebar.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(nameField).toHaveCount(0);
+    await expect(replyItem("Sent before the name")).toContainText("E2E Author");
+    // Settings are written to IndexedDB shortly after the change; wait for that before reloading.
+    await expect.poll(() => storedSettings(page)).toMatchObject({ author: "E2E Author" });
+
+    await page.reload();
+    await viewer.openDocument(files.annotated, 1);
+    await viewer.expectAnnotationCount(5);
+    await expect(nameField).toHaveCount(0);
+    await sendReply("Sent after the reload");
+    await expect(replyItem("Sent after the reload")).toContainText("E2E Author");
   });
 
   test("edits the text of a comment", async ({ viewer, page }) => {
