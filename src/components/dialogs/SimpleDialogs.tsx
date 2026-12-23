@@ -376,8 +376,8 @@ export function OpenAskDialog() {
   if (!pending) return null;
   const close = () => store.setState({ dialog: null, pendingOpen: null });
   const dontSave = () => {
-    close();
-    void controller.openLocal(pending, store.getState());
+    store.setState({ dialog: null });
+    void controller.openPending(pending, store.getState());
   };
   const save = async () => {
     // `pendingOpen` stays until the save is done (openDialog drops it); the export dialog takes it over.

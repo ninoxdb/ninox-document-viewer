@@ -3,6 +3,7 @@
  */
 import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { buildSignedPdf } from "../../../tests/fixtures/signedPdf";
 import { createTranslator } from "../../lib/i18n";
 import { addReply } from "../../lib/model/mutations";
 import { selectDirty } from "../../state/store";
@@ -370,6 +371,148 @@ describe("unsaved changes guard (#87)", () => {
       });
     });
 
+    it("importing XFDF from a file with another extension keeps the waiting file", async () => {
+      let finishSave: () => void = () => undefined;
+      const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+      const viewer = await openedViewer(true, { onSave });
+      await dropSecond();
+      click(t("save"));
+      act(() => viewer.handle.markSaved());
+      const xfdf = '<?xml version="1.0"?><xfdf xmlns="http://ns.adobe.com/xfdf/"><annots/></xfdf>';
+      drop(fileOf(new TextEncoder().encode(xfdf), "notes.xml", "text/xml"));
+      await waitFor(() => expect(viewer.store.getState().toasts).toHaveLength(1));
+      finishSave();
+      await flush();
+      // The import changed the document after the save, so the waiting file is asked about again.
+      within(openDialog()).getByText(t("openAskBody", { name: "second.pdf" }));
+    });
+
+    it.each(["PDF", "PNG"])(
+      "a file chosen during the export as %s wins over the one waiting for it",
+      async (format) => {
+        const viewer = await openedViewer();
+        const finishDownload = holdDownload(viewer);
+        const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
+        drop(second);
+        await flush();
+        click(t("export"));
+        await flush();
+        fireEvent.click(within(openDialog()).getByText(format));
+        click(t("export"));
+        await waitFor(() => expect(viewer.platform.saveFile).toHaveBeenCalledOnce());
+        // The third file is so slow that the export ends first, and the second is slower still.
+        const third = fileOf(await makePdf(), "third.pdf", "application/pdf");
+        const head = third.slice(0, 1024);
+        const headBytes = await head.arrayBuffer();
+        let finishHead: () => void = () => undefined;
+        head.arrayBuffer = () => new Promise((resolve) => (finishHead = () => resolve(headBytes)));
+        third.slice = () => head;
+        const finishSecond = await holdRead(second);
+        drop(third);
+        finishDownload();
+        await flush();
+        finishHead();
+        await flush();
+        // As PNG the document is still unsaved, so the third file is asked about.
+        if (format === "PNG") {
+          within(openDialog()).getByText(t("openAskBody", { name: "third.pdf" }));
+          clickDontSave();
+          await flush();
+          finishHead();
+        }
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("third.pdf"));
+        finishSecond();
+        await flush(300);
+        const state = viewer.store.getState();
+        expect([state.fileName, state.status, state.dialog]).toEqual(["third.pdf", "ready", null]);
+      },
+    );
+
+    describe("the order of choosing decides, not the order of reading", () => {
+      const slowText = async () => {
+        const file = fileOf(new TextEncoder().encode("old"), "slow.txt", "text/plain");
+        return { file, finishRead: await holdRead(file) };
+      };
+
+      it("for two dropped files", async () => {
+        const viewer = await openedViewer(false);
+        const { file, finishRead } = await slowText();
+        drop(file);
+        await dropSecond();
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+        finishRead();
+        await flush();
+        expect(viewer.store.getState().fileName).toBe("second.pdf");
+      });
+
+      it("for files handed to the host", async () => {
+        const onPickFile = vi.fn(async () => undefined);
+        const viewer = await renderViewer({ onPickFile });
+        const { file, finishRead } = await slowText();
+        drop(file);
+        await dropSecond();
+        await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
+        await waitFor(() => expect(viewer.store.getState().status).toBe("empty"));
+        finishRead();
+        await flush();
+        expect(onPickFile).toHaveBeenCalledOnce();
+      });
+
+      it("for a sample still being fetched", async () => {
+        const sample = await makePdf();
+        let finishFetch: () => void = () => undefined;
+        const response = new Response(sample as BodyInit);
+        const fetching = new Promise<Response>((r) => (finishFetch = () => r(response)));
+        vi.spyOn(globalThis, "fetch").mockReturnValueOnce(fetching);
+        const viewer = await renderViewer({
+          samples: [{ name: "sample.pdf", url: "/sample.pdf" }],
+        });
+        fireEvent.click(viewer.getByRole("button", { name: /sample\.pdf/ }));
+        await dropSecond();
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+        finishFetch();
+        await flush(300);
+        expect(viewer.store.getState().fileName).toBe("second.pdf");
+      });
+    });
+
+    it("a slow document opened by the host closes a prompt shown meanwhile", async () => {
+      const viewer = await openedViewer();
+      const bytes = await makePdf();
+      await act(async () => {
+        const opening = viewer.handle.open({ bytes, name: "host.pdf" });
+        viewer.store.setState({
+          dialog: "openAsk",
+          pendingOpen: fileOf(bytes, "second.pdf", "application/pdf"),
+        });
+        await opening;
+      });
+      const state = viewer.store.getState();
+      expect([state.fileName, state.dialog, state.pendingOpen]).toEqual(["host.pdf", null, null]);
+    });
+
+    it("a file that can no longer be read is reported and leaves the document open", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+      const viewer = await openedViewer(false);
+      const gone = fileOf(await makePdf(), "gone.pdf", "application/pdf");
+      gone.arrayBuffer = () => Promise.reject(new Error("The file is gone"));
+      drop(gone);
+      await flush();
+      const state = viewer.store.getState();
+      expect([state.fileName, state.status]).toEqual(["first.pdf", "ready"]);
+      expect(state.toasts.map((x) => x.message)).toContain("The file is gone");
+    });
+
+    it("a file waiting for its password does not outlive a newer one", async () => {
+      const viewer = await openedViewer(false);
+      drop(fileOf(await buildSignedPdf("fixture-only"), "locked.pdf", "application/pdf"));
+      await waitFor(() => expect(viewer.store.getState().password).not.toBeNull());
+      await dropSecond();
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(viewer.store.getState().password).toBeNull();
+      expect(viewer.store.getState().status).toBe("ready");
+    });
+
     it("a document opened by the host closes the prompt of the replaced one", async () => {
       const viewer = await openedViewer();
       await dropSecond();
@@ -660,7 +803,7 @@ describe("unsaved changes guard (#87)", () => {
     await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
   });
 
-  it("asks about another text file opened meanwhile, even with the same text", async () => {
+  it("keeps another text file opened meanwhile, even with the same text", async () => {
     const { store } = await renderViewer();
     const openText = async (name: string) => {
       drop(fileOf(new TextEncoder().encode(name), name, "text/plain"));
@@ -677,8 +820,8 @@ describe("unsaved changes guard (#87)", () => {
     await openText("b.txt");
     finishRead();
     await flush();
-    within(openDialog()).getByText(t("closeAskTitle", { name: "b.txt" }));
-    expect(store.getState().text).toBe("same");
+    const state = store.getState();
+    expect([state.fileName, state.text, state.dialog]).toEqual(["b.txt", "same", null]);
   });
 
   it("ignores a drop while the host is still handling the previous file", async () => {

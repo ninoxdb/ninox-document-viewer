@@ -48,14 +48,13 @@ export function EmptyState({ samples }: { samples: SampleDocument[] }) {
   }
 
   const openSample = async (sample: SampleDocument) => {
+    const choice = controller.chooseFile();
     store.setState({ status: "loading", loadingMessage: t("loading") });
     try {
       const response = await fetch(sample.url);
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-      await controller.open({
-        bytes: new Uint8Array(await response.arrayBuffer()),
-        name: sample.name,
-      });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      await controller.open({ bytes, name: sample.name }, undefined, choice);
     } catch (e) {
       store.setState({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }

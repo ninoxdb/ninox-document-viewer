@@ -301,9 +301,12 @@ export function OfficeView({
           text={t("openAsPdf")}
           icon={<FileText size={16} />}
           disabled={!pages || progress !== null}
-          onClick={() =>
-            void run((bytes) => controller.open({ bytes, name: withExtension(fileName, "pdf") }))
-          }
+          onClick={() => {
+            const choice = controller.chooseFile();
+            void run((bytes) =>
+              controller.open({ bytes, name: withExtension(fileName, "pdf") }, undefined, choice),
+            );
+          }}
         />
         {!titleBar && (
           <>

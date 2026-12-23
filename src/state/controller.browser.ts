@@ -178,6 +178,10 @@ export class ViewerController {
   private searchToken = 0;
   /** Counts document resets, so async work can tell that its document was replaced. */
   documentGeneration = 0;
+  /** Counts the files chosen, see {@link chooseFile}. */
+  private choices = 0;
+  /** The newest choice that got to replacing the document, see {@link claimOpen}. */
+  private newestOpen = 0;
   private settingsTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingSettings: ViewerSettings | null = null;
   /** The host's `onPickFile` (upload mode); locally chosen files go to it instead of `open`. */
@@ -370,13 +374,16 @@ export class ViewerController {
    *
    * @param keepCurrent - Called once the file is loaded, right before it replaces the document,
    *   which stays editable until then; true drops the loaded file instead.
+   * @param choice - The {@link chooseFile} of a file the user chose; not opened when a newer one
+   *   got there first. Without it (host opens) the file counts as chosen now.
    */
-  async open(file: InputFile, keepCurrent?: () => boolean): Promise<void> {
+  async open(file: InputFile, keepCurrent?: () => boolean, choice?: number): Promise<void> {
     const kind = detectFileKind(file.bytes, file.name);
     if (kind === "xfdf") {
       this.importXfdf(new TextDecoder().decode(file.bytes));
       return;
     }
+    if (HOST_PICKABLE.has(kind) && !this.claimOpen(choice)) return;
     this.store.setState({ status: "loading", loadingMessage: this.t("loading"), error: null });
     try {
       if (kind === "pdf") {
@@ -409,6 +416,7 @@ export class ViewerController {
         throw new Error(this.t("unsupportedFile", { name: file.name }));
       }
     } catch (error) {
+      if (this.isOutdated(choice)) return;
       if (error instanceof PdfPasswordError) {
         this.pendingOpen = { file, mode: "open", index: 0, keepCurrent };
         this.store.setState({
@@ -446,8 +454,10 @@ export class ViewerController {
       this.store.setState({ status: "loading" });
       try {
         await this.openPdfFile(pending.file, password, pending.keepCurrent);
-        this.pendingOpen = null;
+        if (this.pendingOpen === pending) this.pendingOpen = null;
       } catch (error) {
+        // A newer file was chosen meanwhile.
+        if (this.pendingOpen !== pending) return;
         if (error instanceof PdfPasswordError) {
           this.store.setState({
             status: "empty",
@@ -483,15 +493,41 @@ export class ViewerController {
     });
   }
 
+  /** Numbers a file when it is chosen, so the newest choice wins whichever file loads first. */
+  chooseFile(): number {
+    return ++this.choices;
+  }
+
+  /**
+   * Announces that a chosen file will replace the document. Older ones still loading or waiting for
+   * a save, an export or a password are dropped.
+   *
+   * @returns False when a newer file did so before.
+   */
+  private claimOpen(choice = this.chooseFile()): boolean {
+    if (this.isOutdated(choice)) return false;
+    if (this.pendingOpen?.mode === "open") this.cancelPassword();
+    this.dropPendingOpen();
+    this.newestOpen = choice;
+    return true;
+  }
+
+  private isOutdated(choice: number | undefined): boolean {
+    return choice !== undefined && choice < this.newestOpen;
+  }
+
+  /** Forgets the file waiting to replace the document, and the open confirm about it. */
+  private dropPendingOpen(): void {
+    const { dialog } = this.store.getState();
+    this.store.setState({ pendingOpen: null, dialog: dialog === "openAsk" ? null : dialog });
+  }
+
   private resetDocument(): void {
     this.documentGeneration++;
     this.runtime.reset();
     this.store.getState().answerStructural(false);
-    const { dialog } = this.store.getState();
+    this.dropPendingOpen();
     this.store.setState({
-      // A file waiting to replace the previous document must not replace the new one.
-      pendingOpen: null,
-      dialog: dialog === "openAsk" ? null : dialog,
       structuralInputs: null,
       history: null,
       savedDoc: null,
@@ -1015,30 +1051,31 @@ export class ViewerController {
    *
    * @param discarded - State the user agreed to discard; edits made after it are asked about again.
    */
-  async openLocal(file: File, discarded?: ViewerState): Promise<void> {
+  async openLocal(file: File, discarded?: ViewerState, choice = this.chooseFile()): Promise<void> {
     if (this.picking) return;
-    // Without a dialog, a pending file waits for a host save; the newer choice wins over it.
-    if (this.store.getState().dialog === null && !/\.xfdf$/i.test(file.name))
-      this.store.setState({ pendingOpen: null });
-    if (!discarded && selectDirty(this.store.getState())) {
-      // The first 1024 bytes tell the kind (detectFileKind); only text or not takes the whole file.
-      const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-      const kind = detectFileKind(head, file.name);
-      const bytes = kind === "text" || kind === "unknown" ? (await readFile(file)).bytes : head;
-      if (this.picking) return;
-      if (this.askBeforeReplacing(file, bytes)) return;
-    }
+    // The first 1024 bytes tell the kind (detectFileKind); only text or not takes the whole file.
+    const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+    const headKind = detectFileKind(head, file.name);
+    const whole = headKind === "text" || headKind === "unknown" ? await readFile(file) : undefined;
+    if (this.picking) return;
+    const start = whole?.bytes ?? head;
+    // An imported XFDF, or a file that cannot be opened, leaves files chosen before it waiting.
+    const replaces = HOST_PICKABLE.has(detectFileKind(start, file.name));
+    if (replaces && !this.claimOpen(choice)) return;
+    if (this.askBeforeReplacing(file, start, discarded)) return;
     const handler = this.pickHandler;
     if (!handler) {
-      const input = await readFile(file);
+      const input = whole ?? (await readFile(file).catch((error) => this.fail(error)));
+      if (!input) return;
       // Asked again after each wait: the document stays editable until it is replaced.
-      const ask = () => this.askBeforeReplacing(file, input.bytes, discarded);
-      if (!ask()) await this.open(input, ask);
+      const keep = () =>
+        this.isOutdated(choice) || this.askBeforeReplacing(file, input.bytes, discarded);
+      if (!keep()) await this.open(input, keep, choice);
       return;
     }
     this.picking = true;
     try {
-      const { bytes, name } = await readFile(file);
+      const { bytes, name } = whole ?? (await readFile(file));
       // By content an .xfdf-named PDF passes, but the host would store it as annotations.
       if (!HOST_PICKABLE.has(detectFileKind(bytes, name)) || /\.xfdf$/i.test(name)) {
         this.store.setState({ status: "error", error: this.t("unsupportedFile", { name }) });
@@ -1093,7 +1130,8 @@ export class ViewerController {
   async openPending(file: File, discarded?: ViewerState): Promise<void> {
     if (this.store.getState().pendingOpen !== file) return;
     this.store.setState({ pendingOpen: null });
-    await this.openLocal(file, discarded);
+    // Still the newest that got this far, but a file chosen meanwhile can be on its way.
+    await this.openLocal(file, discarded, this.newestOpen);
   }
 
   async pickAndInsert(index: number): Promise<void> {
