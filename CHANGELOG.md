@@ -28,7 +28,7 @@ All notable changes to this project are documented here. The format follows
 - Text saves (`onSaveText`) follow the same rules: a second save waits for the running one instead of being ignored, and a save or download that ends after another file was opened no longer changes whether that file counts as unsaved.
 - Ctrl/Cmd+S, P, O and F work while typing in a comment or reply. The comment text typed so far is stored first, so a save or export contains it.
 - A signature placed in a form field without a name set no longer gets the word "Author" as its author; the author stays empty, as for every other annotation.
-- In upload mode (`onPickFile`), a file the user chose is no longer handed to the host after the viewer was closed, for example while the file waited for a save, was still being read or the file picker was open.
+- In upload mode (`onPickFile`), a file the user chose is no longer handed to the host after the viewer was closed, for example while the file waited for a save, was still being read or the file picker was open. A file picked after closing is no longer opened in the background either, with or without `onPickFile`.
 
 ## [0.3.1] - 2026-12-18
 

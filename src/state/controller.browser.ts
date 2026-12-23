@@ -179,6 +179,8 @@ export class ViewerController {
   private searchToken = 0;
   /** Counts document resets, so async work can tell that its document was replaced. */
   documentGeneration = 0;
+  /** The viewer is unmounted: a file from a picker still open then is ignored. */
+  private closed = false;
   /** Counts the files chosen, see {@link chooseFile}. */
   private choices = 0;
   /** The newest choice that got to replacing the document, see {@link claimOpen}. */
@@ -211,6 +213,23 @@ export class ViewerController {
   /** Sets the host's `onPickFile`; `undefined` opens local files in the viewer again. */
   setPickHandler(handler: NinoxDocumentViewerProps["onPickFile"]): void {
     this.pickHandler = handler;
+  }
+
+  /**
+   * Marks the viewer as mounted.
+   *
+   * @returns The cleanup for the unmount.
+   */
+  mount(): () => void {
+    this.closed = false;
+    return () => {
+      this.closed = true;
+      // The document is gone: a save still waiting would write an empty file.
+      this.documentGeneration++;
+      // Drops the files chosen before.
+      this.claimOpen();
+      this.runtime.reset();
+    };
   }
 
   // ---------------------------------------------------------------- scrolling & zoom
@@ -513,7 +532,7 @@ export class ViewerController {
    *
    * @returns False when a newer file did so before.
    */
-  claimOpen(choice = this.chooseFile()): boolean {
+  private claimOpen(choice = this.chooseFile()): boolean {
     if (this.isOutdated(choice)) return false;
     if (this.pendingOpen?.mode === "open") this.cancelPassword();
     this.dropPendingOpen();
@@ -1062,7 +1081,7 @@ export class ViewerController {
    * @param discarded - State the user agreed to discard; edits made after it are asked about again.
    */
   async openLocal(file: File, discarded?: ViewerState, choice = this.chooseFile()): Promise<void> {
-    if (this.picking) return;
+    if (this.picking || this.closed) return;
     try {
       // The first 1024 bytes tell the kind (detectFileKind); only text or not takes the whole file.
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());

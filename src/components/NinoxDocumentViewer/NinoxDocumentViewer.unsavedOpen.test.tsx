@@ -850,7 +850,7 @@ describe("unsaved changes guard (#87)", () => {
       expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
     });
 
-    describe("a chosen file is not handed to the host once the viewer is closed (#123)", () => {
+    describe("a chosen file is dropped once the viewer is closed (#123)", () => {
       /** Upload mode with an edited document the host opened. */
       const uploading = async (props: NinoxDocumentViewerProps = {}, name = "first.pdf") => {
         const onPickFile = vi.fn(async () => undefined);
@@ -906,17 +906,20 @@ describe("unsaved changes guard (#87)", () => {
         expect(onPickFile).not.toHaveBeenCalled();
       });
 
-      it("while the file picker is open", async () => {
+      it.each([true, false])("while the file picker is open; upload mode: %s", async (upload) => {
         const onPickFile = vi.fn(async () => undefined);
-        const viewer = await renderViewer({ onPickFile });
+        const viewer = await renderViewer(upload ? { onPickFile } : {});
         let pick: (files: File[]) => void = () => undefined;
         viewer.platform.pickFiles.mockReturnValueOnce(new Promise((resolve) => (pick = resolve)));
         fireEvent.click(viewer.getAllByRole("button", { name: t("openFile") })[0]);
         expect(viewer.platform.pickFiles).toHaveBeenCalledOnce();
         cleanup();
         pick([fileOf(await makePdf(), "second.pdf", "application/pdf")]);
-        await flush();
+        await flush(300);
         expect(onPickFile).not.toHaveBeenCalled();
+        // Nor does the closed viewer open it, which nothing would clean up.
+        const { fileName, status } = viewer.store.getState();
+        expect([fileName, status]).toEqual(["", "empty"]);
       });
     });
 
