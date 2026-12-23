@@ -266,7 +266,6 @@ export const es: Messages = {
   showOptions: "Mostrar opciones",
   searchFields: "Buscar campos",
   filter: "Filtro",
-  deselectAll: "Deseleccionar todo",
   types: "Tipos",
   authors: "Autores",
   noMatchingFields: "No hay campos coincidentes",
@@ -418,6 +417,8 @@ export const es: Messages = {
   collapseAll: "Contraer todo",
   expandAll: "Expandir todo",
   expandAuto: "Auto",
+  expandAutoHint: "Expandir las tarjetas con texto o respuestas, contraer las vacías",
+  cards: "Tarjetas",
   drawing: "Dibujo",
   // CodeMirror phrases
   foldLine: "Contraer líneas",

@@ -221,7 +221,8 @@ export interface FilterSection {
 }
 
 /**
- * Icon button with a popover of checkbox lists, each with "Select all" / "Deselect all". Pressed
+ * Icon button with a popover of checkbox lists, each headed by a "Select all" checkbox (mixed while
+ * only some items are checked; checking it checks all, unchecking it unchecks all). Pressed
  * while a present item is unchecked, disabled without any item. Esc, a click outside and focus
  * leaving close the popover.
  */
@@ -230,13 +231,11 @@ export function FilterButton({
   icon,
   sections,
   selectAllLabel,
-  deselectAllLabel,
 }: {
   label: string;
   icon: ReactNode;
   sections: FilterSection[];
   selectAllLabel: string;
-  deselectAllLabel: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -289,42 +288,48 @@ export function FilterButton({
             rootRef.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
           }}
         >
-          {sections.map((section, i) => (
-            <div key={section.title ?? i} className="ndv-filter-section">
-              {section.title && <p className="ndv-panel-subtitle">{section.title}</p>}
-              <div className="ndv-filter-actions">
-                <button type="button" className="ndv-button" onClick={() => section.onChange([])}>
-                  {selectAllLabel}
-                </button>
-                <button
-                  type="button"
-                  className="ndv-button"
-                  onClick={() => section.onChange(section.items.map((item) => item.value))}
-                >
-                  {deselectAllLabel}
-                </button>
+          {sections.map((section, i) => {
+            const shown = section.items.filter((item) => !section.excluded.includes(item.value));
+            const all = shown.length === section.items.length;
+            return (
+              <div key={section.title ?? i} className="ndv-filter-section">
+                {section.title && <p className="ndv-panel-subtitle">{section.title}</p>}
+                <label className="ndv-menu-item ndv-filter-all">
+                  <input
+                    type="checkbox"
+                    checked={all}
+                    ref={(el) => {
+                      if (el) el.indeterminate = !all && shown.length > 0;
+                    }}
+                    // Checking (also from mixed) shows every item; unchecking hides every item.
+                    onChange={() =>
+                      section.onChange(all ? section.items.map((item) => item.value) : [])
+                    }
+                  />
+                  <span>{selectAllLabel}</span>
+                </label>
+                {section.items.map((item) => {
+                  const checked = !section.excluded.includes(item.value);
+                  return (
+                    <label key={item.value} className="ndv-menu-item">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          section.onChange(
+                            checked
+                              ? [...section.excluded, item.value]
+                              : section.excluded.filter((v) => v !== item.value),
+                          )
+                        }
+                      />
+                      <span>{item.label}</span>
+                    </label>
+                  );
+                })}
               </div>
-              {section.items.map((item) => {
-                const checked = !section.excluded.includes(item.value);
-                return (
-                  <label key={item.value} className="ndv-menu-item">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() =>
-                        section.onChange(
-                          checked
-                            ? [...section.excluded, item.value]
-                            : section.excluded.filter((v) => v !== item.value),
-                        )
-                      }
-                    />
-                    <span>{item.label}</span>
-                  </label>
-                );
-              })}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -430,8 +435,14 @@ export function Segmented<T extends string>({
 }: {
   label: string;
   value: T;
-  /** `disabledReason` disables an option and is its tooltip. */
-  options: Array<{ value: T; label: string; icon?: ReactNode; disabledReason?: string }>;
+  /** `disabledReason` disables an option and is its tooltip; `tooltip` explains an enabled one. */
+  options: Array<{
+    value: T;
+    label: string;
+    icon?: ReactNode;
+    tooltip?: string;
+    disabledReason?: string;
+  }>;
   onChange: (value: T) => void;
   /** Id of an element that explains the group. */
   describedBy?: string;
@@ -450,7 +461,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={o.value === value}
           aria-label={o.icon ? o.label : undefined}
-          data-tooltip={o.disabledReason ?? (o.icon ? o.label : undefined)}
+          data-tooltip={o.disabledReason ?? o.tooltip ?? (o.icon ? o.label : undefined)}
           disabled={o.disabledReason !== undefined}
           onClick={() => onChange(o.value)}
         >

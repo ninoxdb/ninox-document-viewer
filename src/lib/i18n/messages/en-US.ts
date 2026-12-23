@@ -259,7 +259,6 @@ export const enUS = {
   showOptions: "Show options",
   searchFields: "Search fields",
   filter: "Filter",
-  deselectAll: "Deselect all",
   types: "Types",
   authors: "Authors",
   noMatchingFields: "No matching fields",
@@ -410,6 +409,8 @@ export const enUS = {
   collapseAll: "Collapse all",
   expandAll: "Expand all",
   expandAuto: "Auto",
+  expandAutoHint: "Expand cards with text or replies, collapse empty ones",
+  cards: "Cards",
   drawing: "Drawing",
   // CodeMirror phrases
   foldLine: "Fold line",

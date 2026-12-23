@@ -6,7 +6,6 @@ const EXPECTED: Record<string, [en: string, de: string]> = {
   showOptions: ["Show options", "Optionen anzeigen"],
   searchFields: ["Search fields", "Felder durchsuchen"],
   filter: ["Filter", "Filter"],
-  deselectAll: ["Deselect all", "Alle abwählen"],
   types: ["Types", "Typen"],
   authors: ["Authors", "Autoren"],
   noMatchingFields: ["No matching fields", "Keine passenden Felder"],

@@ -584,8 +584,19 @@
 .ndv-filter-menu {
   left: auto;
   right: 0;
+  /* Never wider than the panel: it would stick out past the panel's left edge and be clipped. */
+  min-width: min(240px, calc(var(--ndv-right-w) - 32px));
+  max-width: calc(var(--ndv-right-w) - 32px);
   max-height: 60vh;
   overflow-y: auto;
+}
+
+/* Author names come from the document and can be long: wrap them instead of widening the menu. */
+.ndv-filter-menu .ndv-menu-item {
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ndv-filter-section + .ndv-filter-section {
@@ -598,15 +609,10 @@
   padding: 0 10px;
 }
 
-.ndv-filter-actions {
-  display: flex;
-  gap: 6px;
-  padding: 2px 10px 4px;
-}
-
-.ndv-filter-actions .ndv-button {
-  height: 28px;
-  padding: 0 10px;
+/* "Select all" heads its section's checkboxes. */
+.ndv-filter-all {
+  border-bottom: 1px solid var(--ndv-border);
+  border-radius: 0;
 }
 
 .ndv-menu-separator {
@@ -1668,10 +1674,23 @@ fieldset.ndv-form-props {
   min-width: 0;
 }
 
+/* Row 1: status filter left, filter button pinned right (its popover opens leftwards); the status
+   filter wraps its own buttons when narrow. Row 2: the card mode (#100). */
 .ndv-comments-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+}
+
+.ndv-comments-toolbar > .ndv-segmented {
+  justify-self: start;
+}
+
+.ndv-comments-mode {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  align-items: center;
   gap: 6px;
 }
 
