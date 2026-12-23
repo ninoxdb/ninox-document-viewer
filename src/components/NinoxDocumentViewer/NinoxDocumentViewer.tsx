@@ -46,6 +46,7 @@ import {
   createViewerStore,
   selectDirty,
   selectDoc,
+  type ViewerState,
   type ViewerStore,
 } from "../../state/store";
 import { changesStructure } from "../../state/structural";
@@ -445,7 +446,8 @@ export interface NinoxDocumentViewerHandle {
   exportText(): Uint8Array;
   /**
    * Resets the baseline after a mid-session host save: {@link isChangedSinceOpen} is false and
-   * {@link hostXfdfImported} refers to the newly saved state.
+   * {@link hostXfdfImported} refers to the newly saved state. Called while `onSave` runs, the
+   * baseline is the state that save started from: later edits stay unsaved.
    */
   markSaved(): void;
   /** Direct access to the state store, for advanced integrations. */
@@ -530,15 +532,6 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
     }, []);
     const { store, runtime } = instance;
     // The host versions on save: reload the list so an open Versions tab shows the new version.
-    const onSave = useMemo(
-      () =>
-        hostOnSave &&
-        (async () => {
-          await hostOnSave();
-          if (versioning) void refreshVersions(store, versioning);
-        }),
-      [hostOnSave, versioning, store],
-    );
     const onSaveText = useMemo(
       () =>
         hostSaveText &&
@@ -565,6 +558,23 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       [store, runtime],
     );
     useEffect(() => controller.setTranslator(t), [controller, t]);
+    // What the running host saves started from, oldest first: `markSaved()` must not cover later edits.
+    const runningSaves = useRef<{ state: ViewerState; generation: number }[]>([]);
+    const onSave = useMemo(
+      () =>
+        hostOnSave &&
+        (async () => {
+          const save = { state: store.getState(), generation: controller.documentGeneration };
+          runningSaves.current.push(save);
+          try {
+            await hostOnSave();
+          } finally {
+            runningSaves.current = runningSaves.current.filter((other) => other !== save);
+          }
+          if (versioning) void refreshVersions(store, versioning);
+        }),
+      [hostOnSave, versioning, store, controller],
+    );
     // A host file owns the viewer, so upload mode applies only without one.
     const hostPicks = !file && !!onPickFile;
     useEffect(
@@ -954,8 +964,14 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
         getDocument: () => selectDoc(store.getState()),
         exportText: () => controller.exportText(),
         markSaved: () => {
-          store.getState().markSaved();
-          openedDoc.current = selectDoc(store.getState());
+          const now = store.getState();
+          const save = runningSaves.current[0];
+          const replaced = !!save && save.generation !== controller.documentGeneration;
+          // The host saved the document before this one, whose own edits are still unsaved.
+          if (replaced && selectDirty(now)) return;
+          const saved = save && !replaced ? save.state : now;
+          now.markSaved(saved);
+          openedDoc.current = selectDoc(saved);
           // Structural changes are now stored too: later saves compare against this state (V4).
           const { structuralInputs } = store.getState();
           if (structuralInputs && openedDoc.current) {

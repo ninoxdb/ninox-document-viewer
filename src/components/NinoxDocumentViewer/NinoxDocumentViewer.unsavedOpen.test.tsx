@@ -248,6 +248,83 @@ describe("unsaved changes guard (#87)", () => {
       within(openDialog()).getByText(t("openAskBody", { name: "third.pdf" }));
     });
 
+    it("an export cancelled while it runs leaves the export of a later prompt alone", async () => {
+      const viewer = await openedViewer();
+      const finishDownload = holdDownload(viewer);
+      await dropSecond();
+      click(t("export"));
+      await flush();
+      click(t("export"));
+      await waitFor(() => expect(viewer.platform.saveFile).toHaveBeenCalledOnce());
+      click(t("cancel"));
+      drop(fileOf(await makePdf(), "third.pdf", "application/pdf"));
+      await flush();
+      click(t("export"));
+      await flush();
+      finishDownload();
+      await flush();
+      expect(viewer.store.getState().dialog).toBe("export");
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("third.pdf"));
+    });
+
+    it("an export left through another dialog does not open the file after a later export", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      click(t("export"));
+      await flush();
+      act(() => press("p", { ctrlKey: true }));
+      expect(viewer.store.getState().dialog).toBe("print");
+      click(t("cancel"));
+      act(() => viewer.store.getState().openDialog("export"));
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().dialog).toBeNull());
+      await flush();
+      expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+    });
+
+    it("asks again for edits made during the host save that the host then marks as saved", async () => {
+      let finishSave: () => void = () => undefined;
+      const onSave = vi.fn(() => new Promise<void>((resolve) => (finishSave = resolve)));
+      const viewer = await openedViewer(true, { onSave });
+      await dropSecond();
+      click(t("save"));
+      await addCommentViaUi();
+      act(() => viewer.handle.markSaved());
+      finishSave();
+      await flush();
+      openDialog();
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+      expect(viewer.handle.isChangedSinceOpen()).toBe(true);
+      // The second save has nothing newer to miss, so the file opens.
+      click(t("save"));
+      act(() => viewer.handle.markSaved());
+      expect(viewer.handle.isChangedSinceOpen()).toBe(false);
+      finishSave();
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+    });
+
+    it("a host save that ends after another document was opened leaves its edits unsaved", async () => {
+      let finishSave: () => void = () => undefined;
+      const onSave = vi.fn(() => new Promise<void>((resolve) => (finishSave = resolve)));
+      const viewer = await openedViewer(true, { onSave });
+      // The comment field keeps its keys to itself.
+      act(() => (document.activeElement as HTMLElement).blur());
+      act(() => press("s", { ctrlKey: true }));
+      expect(onSave).toHaveBeenCalledOnce();
+      await dropSecond();
+      clickDontSave();
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      await flush();
+      await addCommentViaUi();
+      act(() => viewer.handle.markSaved());
+      finishSave();
+      await flush();
+      expect(selectDirty(viewer.store.getState())).toBe(true);
+    });
+
     it("Export of a text file downloads it, then opens the chosen file", async () => {
       const viewer = await renderViewer();
       drop(fileOf(new TextEncoder().encode("hello"), "a.txt", "text/plain"));

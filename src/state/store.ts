@@ -264,7 +264,10 @@ export interface ViewerActions {
   select(selection: Selection | null): void;
   setZoom(zoom: number, mode?: ViewerSettings["zoomMode"]): void;
   setSearch(patch: Partial<SearchState>): void;
-  /** Shows a dialog, or none. Leaving the open confirm this way drops its {@link pendingOpen}. */
+  /**
+   * Shows a dialog, or none. Leaving the open confirm, or the export it led to, this way drops
+   * its {@link pendingOpen}.
+   */
   openDialog(dialog: DialogKind | null): void;
   toast(message: string, kind?: Toast["kind"], undoOf?: DocumentModel): void;
   dismissToast(id: number): void;
@@ -478,7 +481,9 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
       set({ search: { ...get().search, ...patch } });
     },
     openDialog(dialog) {
-      set(get().dialog === "openAsk" ? { dialog, pendingOpen: null } : { dialog });
+      const from = get().dialog;
+      const leaves = from !== dialog && (from === "openAsk" || from === "export");
+      set(leaves ? { dialog, pendingOpen: null } : { dialog });
     },
     toast(message, kind = "info", undoOf) {
       const id = ++toastCounter;

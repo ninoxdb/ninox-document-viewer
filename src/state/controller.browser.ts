@@ -177,7 +177,7 @@ export class ViewerController {
   } | null = null;
   private searchToken = 0;
   /** Counts document resets, so async work can tell that its document was replaced. */
-  private documentGeneration = 0;
+  documentGeneration = 0;
   private settingsTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingSettings: ViewerSettings | null = null;
   /** The host's `onPickFile` (upload mode); locally chosen files go to it instead of `open`. */

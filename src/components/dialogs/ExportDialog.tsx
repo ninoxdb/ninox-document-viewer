@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
@@ -84,16 +84,21 @@ function ExportForm() {
   // The state the last successful export wrote.
   const exported = useRef<ViewerState | null>(null);
 
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const close = () => {
-    // Cancelled while it ran: another dialog can be open by now.
-    if (store.getState().dialog !== "export") return;
-    store.getState().openDialog(null);
-    setWarnings([]);
-    setError(null);
-    if (!pendingOpen) return;
+    // Cancelled while it ran: another dialog, or another export, can be open by now.
+    if (!mounted.current) return;
+    if (!pendingOpen || !exported.current) return store.getState().openDialog(null);
     // The export answered the confirm, also as an image, which leaves the document unsaved.
-    if (exported.current) void controller.openPending(pendingOpen, exported.current);
-    else store.setState({ pendingOpen: null });
+    store.setState({ dialog: null });
+    void controller.openPending(pendingOpen, exported.current);
   };
   const pdfa = version.startsWith("PDF/A");
   // PR4: an encrypted PDF is exported with its own protection, which PDF/A and PDF 1.4 cannot carry.
