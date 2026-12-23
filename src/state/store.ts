@@ -57,6 +57,7 @@ export type DialogKind =
   | "uploadVersion"
   | "clearComments"
   | "closeAsk"
+  | "openAsk"
   | "discard"
   | "radioOptions";
 
@@ -210,6 +211,10 @@ export interface ViewerState {
   restoreTarget: number | null;
   /** File chosen for "Upload new version…", asked about by the upload dialog (EF18). */
   uploadFile: File | null;
+  /** File the user chose to open while there are unsaved changes; the open confirm asks first. */
+  pendingOpen: File | null;
+  /** Comment text typed but not yet in the document; `commit` stores it. Counts as unsaved. */
+  commentDraft: { id: string; commit: () => void } | null;
   /** "Sync scrolling" in compare (spec-sync-scroll SS1); off whenever compare ends, not persisted. */
   compareSync: boolean;
   /** Controller of the version pane once it shows pages; Sync scrolling is offered then (SS1). */
@@ -267,10 +272,15 @@ export interface ViewerActions {
   select(selection: Selection | null): void;
   setZoom(zoom: number, mode?: ViewerSettings["zoomMode"]): void;
   setSearch(patch: Partial<SearchState>): void;
+  /**
+   * Shows a dialog, or none. Leaving the open confirm, or the export it led to, this way drops
+   * its {@link pendingOpen}.
+   */
   openDialog(dialog: DialogKind | null): void;
   toast(message: string, kind?: Toast["kind"], undoOf?: DocumentModel): void;
   dismissToast(id: number): void;
-  markSaved(): void;
+  /** Marks the document or text as saved; `saved` is the state the save wrote, by default the current one. */
+  markSaved(saved?: Pick<ViewerState, "history" | "text">): void;
   /** Answers the pending structural confirm: accept continues (or applies the batch), Cancel discards it. */
   answerStructural(accept: boolean): void;
   /** Resolves once no structural confirm is pending. */
@@ -391,6 +401,8 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     versionView: null,
     restoreTarget: null,
     uploadFile: null,
+    pendingOpen: null,
+    commentDraft: null,
     compareSync: false,
     comparePeer: null,
     compareDiff: false,
@@ -499,7 +511,9 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
       set({ search: { ...get().search, ...patch } });
     },
     openDialog(dialog) {
-      set({ dialog });
+      const from = get().dialog;
+      const leaves = from !== dialog && (from === "openAsk" || from === "export");
+      set(leaves ? { dialog, pendingOpen: null } : { dialog });
     },
     toast(message, kind = "info", undoOf) {
       const id = ++toastCounter;
@@ -508,8 +522,12 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     dismissToast(id) {
       set({ toasts: get().toasts.filter((t) => t.id !== id) });
     },
-    markSaved() {
-      set({ savedDoc: get().history?.present ?? null, savedText: get().text, textDirty: false });
+    markSaved(saved = get()) {
+      set({
+        savedDoc: saved.history?.present ?? null,
+        savedText: saved.text,
+        textDirty: get().text !== saved.text,
+      });
     },
     answerStructural(accept) {
       const hold = get().structuralHold;
@@ -592,5 +610,9 @@ export function isReadOnlyMode(mode: ViewerMode | null): mode is "docx" | "pptx"
  * @returns True when there are unsaved changes.
  */
 export function selectDirty(state: ViewerState): boolean {
-  return state.textDirty || (state.history !== null && state.history.present !== state.savedDoc);
+  return (
+    state.textDirty ||
+    state.commentDraft !== null ||
+    (state.history !== null && state.history.present !== state.savedDoc)
+  );
 }

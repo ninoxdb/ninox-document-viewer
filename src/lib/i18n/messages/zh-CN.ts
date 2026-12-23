@@ -557,6 +557,7 @@ export const zhCN: Messages = {
   closeActionAsk: "始终询问",
   closeActionSave: "自动保存",
   closeAskTitle: "是否保存对 {name} 的更改？",
+  openAskBody: "{name} 将替换当前打开的文档。",
   dontSave: "不保存",
   closeWithoutSaving: "关闭但不保存…",
   discardTitle: "是否放弃对 {name} 的更改？",

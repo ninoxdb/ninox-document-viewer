@@ -4,6 +4,11 @@ import type { ViewerContextValue } from "../context";
 
 type Viewer = Pick<ViewerContextValue, "store" | "runtime">;
 
+/** Ctrl/Cmd+F, S, P and O: app-level commands that also work while typing in a text field. */
+export function isAppShortcut(e: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "key">): boolean {
+  return (e.ctrlKey || e.metaKey) && ["f", "s", "p", "o"].includes(e.key.toLowerCase());
+}
+
 /**
  * The host Save the viewer shows (SO1/SO2): Ctrl+S, the Save icon and the menu item run it.
  * Text files save through `onSaveText` (LT13); PDFs and images through `onSave` once the host's
@@ -11,23 +16,28 @@ type Viewer = Pick<ViewerContextValue, "store" | "runtime">;
  *
  * @param s - The viewer state.
  * @param viewer - Runtime and the host's save props.
- * @returns The save action, or undefined.
+ * @returns The save action, or undefined. It resolves to whether the save succeeded.
  */
 export function hostSave(
   s: ViewerState,
   { runtime, onSave, onSaveText }: Pick<ViewerContextValue, "runtime" | "onSave" | "onSaveText">,
-): (() => void) | undefined {
+): (() => Promise<boolean>) | undefined {
   if (s.readOnly) return undefined;
+  let save: (() => Promise<void>) | undefined;
   // Same condition as the text view's editor (LT12); the file is decoded before the mode switches.
-  if (s.mode === "text")
-    return onSaveText && runtime.textFile?.encoding === "utf-8"
-      ? () => runtime.textActions?.saveToHost?.()
-      : undefined;
-  if (!onSave || (s.mode !== "pdf" && s.mode !== "image") || s.hostXfdfClean !== true)
-    return undefined;
+  if (s.mode === "text" && runtime.textFile?.encoding === "utf-8") save = onSaveText;
+  if ((s.mode === "pdf" || s.mode === "image") && s.hostXfdfClean === true) save = onSave;
+  if (!save) return undefined;
   // The host reports failures itself (FileViewer's failed-save dialog).
-  return () =>
-    void onSave().catch((error) => console.error("NinoxDocumentViewer: save failed", error));
+  return async () => {
+    try {
+      await save();
+      return true;
+    } catch (error) {
+      console.error("NinoxDocumentViewer: save failed", error);
+      return false;
+    }
+  };
 }
 
 /**
@@ -35,12 +45,13 @@ export function hostSave(
  * text files are saved as text, PDFs and images open the export dialog.
  *
  * @param viewer - Store and runtime of the viewer instance.
+ * @returns For text files, whether the save succeeded; undefined when a dialog or export took over.
  */
-export function saveDocument({ store, runtime }: Viewer): void {
+export function saveDocument({ store, runtime }: Viewer): Promise<boolean> | undefined {
   const mode = store.getState().mode;
   if (!mode) return;
+  if (mode === "text") return runtime.textActions?.save();
   if (isReadOnlyMode(mode)) runtime.officeActions?.exportPdf();
-  else if (mode === "text") runtime.textActions?.save();
   else store.getState().openDialog("export");
 }
 

@@ -580,6 +580,7 @@ export const enUS = {
   closeActionAsk: "Ask always",
   closeActionSave: "Save automatically",
   closeAskTitle: "Save changes to {name}?",
+  openAskBody: "{name} will replace the open document.",
   dontSave: "Don't save",
   closeWithoutSaving: "Close without saving…",
   discardTitle: "Discard your changes to {name}?",

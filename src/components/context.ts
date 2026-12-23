@@ -66,8 +66,8 @@ export interface ViewerContextValue {
   onDownloadOriginal?: () => void;
   /** Host prop: document versioning (spec V4–V8); absent hides it. */
   versioning?: VersioningHost;
-  /** Host prop: stores edited text in the host (LT13); absent keeps "Save" a download. */
-  onSaveText?: (bytes: Uint8Array) => Promise<void>;
+  /** Stores the edited text in the host (LT13); absent keeps "Save" a download. */
+  onSaveText?: () => Promise<void>;
   /** Host prop: saves pending changes without closing (SO1); absent hides the Save icon for PDFs and images. */
   onSave?: () => Promise<void>;
   /** Host prop: an icon before Full screen (SO3), e.g. "Open in full viewer". */

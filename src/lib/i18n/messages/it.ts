@@ -591,6 +591,7 @@ export const it: Messages = {
   closeActionAsk: "Chiedi sempre",
   closeActionSave: "Salva automaticamente",
   closeAskTitle: "Salvare le modifiche a {name}?",
+  openAskBody: "{name} sostituirà il documento aperto.",
   dontSave: "Non salvare",
   closeWithoutSaving: "Chiudi senza salvare…",
   discardTitle: "Scartare le modifiche a {name}?",

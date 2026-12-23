@@ -1,10 +1,10 @@
 import { Loader2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
 import { PageRangeError, resolvePages } from "../../lib/pageRange";
-import { selectDoc } from "../../state/store";
+import { selectDoc, type ViewerState } from "../../state/store";
 import { useViewer, useViewerState } from "../context";
 import { Dialog, Field, Segmented } from "../ui/ui";
 
@@ -79,10 +79,26 @@ function ExportForm() {
   const annotationHintId = useId();
   const flattenFormsHintId = useId();
 
+  // Set when the open confirm asked for this export: the file opens once the export is done.
+  const [pendingOpen] = useState(() => store.getState().pendingOpen);
+  // The state the last successful export wrote.
+  const exported = useRef<ViewerState | null>(null);
+
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const close = () => {
-    store.getState().openDialog(null);
-    setWarnings([]);
-    setError(null);
+    // Cancelled while it ran: another dialog, or another export, can be open by now.
+    if (!mounted.current) return;
+    if (!pendingOpen || !exported.current) return store.getState().openDialog(null);
+    // The export answered the confirm, also as an image, which leaves the document unsaved.
+    store.setState({ dialog: null });
+    void controller.openPending(pendingOpen, exported.current);
   };
   const pdfa = version.startsWith("PDF/A");
   // PR4: an encrypted PDF is exported with its own protection, which PDF/A and PDF 1.4 cannot carry.
@@ -128,6 +144,7 @@ function ExportForm() {
       author,
     };
     setBusy(true);
+    const written = store.getState();
     try {
       const notes =
         format === "pdf"
@@ -139,6 +156,7 @@ function ExportForm() {
               dpi: mode === "image" && dpi === 72 ? 72 : dpi,
               quality,
             });
+      exported.current = written;
       if (notes.length > 0) setWarnings(notes);
       else {
         store.getState().toast(t("exported", { name: effectiveName }), "success");

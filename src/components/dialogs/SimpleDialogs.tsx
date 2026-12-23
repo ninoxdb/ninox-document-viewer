@@ -1,11 +1,12 @@
 import { Lock, Monitor, Moon, Sun } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LOCALE_LABELS, LOCALE_TAGS } from "../../lib/i18n";
 import { isOwnedBy } from "../../lib/annotations/ownership";
 import { addRadioGroup } from "../../lib/model/formDesign";
 import { clearComments } from "../../lib/model/mutations";
 import { DEFAULT_SETTINGS } from "../../lib/storage/settings";
-import { hostSave } from "../Chrome/documentActions";
+import type { ViewerState } from "../../state/store";
+import { hostSave, saveDocument } from "../Chrome/documentActions";
 import { useViewer, useViewerState } from "../context";
 import { Dialog, Field, Segmented } from "../ui/ui";
 
@@ -349,6 +350,70 @@ export function CloseAskDialog() {
       <label className="ndv-inline-check">
         <input ref={remember} type="checkbox" /> {t("rememberDecision")}
       </label>
+    </Dialog>
+  );
+}
+
+/**
+ * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel;
+ * without a host save, Save is "Export", as everywhere. The file opens once either succeeded.
+ * Cancel takes the initial focus, so Enter right away cannot discard the changes.
+ */
+export function OpenAskDialog() {
+  const viewer = useViewer();
+  const { store, t, controller, allowSave } = viewer;
+  const pending = useViewerState((s) => (s.dialog === "openAsk" ? s.pendingOpen : null));
+  const fileName = useViewerState((s) => s.fileName);
+  const saveAction = (s: ViewerState) =>
+    hostSave(s, viewer) ?? (allowSave && s.mode ? () => saveDocument(viewer) : undefined);
+  const canSave = useViewerState((s) => saveAction(s) !== undefined);
+  const hostSaves = useViewerState((s) => hostSave(s, viewer) !== undefined);
+  const cancel = useRef<HTMLButtonElement>(null);
+  // After Dialog's showModal (child effects run first), which focuses the first button.
+  useEffect(() => {
+    if (pending) cancel.current?.focus();
+  }, [pending]);
+  if (!pending) return null;
+  const close = () => store.setState({ dialog: null, pendingOpen: null });
+  const dontSave = () => {
+    store.setState({ dialog: null });
+    void controller.openPending(pending, store.getState());
+  };
+  const save = async () => {
+    // `pendingOpen` stays until the save is done (openDialog drops it); the export dialog takes it over.
+    store.setState({ dialog: null });
+    const saved = await saveAction(store.getState())?.();
+    if (saved) void controller.openPending(pending);
+    else if (saved === false && store.getState().pendingOpen === pending)
+      store.setState({ pendingOpen: null });
+  };
+  return (
+    <Dialog
+      title={t("closeAskTitle", { name: fileName })}
+      open
+      closeButton={false}
+      onClose={close}
+      footer={
+        <>
+          <button type="button" className="ndv-button" onClick={dontSave}>
+            {t("dontSave")}
+          </button>
+          <button ref={cancel} type="button" className="ndv-button" onClick={close}>
+            {t("cancel")}
+          </button>
+          {canSave && (
+            <button
+              type="button"
+              className="ndv-button ndv-button-primary"
+              onClick={() => void save()}
+            >
+              {t(hostSaves ? "save" : "export")}
+            </button>
+          )}
+        </>
+      }
+    >
+      <p>{t("openAskBody", { name: pending.name })}</p>
     </Dialog>
   );
 }

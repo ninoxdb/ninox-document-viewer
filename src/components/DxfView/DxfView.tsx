@@ -128,10 +128,16 @@ export function DxfView() {
             },
           ]),
     );
-  const annotate = () =>
+  const annotate = () => {
+    const choice = controller.chooseFile();
     void run(EXPORT_DPI, async (image) =>
-      controller.open({ bytes: await pageToPdf(image, fileName), name: pdfName }),
+      controller.open(
+        { bytes: await pageToPdf(image, fileName), name: pdfName },
+        undefined,
+        choice,
+      ),
     );
+  };
 
   // Layout effect: a passive one runs after paint, so a key pressed right after the drawing
   // appears would still call the previous render's actions, which see no drawing.

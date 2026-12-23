@@ -46,11 +46,12 @@ import {
   createViewerStore,
   selectDirty,
   selectDoc,
+  type ViewerState,
   type ViewerStore,
 } from "../../state/store";
 import { changesStructure } from "../../state/structural";
 import { refreshVersions } from "../../state/versions";
-import { hostSave, printDocument, saveDocument } from "../Chrome/documentActions";
+import { hostSave, isAppShortcut, printDocument, saveDocument } from "../Chrome/documentActions";
 import { EmptyState, Toasts, type SampleDocument } from "../Chrome/EmptyState";
 import { CloseButton, MainMenu } from "../Chrome/MainMenu";
 import { Ribbon } from "../Chrome/Ribbon";
@@ -65,6 +66,7 @@ import { SignatureDialog } from "../dialogs/SignatureDialog";
 import {
   ClearCommentsDialog,
   CloseAskDialog,
+  OpenAskDialog,
   DiscardDialog,
   PasswordDialog,
   RadioOptionsDialog,
@@ -444,7 +446,8 @@ export interface NinoxDocumentViewerHandle {
   exportText(): Uint8Array;
   /**
    * Resets the baseline after a mid-session host save: {@link isChangedSinceOpen} is false and
-   * {@link hostXfdfImported} refers to the newly saved state.
+   * {@link hostXfdfImported} refers to the newly saved state. Called while `onSave` or
+   * `onSaveText` runs, the baseline is the state that save started from: later edits stay unsaved.
    */
   markSaved(): void;
   /** Direct access to the state store, for advanced integrations. */
@@ -528,25 +531,6 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       // eslint-disable-next-line react-hooks/exhaustive-deps -- only the file at mount matters
     }, []);
     const { store, runtime } = instance;
-    // The host versions on save: reload the list so an open Versions tab shows the new version.
-    const onSave = useMemo(
-      () =>
-        hostOnSave &&
-        (async () => {
-          await hostOnSave();
-          if (versioning) void refreshVersions(store, versioning);
-        }),
-      [hostOnSave, versioning, store],
-    );
-    const onSaveText = useMemo(
-      () =>
-        hostSaveText &&
-        (async (bytes: Uint8Array) => {
-          await hostSaveText(bytes);
-          if (versioning) void refreshVersions(store, versioning);
-        }),
-      [hostSaveText, versioning, store],
-    );
     const settings = useStore(store, (s) => s.settings);
     const systemDark = useStore(store, (s) => s.systemDark);
     // A fixed host language ignores the stored one (kept for the standalone viewer) and the browser's.
@@ -564,6 +548,41 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       [store, runtime],
     );
     useEffect(() => controller.setTranslator(t), [controller, t]);
+    // The running host save and what it started from: `markSaved()` must not cover later edits.
+    const runningSave = useRef<{
+      state: ViewerState;
+      generation: number;
+      ended: Promise<void>;
+    } | null>(null);
+    const runSave = useCallback(
+      async (save: () => Promise<void>) => {
+        const generation = controller.documentGeneration;
+        // One at a time, so `markSaved()` always belongs to the running save.
+        while (runningSave.current) await runningSave.current.ended;
+        const state = store.getState();
+        if (generation !== controller.documentGeneration || !selectDirty(state)) return;
+        let end: () => void = () => undefined;
+        const ended = new Promise<void>((resolve) => (end = resolve));
+        runningSave.current = { state, generation, ended };
+        try {
+          await save();
+          // A text host need not call `markSaved()`: the text is saved once it resolves (LT13).
+          if (state.mode === "text" && generation === controller.documentGeneration)
+            state.markSaved(state);
+        } finally {
+          runningSave.current = null;
+          end();
+        }
+        // The host versions on save: reload the list so an open Versions tab shows the new version.
+        if (versioning) void refreshVersions(store, versioning);
+      },
+      [versioning, store, controller],
+    );
+    const onSave = useMemo(() => hostOnSave && (() => runSave(hostOnSave)), [hostOnSave, runSave]);
+    const onSaveText = useMemo(
+      () => hostSaveText && (() => runSave(() => hostSaveText(controller.exportText()))),
+      [hostSaveText, runSave, controller],
+    );
     // A host file owns the viewer, so upload mode applies only without one.
     const hostPicks = !file && !!onPickFile;
     useEffect(
@@ -776,7 +795,14 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       });
     }, [store, onDocumentChange]);
 
-    useEffect(() => () => runtime.reset(), [runtime]);
+    useEffect(
+      () => () => {
+        // The document is gone: a save still waiting would write an empty file.
+        controller.documentGeneration++;
+        runtime.reset();
+      },
+      [controller, runtime],
+    );
 
     // Compare needs a root of at least 1024 px (D4); narrower, compare falls back to Open (V8).
     useEffect(() => {
@@ -953,8 +979,17 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
         getDocument: () => selectDoc(store.getState()),
         exportText: () => controller.exportText(),
         markSaved: () => {
-          store.getState().markSaved();
-          openedDoc.current = selectDoc(store.getState());
+          const now = store.getState();
+          const save = runningSave.current;
+          if (save && save.generation !== controller.documentGeneration) {
+            // The host saved the document before this one, so this one's edits and XFDF stay as they
+            // are. Without edits it is the baseline: a host can reopen the file while it saves.
+            if (!selectDirty(now)) openedDoc.current = selectDoc(now);
+            return;
+          }
+          const saved = save?.state ?? now;
+          now.markSaved(saved);
+          openedDoc.current = selectDoc(saved);
           // Structural changes are now stored too: later saves compare against this state (V4).
           const { structuralInputs } = store.getState();
           if (structuralInputs && openedDoc.current) {
@@ -972,6 +1007,14 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
     );
 
     const hostFile = !!file;
+    // Standalone, a reload or tab close would lose unsaved changes; a host keeps its own file.
+    const unloadGuard = useStore(store, (s) => !hostFile && selectDirty(s));
+    useEffect(() => {
+      if (!unloadGuard) return;
+      const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+      window.addEventListener("beforeunload", warn);
+      return () => window.removeEventListener("beforeunload", warn);
+    }, [unloadGuard]);
     useKeyboardShortcuts(rootRef, store, controller, runtime, {
       t,
       hostFile,
@@ -1223,6 +1266,7 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
           <StructuralConfirmDialog />
           <ClearCommentsDialog />
           <CloseAskDialog />
+          <OpenAskDialog />
           <DiscardDialog />
           <RadioOptionsDialog />
           <SignatureDialog />
@@ -1372,7 +1416,7 @@ function useKeyboardShortcuts(
     hostPicks: boolean;
     allowSave: boolean;
     onSave?: () => Promise<void>;
-    onSaveText?: (bytes: Uint8Array) => Promise<void>;
+    onSaveText?: () => Promise<void>;
     onClose?: () => void;
     switchFullscreen: (on: boolean) => void;
   },
@@ -1394,8 +1438,7 @@ function useKeyboardShortcuts(
       }
       const mod = e.ctrlKey || e.metaKey;
       // Text fields keep their own editing keys; app-level commands still work from them.
-      if (isEditable(e.target) && !(mod && ["f", "s", "p", "o"].includes(e.key.toLowerCase())))
-        return;
+      if (isEditable(e.target) && !isAppShortcut(e)) return;
       const s = store.getState();
       const doc = selectDoc(s);
       if (mod && e.key.toLowerCase() === "o") {

@@ -592,6 +592,7 @@ export const ca: Messages = {
   closeActionAsk: "Pregunta sempre",
   closeActionSave: "Desa automàticament",
   closeAskTitle: "Voleu desar els canvis a {name}?",
+  openAskBody: "{name} substituirà el document obert.",
   dontSave: "No desis",
   closeWithoutSaving: "Tanca sense desar…",
   discardTitle: "Voleu descartar els canvis a {name}?",

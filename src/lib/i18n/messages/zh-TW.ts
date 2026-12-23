@@ -556,6 +556,7 @@ export const zhTW: Messages = {
   closeActionAsk: "一律詢問",
   closeActionSave: "自動儲存",
   closeAskTitle: "要儲存對 {name} 的變更嗎？",
+  openAskBody: "{name} 將取代目前開啟的文件。",
   dontSave: "不要儲存",
   closeWithoutSaving: "關閉但不儲存…",
   discardTitle: "要捨棄對 {name} 的變更嗎？",

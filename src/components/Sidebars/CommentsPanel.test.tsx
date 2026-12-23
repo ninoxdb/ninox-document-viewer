@@ -15,7 +15,7 @@
  */
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { makeAnnotation, makeInk, makeSquare } from "../../../tests/fixtures/factories";
 import { makeLine, makePoly, makeTextMarkup } from "../../../tests/fixtures/annotationFactories";
 import { makeReply } from "../../../tests/fixtures/modelFactories";
@@ -612,6 +612,70 @@ describe("CommentsPanel", { timeout: 30000 }, () => {
         "data-tooltip",
         "Expand cards with text or replies, collapse empty ones",
       );
+    });
+  });
+
+  describe("app shortcuts in a comment's text fields", () => {
+    const typing = async (props: Parameters<typeof renderViewer>[0] = {}) => {
+      const viewer = await openWith([note("n", "Nora Note")], props);
+      select(viewer, "n");
+      await flush();
+      const field = textField("Nora Note")!;
+      act(() => field.focus());
+      fireEvent.change(field, { target: { value: "Typed text" } });
+      return { viewer, field };
+    };
+
+    it("Ctrl+S saves with the text typed so far and keeps the focus", async () => {
+      let saved: string | undefined;
+      const onSave = vi.fn(async () => void (saved = contentsOf(viewer, "n")));
+      const { viewer, field } = await typing({ onSave });
+
+      fireEvent.keyDown(field, { key: "s", ctrlKey: true });
+      await flush();
+
+      expect(onSave).toHaveBeenCalledOnce();
+      expect(saved).toBe("Typed text");
+      expect(document.activeElement).toBe(field);
+    });
+
+    it.each([
+      ["s", "export"],
+      ["p", "print"],
+    ])("without a host save, Ctrl+%s opens %s with the typed text stored", async (key, dialog) => {
+      const { viewer, field } = await typing();
+
+      fireEvent.keyDown(field, { key, ctrlKey: true });
+
+      expect(viewer.store.getState().dialog).toBe(dialog);
+      expect(contentsOf(viewer, "n")).toBe("Typed text");
+    });
+
+    it("Ctrl+S in the reply field saves without sending the reply", async () => {
+      const onSave = vi.fn(async () => undefined);
+      const { viewer } = await typing({ onSave });
+      const reply = within(card("Nora Note")).getByRole("textbox", { name: "Reply" });
+      act(() => reply.focus());
+      fireEvent.change(reply, { target: { value: "Unsent" } });
+
+      fireEvent.keyDown(reply, { key: "s", ctrlKey: true });
+      await flush();
+
+      expect(onSave).toHaveBeenCalledOnce();
+      expect(viewer.doc()!.annotations.find((a) => a.id === "n")!.replies).toEqual([]);
+      expect(reply).toHaveValue("Unsent");
+    });
+
+    it("keeps the other viewer shortcuts to the field", async () => {
+      const { viewer, field } = await typing();
+
+      fireEvent.keyDown(field, { key: "Delete" });
+      fireEvent.keyDown(field, { key: "z", ctrlKey: true });
+      fireEvent.keyDown(field, { key: "Escape" });
+
+      expect(viewer.doc()!.annotations).toHaveLength(1);
+      expect(viewer.store.getState().selection).not.toBeNull();
+      expect(field).toHaveValue("Typed text");
     });
   });
 });

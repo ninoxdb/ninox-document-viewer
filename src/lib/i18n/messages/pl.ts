@@ -620,6 +620,7 @@ export const pl: Messages = {
   closeActionAsk: "Zawsze pytaj",
   closeActionSave: "Zapisuj automatycznie",
   closeAskTitle: "Zapisać zmiany w pliku {name}?",
+  openAskBody: "Plik {name} zastąpi otwarty dokument.",
   dontSave: "Nie zapisuj",
   closeWithoutSaving: "Zamknij bez zapisywania…",
   discardTitle: "Odrzucić zmiany w pliku {name}?",
