@@ -990,14 +990,17 @@ export class ViewerController {
    */
   async openLocal(file: File, confirmed = false): Promise<void> {
     if (!confirmed && selectDirty(this.store.getState())) {
-      const { bytes, name } = await readFile(file);
-      if (detectFileKind(bytes, name) !== "xfdf") {
-        this.store.setState({ pendingOpen: file, dialog: "openAsk" });
-        return;
-      }
+      // Telling an XFDF apart takes only the first 1024 bytes (detectFileKind).
+      const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      if (this.askBeforeReplacing(file, head)) return;
     }
     const handler = this.pickHandler;
-    if (!handler) return this.open(await readFile(file));
+    if (!handler) {
+      const input = await readFile(file);
+      // Asked again: the document may have been edited while the file was read.
+      if (!confirmed && this.askBeforeReplacing(file, input.bytes)) return;
+      return this.open(input);
+    }
     if (this.picking) return;
     this.picking = true;
     try {
@@ -1007,6 +1010,7 @@ export class ViewerController {
         this.store.setState({ status: "error", error: this.t("unsupportedFile", { name }) });
         return;
       }
+      if (!confirmed && this.askBeforeReplacing(file, bytes)) return;
       this.store.setState({ status: "loading", loadingMessage: this.t("loading"), error: null });
       try {
         await handler({ name, bytes, type: file.type });
@@ -1017,6 +1021,14 @@ export class ViewerController {
     } finally {
       this.picking = false;
     }
+  }
+
+  /** Shows the open confirm when `file` would replace unsaved changes; true when it asks. */
+  private askBeforeReplacing(file: File, head: Uint8Array): boolean {
+    if (!selectDirty(this.store.getState()) || detectFileKind(head, file.name) === "xfdf")
+      return false;
+    this.store.setState({ pendingOpen: file, dialog: "openAsk" });
+    return true;
   }
 
   async pickAndInsert(index: number): Promise<void> {
