@@ -355,8 +355,9 @@ export function CloseAskDialog() {
 }
 
 /**
- * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel.
- * Save runs the usual save and keeps the document open; the user opens the file again after it.
+ * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel;
+ * without a host save, Save is "Export", as everywhere. Both keep the document open; the user
+ * opens the file again after it.
  * Cancel takes the initial focus, so Enter right away cannot discard the changes.
  */
 export function OpenAskDialog() {
@@ -367,6 +368,7 @@ export function OpenAskDialog() {
   const saveAction = (s: ViewerState) =>
     hostSave(s, viewer) ?? (allowSave && s.mode ? () => saveDocument(viewer) : undefined);
   const canSave = useViewerState((s) => saveAction(s) !== undefined);
+  const hostSaves = useViewerState((s) => hostSave(s, viewer) !== undefined);
   const cancel = useRef<HTMLButtonElement>(null);
   // After Dialog's showModal (child effects run first), which focuses the first button.
   useEffect(() => {
@@ -401,7 +403,7 @@ export function OpenAskDialog() {
                 saveAction(store.getState())?.();
               }}
             >
-              {t("save")}
+              {t(hostSaves ? "save" : "export")}
             </button>
           )}
         </>

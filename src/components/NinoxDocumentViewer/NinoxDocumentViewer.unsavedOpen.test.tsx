@@ -5,6 +5,7 @@ import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "../../lib/i18n";
 import { selectDirty } from "../../state/store";
+import type { NinoxDocumentViewerProps } from "./NinoxDocumentViewer";
 import {
   addCommentViaUi,
   fileOf,
@@ -23,8 +24,8 @@ function drop(file: File) {
   fireEvent.drop(root, { dataTransfer });
 }
 
-async function openedViewer(edit = true) {
-  const viewer = await renderViewer();
+async function openedViewer(edit = true, props: NinoxDocumentViewerProps = {}) {
+  const viewer = await renderViewer(props);
   drop(fileOf(await makePdf(), "first.pdf", "application/pdf"));
   await waitFor(() => expect(viewer.store.getState().fileName).toBe("first.pdf"));
   await flush();
@@ -72,6 +73,28 @@ describe("unsaved changes guard (#87)", () => {
     await flush();
     fireEvent.click(within(openDialog()).getByRole("button", { name: t("dontSave") }));
     await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+  });
+
+  it("offers Export without a host save, and opens the export dialog", async () => {
+    const viewer = await openedViewer();
+    drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
+    await flush();
+    expect(within(openDialog()).queryByRole("button", { name: t("save") })).toBeNull();
+    fireEvent.click(within(openDialog()).getByRole("button", { name: t("export") }));
+    await flush();
+    expect(viewer.store.getState().dialog).toBe("export");
+    expect(viewer.store.getState().fileName).toBe("first.pdf");
+  });
+
+  it("offers Save with a host save, and runs it", async () => {
+    const onSave = vi.fn(async () => undefined);
+    await openedViewer(true, { onSave });
+    drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
+    await flush();
+    expect(within(openDialog()).queryByRole("button", { name: t("export") })).toBeNull();
+    fireEvent.click(within(openDialog()).getByRole("button", { name: t("save") }));
+    await flush();
+    expect(onSave).toHaveBeenCalledOnce();
   });
 
   it("asks when the document is edited while the new file is still being read", async () => {
