@@ -1,7 +1,7 @@
 /**
  * Issue #87: opening another file or leaving the page with unsaved changes asks first.
  */
-import { act, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { buildSignedPdf } from "../../../tests/fixtures/signedPdf";
 import { createTranslator } from "../../lib/i18n";
@@ -705,6 +705,138 @@ describe("unsaved changes guard (#87)", () => {
       finishSave();
       await flush();
       expect(selectDirty(viewer.store.getState())).toBe(true);
+    });
+
+    describe("a text file", () => {
+      const utf8 = (text: string) => new TextEncoder().encode(text);
+      const type = (viewer: Awaited<ReturnType<typeof renderViewer>>, text: string) =>
+        act(() => viewer.store.setState({ text, textDirty: true }));
+
+      /** An edited a.txt whose host save, started with Ctrl+S, still runs. */
+      const saving = async () => {
+        const finish: (() => void)[] = [];
+        const saved: string[] = [];
+        const onSaveText = (bytes: Uint8Array) => {
+          saved.push(new TextDecoder().decode(bytes));
+          return new Promise<void>((resolve) => void finish.push(resolve));
+        };
+        const viewer = await renderViewer({ onSaveText });
+        await act(() => viewer.handle.open({ bytes: utf8("hello"), name: "a.txt" }));
+        await flush();
+        type(viewer, "one");
+        press("s", { ctrlKey: true });
+        await flush();
+        expect(saved).toEqual(["one"]);
+        return { viewer, saved, finish: (i: number) => act(async () => finish[i]?.()) };
+      };
+
+      it.each([
+        ["unchanged since", ["one"]],
+        ["edited since", ["one", "two"]],
+      ])("Save waits for a running save, then opens the chosen file; %s", async (_, texts) => {
+        const { viewer, saved, finish } = await saving();
+        if (texts.length > 1) type(viewer, "two");
+        await dropSecond();
+        click(t("save"));
+        await flush();
+        expect(saved).toEqual(["one"]);
+        await finish(0);
+        await flush();
+        await finish(1);
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+        expect(saved).toEqual(texts);
+      });
+
+      const openNext = async (viewer: Awaited<ReturnType<typeof renderViewer>>) => {
+        drop(fileOf(utf8("other"), "b.txt", "text/plain"));
+        await flush();
+        clickDontSave();
+        await waitFor(() => expect(viewer.store.getState().fileName).toBe("b.txt"));
+      };
+
+      it("a save that ends after another file was opened does not touch that file", async () => {
+        const { viewer, finish } = await saving();
+        await openNext(viewer);
+        await finish(0);
+        await flush();
+        expect(selectDirty(viewer.store.getState())).toBe(false);
+      });
+
+      it("markSaved() from the save of an earlier file leaves the next one unsaved", async () => {
+        const { viewer, finish } = await saving();
+        await openNext(viewer);
+        type(viewer, "edited");
+        act(() => viewer.handle.markSaved());
+        expect(selectDirty(viewer.store.getState())).toBe(true);
+        await finish(0);
+        await flush();
+        expect(selectDirty(viewer.store.getState())).toBe(true);
+      });
+
+      it("a save still waiting when the viewer closes writes nothing", async () => {
+        const { viewer, saved, finish } = await saving();
+        type(viewer, "two");
+        press("s", { ctrlKey: true });
+        cleanup();
+        await finish(0);
+        await flush();
+        expect(saved).toEqual(["one"]);
+      });
+
+      it("a download that ends after another file was opened does not touch that file", async () => {
+        const viewer = await renderViewer();
+        await act(() => viewer.handle.open({ bytes: utf8("hello"), name: "a.txt" }));
+        await flush();
+        type(viewer, "one");
+        const finishDownload = holdDownload(viewer);
+        press("s", { ctrlKey: true });
+        await flush();
+        await openNext(viewer);
+        await act(async () => finishDownload());
+        await flush();
+        expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+        expect(selectDirty(viewer.store.getState())).toBe(false);
+      });
+    });
+
+    describe("a PDF named .xfdf in upload mode, which the host does not take", () => {
+      const editedUpload = async (props: NinoxDocumentViewerProps = {}) => {
+        const onPickFile = vi.fn(async (_file: { name: string }) => undefined);
+        const viewer = await renderViewer({ onPickFile, ...props });
+        const bytes = await makePdf();
+        await act(() => viewer.handle.open({ bytes, name: "first.pdf" }));
+        await flush();
+        await addCommentViaUi();
+        return { viewer, onPickFile };
+      };
+
+      it("is reported without asking", async () => {
+        const { viewer } = await editedUpload();
+        drop(fileOf(await makePdf(), "notes.xfdf"));
+        await flush();
+        const { dialog, toasts } = viewer.store.getState();
+        expect(dialog).toBeNull();
+        const messages = toasts.map((x) => x.message);
+        expect(messages).toEqual([t("unsupportedFile", { name: "notes.xfdf" })]);
+      });
+
+      it("leaves the file that waits for a save", async () => {
+        let finishSave: () => void = () => undefined;
+        const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+        const { viewer, onPickFile } = await editedUpload({ onSave });
+        await dropSecond();
+        click(t("save"));
+        await flush();
+        act(() => viewer.handle.markSaved());
+        // The save ends while this file, no longer asked about, would still be read.
+        const xfdfNamed = fileOf(await makePdf(), "notes.xfdf");
+        await holdRead(xfdfNamed);
+        drop(xfdfNamed);
+        await flush();
+        finishSave();
+        await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
+        expect(onPickFile.mock.calls[0][0].name).toBe("second.pdf");
+      });
     });
 
     it("Export of a text file downloads it, then opens the chosen file", async () => {

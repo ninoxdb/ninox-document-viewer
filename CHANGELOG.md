@@ -25,6 +25,7 @@ All notable changes to this project are documented here. The format follows
 - Without a `file` prop, reloading or closing the page with unsaved changes shows the browser's warning. Comment text still being typed counts as unsaved too.
 - An open text, Word, PowerPoint, Excel or DXF file stays visible when the password of another file is cancelled, another file cannot be opened, or the host opens nothing for a picked file. Before, the start or error page covered it. A chosen file that can no longer be read is reported.
 - Edits made while a host save (`onSave`) is running stay unsaved when the host then calls `markSaved()`. They were counted as saved. A second save requested meanwhile waits for the running one, and is skipped if nothing is unsaved by then. `markSaved()` for a document replaced during its save no longer marks the new one as saved or enables saving after a failed XFDF import.
+- Text saves (`onSaveText`) follow the same rules: a second save waits for the running one instead of being ignored, and a save or download that ends after another file was opened no longer changes whether that file counts as unsaved.
 - Ctrl/Cmd+S, P, O and F work while typing in a comment or reply. The comment text typed so far is stored first, so a save or export contains it.
 - A signature placed in a form field without a name set no longer gets the word "Author" as its author; the author stays empty, as for every other annotation.
 

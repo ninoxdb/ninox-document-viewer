@@ -446,8 +446,8 @@ export interface NinoxDocumentViewerHandle {
   exportText(): Uint8Array;
   /**
    * Resets the baseline after a mid-session host save: {@link isChangedSinceOpen} is false and
-   * {@link hostXfdfImported} refers to the newly saved state. Called while `onSave` runs, the
-   * baseline is the state that save started from: later edits stay unsaved.
+   * {@link hostXfdfImported} refers to the newly saved state. Called while `onSave` or
+   * `onSaveText` runs, the baseline is the state that save started from: later edits stay unsaved.
    */
   markSaved(): void;
   /** Direct access to the state store, for advanced integrations. */
@@ -531,16 +531,6 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       // eslint-disable-next-line react-hooks/exhaustive-deps -- only the file at mount matters
     }, []);
     const { store, runtime } = instance;
-    // The host versions on save: reload the list so an open Versions tab shows the new version.
-    const onSaveText = useMemo(
-      () =>
-        hostSaveText &&
-        (async (bytes: Uint8Array) => {
-          await hostSaveText(bytes);
-          if (versioning) void refreshVersions(store, versioning);
-        }),
-      [hostSaveText, versioning, store],
-    );
     const settings = useStore(store, (s) => s.settings);
     const systemDark = useStore(store, (s) => s.systemDark);
     // A fixed host language ignores the stored one (kept for the standalone viewer) and the browser's.
@@ -564,29 +554,34 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       generation: number;
       ended: Promise<void>;
     } | null>(null);
-    const onSave = useMemo(
-      () =>
-        hostOnSave &&
-        (async () => {
-          const generation = controller.documentGeneration;
-          // One at a time, so `markSaved()` always belongs to the running save.
-          const waits = runningSave.current !== null;
-          while (runningSave.current) await runningSave.current.ended;
-          const state = store.getState();
-          if (waits && (generation !== controller.documentGeneration || !selectDirty(state)))
-            return;
-          let end: () => void = () => undefined;
-          const ended = new Promise<void>((resolve) => (end = resolve));
-          runningSave.current = { state, generation, ended };
-          try {
-            await hostOnSave();
-          } finally {
-            runningSave.current = null;
-            end();
-          }
-          if (versioning) void refreshVersions(store, versioning);
-        }),
-      [hostOnSave, versioning, store, controller],
+    const runSave = useCallback(
+      async (save: () => Promise<void>) => {
+        const generation = controller.documentGeneration;
+        // One at a time, so `markSaved()` always belongs to the running save.
+        while (runningSave.current) await runningSave.current.ended;
+        const state = store.getState();
+        if (generation !== controller.documentGeneration || !selectDirty(state)) return;
+        let end: () => void = () => undefined;
+        const ended = new Promise<void>((resolve) => (end = resolve));
+        runningSave.current = { state, generation, ended };
+        try {
+          await save();
+          // A text host need not call `markSaved()`: the text is saved once it resolves (LT13).
+          if (state.mode === "text" && generation === controller.documentGeneration)
+            state.markSaved(state);
+        } finally {
+          runningSave.current = null;
+          end();
+        }
+        // The host versions on save: reload the list so an open Versions tab shows the new version.
+        if (versioning) void refreshVersions(store, versioning);
+      },
+      [versioning, store, controller],
+    );
+    const onSave = useMemo(() => hostOnSave && (() => runSave(hostOnSave)), [hostOnSave, runSave]);
+    const onSaveText = useMemo(
+      () => hostSaveText && (() => runSave(() => hostSaveText(controller.exportText()))),
+      [hostSaveText, runSave, controller],
     );
     // A host file owns the viewer, so upload mode applies only without one.
     const hostPicks = !file && !!onPickFile;
@@ -800,7 +795,14 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       });
     }, [store, onDocumentChange]);
 
-    useEffect(() => () => runtime.reset(), [runtime]);
+    useEffect(
+      () => () => {
+        // The document is gone: a save still waiting would write an empty file.
+        controller.documentGeneration++;
+        runtime.reset();
+      },
+      [controller, runtime],
+    );
 
     // Compare needs a root of at least 1024 px (D4); narrower, compare falls back to Open (V8).
     useEffect(() => {
@@ -1414,7 +1416,7 @@ function useKeyboardShortcuts(
     hostPicks: boolean;
     allowSave: boolean;
     onSave?: () => Promise<void>;
-    onSaveText?: (bytes: Uint8Array) => Promise<void>;
+    onSaveText?: () => Promise<void>;
     onClose?: () => void;
     switchFullscreen: (on: boolean) => void;
   },

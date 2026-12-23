@@ -23,17 +23,15 @@ export function hostSave(
   { runtime, onSave, onSaveText }: Pick<ViewerContextValue, "runtime" | "onSave" | "onSaveText">,
 ): (() => Promise<boolean>) | undefined {
   if (s.readOnly) return undefined;
+  let save: (() => Promise<void>) | undefined;
   // Same condition as the text view's editor (LT12); the file is decoded before the mode switches.
-  if (s.mode === "text")
-    return onSaveText && runtime.textFile?.encoding === "utf-8"
-      ? async () => (await runtime.textActions?.saveToHost?.()) ?? false
-      : undefined;
-  if (!onSave || (s.mode !== "pdf" && s.mode !== "image") || s.hostXfdfClean !== true)
-    return undefined;
+  if (s.mode === "text" && runtime.textFile?.encoding === "utf-8") save = onSaveText;
+  if ((s.mode === "pdf" || s.mode === "image") && s.hostXfdfClean === true) save = onSave;
+  if (!save) return undefined;
   // The host reports failures itself (FileViewer's failed-save dialog).
   return async () => {
     try {
-      await onSave();
+      await save();
       return true;
     } catch (error) {
       console.error("NinoxDocumentViewer: save failed", error);

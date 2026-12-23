@@ -77,15 +77,10 @@ export class ViewerRuntime {
   }
 
   textFile: OpenTextFile | null = null;
-  /** Save and print actions of the text view while one is shown. */
-  /**
-   * `saveToHost` is set when the host stores text (`onSaveText`) and the text is editable (LT13).
-   * Both saves resolve to whether they succeeded.
-   */
+  /** Actions of the text view while one is shown; `save` downloads and resolves to whether it succeeded. */
   textActions: {
     save(): Promise<boolean>;
     print(): void;
-    saveToHost?: () => Promise<boolean>;
   } | null = null;
 
   /**

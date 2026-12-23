@@ -63,7 +63,6 @@ export function TextView() {
   const focusSectionRef = useRef<number | null>(null);
   // Values the editor is created with; later changes reach it through the effects below.
   const creationRef = useRef({ text, lineNumbers, t, locked });
-  const savingRef = useRef(false);
   const hasPreview = isMarkdown || isHtml;
   // An HTML file starts in Source and its choice is not remembered: a hostile page can freeze the
   // tab while it renders, so the preview is always an explicit click (ADR 0017).
@@ -193,32 +192,16 @@ export function TextView() {
   };
 
   const save = async () => {
+    const saving = store.getState();
+    const generation = controller.documentGeneration;
     try {
-      await controller.saveText(text);
-      store.setState((s) => ({ savedText: text, textDirty: s.text !== text }));
+      await controller.saveText(saving.text);
+      // Another file can have been opened during the download.
+      if (generation === controller.documentGeneration) saving.markSaved(saving);
       return true;
     } catch (e) {
       store.getState().toast(e instanceof Error ? e.message : String(e), "error");
       return false;
-    }
-  };
-
-  // "Save" in the host (LT13): the host writes the bytes back to the record; unchanged text writes nothing.
-  const saveToHost = async () => {
-    const { text: saving, savedText } = store.getState();
-    if (!onSaveText || locked || savingRef.current) return false;
-    if (saving === savedText) return true;
-    savingRef.current = true;
-    try {
-      await onSaveText(controller.exportText());
-      store.setState((s) => ({ savedText: saving, textDirty: s.text !== saving }));
-      return true;
-    } catch (error) {
-      // The host reports why (permission, concurrent change); the text stays unsaved.
-      console.error("NinoxDocumentViewer: the text could not be saved", error);
-      return false;
-    } finally {
-      savingRef.current = false;
     }
   };
 
@@ -252,7 +235,6 @@ export function TextView() {
     runtime.setTextActions({
       save,
       print: () => void print(),
-      saveToHost: onSaveText && !locked ? saveToHost : undefined,
     });
     return () => runtime.setTextActions(null);
   });

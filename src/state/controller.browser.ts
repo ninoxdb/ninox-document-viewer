@@ -1072,8 +1072,7 @@ export class ViewerController {
       if (this.picking) return;
       const start = whole?.bytes ?? head;
       // An imported XFDF, or a file that cannot be opened, leaves files chosen before it waiting.
-      const replaces = HOST_PICKABLE.has(detectFileKind(start, file.name));
-      if (replaces && !this.claimOpen(choice)) return;
+      if (this.canReplace(start, file.name) && !this.claimOpen(choice)) return;
       if (this.askBeforeReplacing(file, start, discarded)) return;
       const handler = this.pickHandler;
       if (!handler) {
@@ -1083,14 +1082,14 @@ export class ViewerController {
         if (!this.isOutdated(choice) && !ask()) await this.open(input, ask, choice);
         return;
       }
+      // Before the lock, which would turn away a file that waits for a save.
+      if (!this.canReplace(start, file.name)) {
+        throw new Error(this.t("unsupportedFile", { name: file.name }));
+      }
       this.picking = true;
       try {
         const { bytes, name } = whole ?? (await readFile(file));
         if (this.isOutdated(choice)) return;
-        // By content an .xfdf-named PDF passes, but the host would store it as annotations.
-        if (!HOST_PICKABLE.has(detectFileKind(bytes, name)) || /\.xfdf$/i.test(name)) {
-          throw new Error(this.t("unsupportedFile", { name }));
-        }
         if (this.askBeforeReplacing(file, bytes, discarded)) return;
         this.store.setState({ status: "loading", loadingMessage: this.t("loading"), error: null });
         try {
@@ -1113,6 +1112,12 @@ export class ViewerController {
     }
   }
 
+  private canReplace(bytes: Uint8Array, name: string): boolean {
+    // By content an .xfdf-named PDF passes, but the host would store it as annotations.
+    if (this.pickHandler && /\.xfdf$/i.test(name)) return false;
+    return HOST_PICKABLE.has(detectFileKind(bytes, name));
+  }
+
   /**
    * Shows the open confirm when `file` would replace unsaved changes other than `discarded`. A file
    * that cannot be shown is only reported, as opening it could close the document.
@@ -1129,7 +1134,7 @@ export class ViewerController {
     if (agreed || !selectDirty(state)) return false;
     const kind = detectFileKind(bytes, file.name);
     if (kind === "xfdf" && !this.pickHandler) return false;
-    if (!HOST_PICKABLE.has(kind)) {
+    if (!this.canReplace(bytes, file.name)) {
       const message = this.t(kind === "dwg" ? "dwgUnsupported" : "unsupportedFile", {
         name: file.name,
       });
