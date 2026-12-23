@@ -1013,10 +1013,12 @@ export class ViewerController {
   async openLocal(file: File, discarded?: ViewerState): Promise<void> {
     if (this.picking) return;
     if (!discarded && selectDirty(this.store.getState())) {
-      // Telling an XFDF apart takes only the first 1024 bytes (detectFileKind).
+      // The first 1024 bytes tell the kind (detectFileKind); only text or not takes the whole file.
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      const kind = detectFileKind(head, file.name);
+      const bytes = kind === "text" || kind === "unknown" ? (await readFile(file)).bytes : head;
       if (this.picking) return;
-      if (this.askBeforeReplacing(file, head)) return;
+      if (this.askBeforeReplacing(file, bytes)) return;
     }
     const handler = this.pickHandler;
     if (!handler) {
@@ -1048,18 +1050,41 @@ export class ViewerController {
   }
 
   /**
-   * Shows the open confirm when `file` would replace unsaved changes other than `discarded`; true
-   * when it asks.
+   * Shows the open confirm when `file` would replace unsaved changes other than `discarded`. A file
+   * that cannot be shown is only reported, as opening it could close the document.
+   *
+   * @returns True when the document stays, for now or for good.
    */
-  private askBeforeReplacing(file: File, head: Uint8Array, discarded?: ViewerState): boolean {
+  private askBeforeReplacing(file: File, bytes: Uint8Array, discarded?: ViewerState): boolean {
     const state = this.store.getState();
     const agreed =
       discarded?.textFileId === state.textFileId &&
       discarded.text === state.text &&
       discarded.history?.present === state.history?.present;
-    if (agreed || !selectDirty(state) || detectFileKind(head, file.name) === "xfdf") return false;
+    if (agreed || !selectDirty(state)) return false;
+    const kind = detectFileKind(bytes, file.name);
+    if (kind === "xfdf" && !this.pickHandler) return false;
+    if (!HOST_PICKABLE.has(kind)) {
+      const message = this.t(kind === "dwg" ? "dwgUnsupported" : "unsupportedFile", {
+        name: file.name,
+      });
+      state.toast(message, "error");
+      return true;
+    }
     this.store.setState({ status: "ready", pendingOpen: file, dialog: "openAsk" });
     return true;
+  }
+
+  /**
+   * Opens the file of the open confirm after the document was saved, unless that was cancelled or
+   * another file was chosen meanwhile.
+   *
+   * @param discarded - See {@link openLocal}.
+   */
+  async openPending(file: File, discarded?: ViewerState): Promise<void> {
+    if (this.store.getState().pendingOpen !== file) return;
+    this.store.setState({ pendingOpen: null });
+    await this.openLocal(file, discarded);
   }
 
   async pickAndInsert(index: number): Promise<void> {

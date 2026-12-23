@@ -617,6 +617,7 @@ export const ru: Messages = {
   closeActionAsk: "Всегда спрашивать",
   closeActionSave: "Сохранять автоматически",
   closeAskTitle: "Сохранить изменения в файле {name}?",
+  openAskBody: "Файл {name} заменит открытый документ.",
   dontSave: "Не сохранять",
   closeWithoutSaving: "Закрыть без сохранения…",
   discardTitle: "Сбросить ваши изменения в файле {name}?",

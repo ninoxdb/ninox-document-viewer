@@ -2678,6 +2678,12 @@ fieldset.ndv-form-props {
   padding: 16px 20px;
 }
 
+/* Long file names have no spaces to wrap at. */
+.ndv-dialog-header h2,
+.ndv-dialog-content > p {
+  overflow-wrap: anywhere;
+}
+
 .ndv-dialog-content > .ndv-segmented {
   margin-bottom: 14px;
 }

@@ -356,8 +356,7 @@ export function CloseAskDialog() {
 
 /**
  * Opening another file (picker or drop) with unsaved changes asks Save / Don't save / Cancel;
- * without a host save, Save is "Export", as everywhere. Both keep the document open; the user
- * opens the file again after it.
+ * without a host save, Save is "Export", as everywhere. The file opens once either succeeded.
  * Cancel takes the initial focus, so Enter right away cannot discard the changes.
  */
 export function OpenAskDialog() {
@@ -380,6 +379,13 @@ export function OpenAskDialog() {
     close();
     void controller.openLocal(pending, store.getState());
   };
+  const save = async () => {
+    // `pendingOpen` stays until the save is done; the export dialog takes it over.
+    store.getState().openDialog(null);
+    const saved = await saveAction(store.getState())?.();
+    if (saved) void controller.openPending(pending);
+    else if (saved === false) store.setState({ pendingOpen: null });
+  };
   return (
     <Dialog
       title={t("closeAskTitle", { name: fileName })}
@@ -398,10 +404,7 @@ export function OpenAskDialog() {
             <button
               type="button"
               className="ndv-button ndv-button-primary"
-              onClick={() => {
-                close();
-                saveAction(store.getState())?.();
-              }}
+              onClick={() => void save()}
             >
               {t(hostSaves ? "save" : "export")}
             </button>
@@ -409,7 +412,7 @@ export function OpenAskDialog() {
         </>
       }
     >
-      {null}
+      <p>{t("openAskBody", { name: pending.name })}</p>
     </Dialog>
   );
 }

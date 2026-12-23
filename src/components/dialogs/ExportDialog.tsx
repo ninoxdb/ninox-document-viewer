@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { AnnotationOutput, PdfPermissions, PdfVersion } from "../../lib/model/types";
 import type { PageSelection } from "../../lib/pageRange";
@@ -79,10 +79,18 @@ function ExportForm() {
   const annotationHintId = useId();
   const flattenFormsHintId = useId();
 
+  // Set when the open confirm asked for this export: the file opens once the export is done.
+  const [pendingOpen] = useState(() => store.getState().pendingOpen);
+  const exported = useRef(false);
+
   const close = () => {
     store.getState().openDialog(null);
     setWarnings([]);
     setError(null);
+    if (!pendingOpen) return;
+    // The export answered the confirm, also as an image, which leaves the document unsaved.
+    if (exported.current) void controller.openPending(pendingOpen, store.getState());
+    else store.setState({ pendingOpen: null });
   };
   const pdfa = version.startsWith("PDF/A");
   // PR4: an encrypted PDF is exported with its own protection, which PDF/A and PDF 1.4 cannot carry.
@@ -139,6 +147,7 @@ function ExportForm() {
               dpi: mode === "image" && dpi === 72 ? 72 : dpi,
               quality,
             });
+      exported.current = true;
       if (notes.length > 0) setWarnings(notes);
       else {
         store.getState().toast(t("exported", { name: effectiveName }), "success");

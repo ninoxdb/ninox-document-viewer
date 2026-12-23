@@ -75,26 +75,140 @@ describe("unsaved changes guard (#87)", () => {
     await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
   });
 
-  it("offers Export without a host save, and opens the export dialog", async () => {
-    const viewer = await openedViewer();
+  it("names the file that will replace the document", async () => {
+    await openedViewer();
     drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
     await flush();
-    expect(within(openDialog()).queryByRole("button", { name: t("save") })).toBeNull();
-    fireEvent.click(within(openDialog()).getByRole("button", { name: t("export") }));
-    await flush();
-    expect(viewer.store.getState().dialog).toBe("export");
-    expect(viewer.store.getState().fileName).toBe("first.pdf");
+    within(openDialog()).getByText(t("openAskBody", { name: "second.pdf" }));
   });
 
-  it("offers Save with a host save, and runs it", async () => {
-    const onSave = vi.fn(async () => undefined);
-    await openedViewer(true, { onSave });
-    drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
-    await flush();
-    expect(within(openDialog()).queryByRole("button", { name: t("export") })).toBeNull();
-    fireEvent.click(within(openDialog()).getByRole("button", { name: t("save") }));
-    await flush();
-    expect(onSave).toHaveBeenCalledOnce();
+  describe("Export and Save", () => {
+    const dropSecond = async () => {
+      drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
+      await flush();
+    };
+    const click = (name: string) =>
+      fireEvent.click(within(openDialog()).getByRole("button", { name }));
+
+    it("without a host save, Export opens the chosen file after the export", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      expect(within(openDialog()).queryByRole("button", { name: t("save") })).toBeNull();
+      click(t("export"));
+      await flush();
+      expect(viewer.store.getState().dialog).toBe("export");
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+      expect(viewer.store.getState().dialog).toBeNull();
+    });
+
+    it("a cancelled export keeps the document, also after a later export", async () => {
+      const viewer = await openedViewer();
+      await dropSecond();
+      click(t("export"));
+      await flush();
+      click(t("cancel"));
+      expect(viewer.store.getState().pendingOpen).toBeNull();
+      act(() => viewer.store.getState().openDialog("export"));
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().dialog).toBeNull());
+      await flush();
+      expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+    });
+
+    it("with a host save, Save opens the chosen file after it", async () => {
+      const saved: { markSaved?: () => void } = {};
+      const onSave = vi.fn(async () => saved.markSaved?.());
+      const viewer = await openedViewer(true, { onSave });
+      saved.markSaved = () => viewer.handle.markSaved();
+      await dropSecond();
+      expect(within(openDialog()).queryByRole("button", { name: t("export") })).toBeNull();
+      click(t("save"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(onSave).toHaveBeenCalledOnce();
+    });
+
+    it("a failed host save keeps the document and its changes", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+      const onSave = vi.fn(async () => Promise.reject(new Error("offline")));
+      const viewer = await openedViewer(true, { onSave });
+      await dropSecond();
+      click(t("save"));
+      await flush();
+      const state = viewer.store.getState();
+      expect([state.fileName, state.dialog, state.pendingOpen]).toEqual(["first.pdf", null, null]);
+      expect(selectDirty(state)).toBe(true);
+    });
+
+    it("asks again when the document is edited during the host save", async () => {
+      let finishSave: () => void = () => undefined;
+      const onSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+      const viewer = await openedViewer(true, { onSave });
+      await dropSecond();
+      click(t("save"));
+      act(() => viewer.handle.markSaved());
+      await addCommentViaUi();
+      finishSave();
+      await flush();
+      openDialog();
+      expect(viewer.store.getState().fileName).toBe("first.pdf");
+    });
+
+    it("Export of a text file downloads it, then opens the chosen file", async () => {
+      const viewer = await renderViewer();
+      drop(fileOf(new TextEncoder().encode("hello"), "a.txt", "text/plain"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("a.txt"));
+      act(() => viewer.store.setState({ text: "edited", textDirty: true }));
+      await dropSecond();
+      click(t("export"));
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(viewer.platform.saveFile).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("a file the viewer cannot open", () => {
+    const binary = () => fileOf(new Uint8Array([1, 0, 2, 0]), "data.xyz");
+    // Only the whole file shows that this is not text.
+    const lateBinary = () => {
+      const bytes = new Uint8Array(5000).fill(65);
+      bytes[4000] = 0xff;
+      return fileOf(bytes, "late.xyz");
+    };
+
+    it.each([
+      ["data.xyz", binary],
+      ["late.xyz", lateBinary],
+    ])("%s is reported without asking; the document stays", async (name, file) => {
+      const viewer = await openedViewer();
+      drop(file());
+      await flush();
+      const state = viewer.store.getState();
+      expect(state.dialog).toBeNull();
+      expect(state.toasts.map((x) => x.message)).toContain(t("unsupportedFile", { name }));
+      expect([state.fileName, state.status]).toEqual(["first.pdf", "ready"]);
+      expect(selectDirty(state)).toBe(true);
+    });
+
+    it("keeps an edited text file open", async () => {
+      const { store } = await renderViewer();
+      drop(fileOf(new TextEncoder().encode("hello"), "a.txt", "text/plain"));
+      await waitFor(() => expect(store.getState().fileName).toBe("a.txt"));
+      act(() => store.setState({ text: "edited", textDirty: true }));
+      drop(binary());
+      await flush();
+      const state = store.getState();
+      expect([state.dialog, state.status, state.text]).toEqual([null, "ready", "edited"]);
+    });
+
+    it("still asks for UTF-8 text cut in the middle of a character", async () => {
+      await openedViewer();
+      drop(fileOf(new TextEncoder().encode("a" + "ä".repeat(2000)), "notes.unknown"));
+      await flush();
+      openDialog();
+    });
   });
 
   it("asks when the document is edited while the new file is still being read", async () => {

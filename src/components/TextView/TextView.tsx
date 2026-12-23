@@ -196,22 +196,27 @@ export function TextView() {
     try {
       await controller.saveText(text);
       store.setState((s) => ({ savedText: text, textDirty: s.text !== text }));
+      return true;
     } catch (e) {
       store.getState().toast(e instanceof Error ? e.message : String(e), "error");
+      return false;
     }
   };
 
   // "Save" in the host (LT13): the host writes the bytes back to the record; unchanged text writes nothing.
   const saveToHost = async () => {
     const { text: saving, savedText } = store.getState();
-    if (!onSaveText || locked || saving === savedText || savingRef.current) return;
+    if (!onSaveText || locked || savingRef.current) return false;
+    if (saving === savedText) return true;
     savingRef.current = true;
     try {
       await onSaveText(controller.exportText());
       store.setState((s) => ({ savedText: saving, textDirty: s.text !== saving }));
+      return true;
     } catch (error) {
       // The host reports why (permission, concurrent change); the text stays unsaved.
       console.error("NinoxDocumentViewer: the text could not be saved", error);
+      return false;
     } finally {
       savingRef.current = false;
     }
@@ -245,9 +250,9 @@ export function TextView() {
 
   useEffect(() => {
     runtime.setTextActions({
-      save: () => void save(),
+      save,
       print: () => void print(),
-      saveToHost: onSaveText && !locked ? () => void saveToHost() : undefined,
+      saveToHost: onSaveText && !locked ? saveToHost : undefined,
     });
     return () => runtime.setTextActions(null);
   });

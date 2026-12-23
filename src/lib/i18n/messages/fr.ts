@@ -602,6 +602,7 @@ export const fr: Messages = {
   closeActionAsk: "Toujours demander",
   closeActionSave: "Enregistrer automatiquement",
   closeAskTitle: "Enregistrer les modifications de {name}\u00a0?",
+  openAskBody: "{name} remplacera le document ouvert.",
   dontSave: "Ne pas enregistrer",
   closeWithoutSaving: "Fermer sans enregistrer…",
   discardTitle: "Abandonner vos modifications de {name}\u00a0?",
