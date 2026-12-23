@@ -513,7 +513,7 @@ export class ViewerController {
    *
    * @returns False when a newer file did so before.
    */
-  private claimOpen(choice = this.chooseFile()): boolean {
+  claimOpen(choice = this.chooseFile()): boolean {
     if (this.isOutdated(choice)) return false;
     if (this.pendingOpen?.mode === "open") this.cancelPassword();
     this.dropPendingOpen();

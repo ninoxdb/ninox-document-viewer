@@ -799,6 +799,9 @@ export const NinoxDocumentViewer = forwardRef<NinoxDocumentViewerHandle, NinoxDo
       () => () => {
         // The document is gone: a save still waiting would write an empty file.
         controller.documentGeneration++;
+        // Nor may a file chosen before, or in a file picker still open, reach the host.
+        controller.claimOpen();
+        controller.setPickHandler(undefined);
         runtime.reset();
       },
       [controller, runtime],
