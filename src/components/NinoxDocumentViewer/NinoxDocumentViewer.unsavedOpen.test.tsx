@@ -1,7 +1,7 @@
 /**
  * Issue #87: opening another file or leaving the page with unsaved changes asks first.
  */
-import { fireEvent, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "../../lib/i18n";
 import { selectDirty } from "../../state/store";
@@ -32,6 +32,17 @@ async function openedViewer(edit = true) {
   expect(selectDirty(viewer.store.getState())).toBe(edit);
   return viewer;
 }
+
+/** Holds back the full read of `file` until the returned function is called. */
+async function holdRead(file: File) {
+  const bytes = await file.arrayBuffer();
+  let finish: () => void = () => undefined;
+  file.arrayBuffer = () => new Promise((resolve) => (finish = () => resolve(bytes)));
+  return () => finish();
+}
+
+const clickDontSave = () =>
+  fireEvent.click(within(openDialog()).getByRole("button", { name: t("dontSave") }));
 
 const unload = () => {
   const event = new Event("beforeunload", { cancelable: true });
@@ -66,9 +77,7 @@ describe("unsaved changes guard (#87)", () => {
   it("asks when the document is edited while the new file is still being read", async () => {
     const viewer = await openedViewer(false);
     const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
-    const bytes = await second.arrayBuffer();
-    let finishRead!: () => void;
-    second.arrayBuffer = () => new Promise((resolve) => (finishRead = () => resolve(bytes)));
+    const finishRead = await holdRead(second);
     drop(second);
     await addCommentViaUi();
     finishRead();
@@ -76,6 +85,74 @@ describe("unsaved changes guard (#87)", () => {
     within(openDialog()).getByText(t("closeAskTitle", { name: "first.pdf" }));
     expect(viewer.store.getState().fileName).toBe("first.pdf");
     expect(selectDirty(viewer.store.getState())).toBe(true);
+  });
+
+  it("asks again when the document is edited after Don't save, while the file is read", async () => {
+    const viewer = await openedViewer();
+    const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
+    const finishRead = await holdRead(second);
+    drop(second);
+    await flush();
+    clickDontSave();
+    await flush();
+    await addCommentViaUi();
+    finishRead();
+    await flush();
+    openDialog();
+    expect(viewer.store.getState().fileName).toBe("first.pdf");
+    expect(viewer.doc()!.annotations).toHaveLength(2);
+    // Nothing changes during the second read, so the file opens.
+    clickDontSave();
+    await flush();
+    finishRead();
+    await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+  });
+
+  it.each([true, false])(
+    "asks when the document is edited while the new PDF is parsed (unsaved changes before: %s)",
+    async (dirty) => {
+      const viewer = await openedViewer(dirty);
+      let edited = false;
+      viewer.store.subscribe((s) => {
+        if (edited || s.loadingMessage !== t("loadingPages") || s.status !== "loading") return;
+        edited = true;
+        s.commit((d) => ({ ...d, formValues: { late: "edit" } }));
+      });
+      drop(fileOf(await makePdf(2), "second.pdf", "application/pdf"));
+      await flush();
+      if (dirty) clickDontSave();
+      await waitFor(() => expect(edited && viewer.store.getState().dialog).toBe("openAsk"));
+      const state = viewer.store.getState();
+      expect(state.fileName).toBe("first.pdf");
+      expect(state.status).toBe("ready");
+      expect(viewer.doc()!.formValues).toEqual({ late: "edit" });
+      clickDontSave();
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+    },
+  );
+
+  it("asks again before handing the file to the host when edited after Don't save", async () => {
+    const onPickFile = vi.fn(async () => undefined);
+    const viewer = await renderViewer({ onPickFile });
+    const first = await makePdf();
+    await act(() => viewer.handle.open({ bytes: first, name: "first.pdf" }));
+    await flush();
+    await addCommentViaUi();
+    const second = fileOf(await makePdf(2), "second.pdf", "application/pdf");
+    const finishRead = await holdRead(second);
+    drop(second);
+    await flush();
+    clickDontSave();
+    await flush();
+    await addCommentViaUi();
+    finishRead();
+    await flush();
+    openDialog();
+    expect(onPickFile).not.toHaveBeenCalled();
+    clickDontSave();
+    await flush();
+    finishRead();
+    await waitFor(() => expect(onPickFile).toHaveBeenCalledOnce());
   });
 
   it("does not read the whole file before asking", async () => {

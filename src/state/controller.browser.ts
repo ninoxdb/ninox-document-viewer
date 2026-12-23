@@ -60,6 +60,7 @@ import {
   selectDirty,
   selectDoc,
   type OutlineNode,
+  type ViewerState,
   type ViewerStore,
 } from "./store";
 import { STRUCTURAL_MAX_BYTES, type StructuralInputs } from "./structural";
@@ -168,7 +169,12 @@ export class ViewerController {
     clientX: number;
     clientY: number;
   } | null = null;
-  private pendingOpen: { file: InputFile; mode: "open" | "insert"; index: number } | null = null;
+  private pendingOpen: {
+    file: InputFile;
+    mode: "open" | "insert";
+    index: number;
+    keepCurrent?: () => boolean;
+  } | null = null;
   private searchToken = 0;
   /** Counts document resets, so async work can tell that its document was replaced. */
   private documentGeneration = 0;
@@ -359,8 +365,13 @@ export class ViewerController {
 
   // ---------------------------------------------------------------- opening
 
-  /** Opens a file, replacing the current document. */
-  async open(file: InputFile): Promise<void> {
+  /**
+   * Opens a file, replacing the current document.
+   *
+   * @param keepCurrent - Called once the file is loaded, right before it replaces the document,
+   *   which stays editable until then; true drops the loaded file instead.
+   */
+  async open(file: InputFile, keepCurrent?: () => boolean): Promise<void> {
     const kind = detectFileKind(file.bytes, file.name);
     if (kind === "xfdf") {
       this.importXfdf(new TextDecoder().decode(file.bytes));
@@ -369,9 +380,9 @@ export class ViewerController {
     this.store.setState({ status: "loading", loadingMessage: this.t("loading"), error: null });
     try {
       if (kind === "pdf") {
-        await this.openPdfFile(file);
+        await this.openPdfFile(file, undefined, keepCurrent);
       } else if (kind === "image") {
-        await this.openImage(file);
+        await this.openImage(file, keepCurrent);
       } else if (kind === "dwg") {
         throw new Error(this.t("dwgUnsupported", { name: file.name }));
       } else if (kind === "docx" || kind === "pptx" || kind === "xlsx" || kind === "dxf") {
@@ -399,7 +410,7 @@ export class ViewerController {
       }
     } catch (error) {
       if (error instanceof PdfPasswordError) {
-        this.pendingOpen = { file, mode: "open", index: 0 };
+        this.pendingOpen = { file, mode: "open", index: 0, keepCurrent };
         this.store.setState({
           status: "empty",
           password: { fileName: file.name, incorrect: error.incorrect },
@@ -434,7 +445,7 @@ export class ViewerController {
     if (pending.mode === "open") {
       this.store.setState({ status: "loading" });
       try {
-        await this.openPdfFile(pending.file, password);
+        await this.openPdfFile(pending.file, password, pending.keepCurrent);
         this.pendingOpen = null;
       } catch (error) {
         if (error instanceof PdfPasswordError) {
@@ -698,8 +709,16 @@ export class ViewerController {
       });
   }
 
-  private async openPdfFile(file: InputFile, password?: string): Promise<void> {
+  private async openPdfFile(
+    file: InputFile,
+    password?: string,
+    keepCurrent?: () => boolean,
+  ): Promise<void> {
     const loaded = await this.loadPdf(file, password);
+    if (keepCurrent?.()) {
+      void closePdf(loaded.display);
+      return;
+    }
     this.resetDocument();
     this.runtime.addSource(loaded.source, loaded.display);
     this.runtime.sourcedIds.set(
@@ -831,8 +850,9 @@ export class ViewerController {
     return { source, page };
   }
 
-  private async openImage(file: InputFile): Promise<void> {
+  private async openImage(file: InputFile, keepCurrent?: () => boolean): Promise<void> {
     const { source, page } = await this.imageSource(file);
+    if (keepCurrent?.()) return;
     this.resetDocument();
     this.runtime.addSource(source);
     const model: DocumentModel = {
@@ -985,11 +1005,13 @@ export class ViewerController {
    * Opens a file the user chose (picker or drop). With a host `onPickFile` the file is checked and
    * handed to the host instead: an unsupported one shows `unsupportedFile`; a supported one shows
    * the loading state until the host's promise settles, then the start page again. Picks and drops
-   * meanwhile are ignored. With unsaved changes the open confirm asks first, unless `confirmed`;
-   * an XFDF is merged into the document, not replacing it, so it never asks.
+   * meanwhile are ignored. With unsaved changes the open confirm asks first; an XFDF is
+   * merged into the document, not replacing it, so it never asks.
+   *
+   * @param discarded - State the user agreed to discard; edits made after it are asked about again.
    */
-  async openLocal(file: File, confirmed = false): Promise<void> {
-    if (!confirmed && selectDirty(this.store.getState())) {
+  async openLocal(file: File, discarded?: ViewerState): Promise<void> {
+    if (!discarded && selectDirty(this.store.getState())) {
       // Telling an XFDF apart takes only the first 1024 bytes (detectFileKind).
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
       if (this.askBeforeReplacing(file, head)) return;
@@ -997,9 +1019,10 @@ export class ViewerController {
     const handler = this.pickHandler;
     if (!handler) {
       const input = await readFile(file);
-      // Asked again: the document may have been edited while the file was read.
-      if (!confirmed && this.askBeforeReplacing(file, input.bytes)) return;
-      return this.open(input);
+      // Asked again after each wait: the document stays editable until it is replaced.
+      const ask = () => this.askBeforeReplacing(file, input.bytes, discarded);
+      if (!ask()) await this.open(input, ask);
+      return;
     }
     if (this.picking) return;
     this.picking = true;
@@ -1010,7 +1033,7 @@ export class ViewerController {
         this.store.setState({ status: "error", error: this.t("unsupportedFile", { name }) });
         return;
       }
-      if (!confirmed && this.askBeforeReplacing(file, bytes)) return;
+      if (this.askBeforeReplacing(file, bytes, discarded)) return;
       this.store.setState({ status: "loading", loadingMessage: this.t("loading"), error: null });
       try {
         await handler({ name, bytes, type: file.type });
@@ -1023,11 +1046,16 @@ export class ViewerController {
     }
   }
 
-  /** Shows the open confirm when `file` would replace unsaved changes; true when it asks. */
-  private askBeforeReplacing(file: File, head: Uint8Array): boolean {
-    if (!selectDirty(this.store.getState()) || detectFileKind(head, file.name) === "xfdf")
-      return false;
-    this.store.setState({ pendingOpen: file, dialog: "openAsk" });
+  /**
+   * Shows the open confirm when `file` would replace unsaved changes other than `discarded`; true
+   * when it asks.
+   */
+  private askBeforeReplacing(file: File, head: Uint8Array, discarded?: ViewerState): boolean {
+    const state = this.store.getState();
+    const agreed =
+      discarded?.text === state.text && discarded.history?.present === state.history?.present;
+    if (agreed || !selectDirty(state) || detectFileKind(head, file.name) === "xfdf") return false;
+    this.store.setState({ status: "ready", pendingOpen: file, dialog: "openAsk" });
     return true;
   }
 

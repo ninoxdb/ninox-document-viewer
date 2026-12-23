@@ -376,7 +376,7 @@ export function OpenAskDialog() {
   const close = () => store.setState({ dialog: null, pendingOpen: null });
   const dontSave = () => {
     close();
-    void controller.openLocal(pending, true);
+    void controller.openLocal(pending, store.getState());
   };
   return (
     <Dialog
