@@ -213,6 +213,8 @@ export interface ViewerState {
   uploadFile: File | null;
   /** File the user chose to open while there are unsaved changes; the open confirm asks first. */
   pendingOpen: File | null;
+  /** Comment text typed but not yet in the document; `commit` stores it. Counts as unsaved. */
+  commentDraft: { id: string; commit: () => void } | null;
   /** "Sync scrolling" in compare (spec-sync-scroll SS1); off whenever compare ends, not persisted. */
   compareSync: boolean;
   /** Controller of the version pane once it shows pages; Sync scrolling is offered then (SS1). */
@@ -400,6 +402,7 @@ export function createViewerStore(settings: ViewerSettings = DEFAULT_SETTINGS): 
     restoreTarget: null,
     uploadFile: null,
     pendingOpen: null,
+    commentDraft: null,
     compareSync: false,
     comparePeer: null,
     compareDiff: false,
@@ -607,5 +610,9 @@ export function isReadOnlyMode(mode: ViewerMode | null): mode is "docx" | "pptx"
  * @returns True when there are unsaved changes.
  */
 export function selectDirty(state: ViewerState): boolean {
-  return state.textDirty || (state.history !== null && state.history.present !== state.savedDoc);
+  return (
+    state.textDirty ||
+    state.commentDraft !== null ||
+    (state.history !== null && state.history.present !== state.savedDoc)
+  );
 }

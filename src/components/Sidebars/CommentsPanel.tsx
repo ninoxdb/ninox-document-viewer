@@ -184,16 +184,31 @@ function CommentCard({
       return false;
     }
     setDraft(value);
+    store.setState({
+      commentDraft: value === a.contents ? null : { id: a.id, commit: () => storeText(value) },
+    });
     return true;
   };
-  const saveContents = () => {
-    if (draft !== null && draft !== a.contents) {
+  const storeText = (text: string) => {
+    store.setState({ commentDraft: null });
+    if (text !== a.contents) {
       state().commit((d) =>
-        updateAnnotation(d, a.id, (x) => ({ ...x, contents: draft }), new Date().toISOString()),
+        updateAnnotation(d, a.id, (x) => ({ ...x, contents: text }), new Date().toISOString()),
       );
     }
     setDraft(null);
   };
+  const saveContents = () => {
+    if (draft !== null) storeText(draft);
+  };
+  // A field removed while typing (panel closed) gets no blur event.
+  useEffect(
+    () => () => {
+      const pending = store.getState().commentDraft;
+      if (pending?.id === a.id) pending.commit();
+    },
+    [store, a.id],
+  );
   const textMentions = useMentionPicker(contents, changeText, ref, saveContents);
   const replyMentions = useMentionPicker(reply, setReply, replyRef);
 
@@ -407,7 +422,7 @@ function CommentCard({
                 className="ndv-button ndv-button-primary"
                 onClick={() => {
                   runtime.confirmedEdits.add(a.id);
-                  setDraft(asking);
+                  if (asking !== null) changeText(asking);
                   setAsking(null);
                   // Back in the field, the usual save-on-blur keeps the draft.
                   requestAnimationFrame(() => ref.current?.focus());

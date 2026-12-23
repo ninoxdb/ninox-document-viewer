@@ -4,6 +4,7 @@
 import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "../../lib/i18n";
+import { addReply } from "../../lib/model/mutations";
 import { selectDirty } from "../../state/store";
 import type { NinoxDocumentViewerProps } from "./NinoxDocumentViewer";
 import {
@@ -376,6 +377,75 @@ describe("unsaved changes guard (#87)", () => {
       drop(fileOf(new TextEncoder().encode("a" + "ä".repeat(2000)), "notes.unknown"));
       await flush();
       openDialog();
+    });
+  });
+
+  describe("comment text still being typed", () => {
+    /** A saved document with one comment, whose text field has the focus and unstored text. */
+    const typing = async () => {
+      const viewer = await openedViewer();
+      const field = await waitFor(() => {
+        const el = document.querySelector<HTMLTextAreaElement>("textarea.ndv-comment-text");
+        expect(document.activeElement).toBe(el);
+        return el!;
+      });
+      act(() => viewer.handle.markSaved());
+      expect(unload()).toBe(false);
+      fireEvent.change(field, { target: { value: "Typed" } });
+      return { viewer, field };
+    };
+    const second = async () => fileOf(await makePdf(2), "second.pdf", "application/pdf");
+
+    it("is asked about and stored before a dropped file replaces the document", async () => {
+      const { viewer } = await typing();
+      drop(await second());
+      await flush();
+      within(openDialog()).getByText(t("openAskBody", { name: "second.pdf" }));
+      expect(viewer.doc()!.annotations[0].contents).toBe("Typed");
+      clickDontSave();
+      await waitFor(() => expect(viewer.store.getState().fileName).toBe("second.pdf"));
+      expect(selectDirty(viewer.store.getState())).toBe(false);
+    });
+
+    it("is asked about when typed while the new file is still being read", async () => {
+      const viewer = await openedViewer();
+      act(() => viewer.handle.markSaved());
+      const file = await second();
+      const finishRead = await holdRead(file);
+      drop(file);
+      const field = document.querySelector("textarea.ndv-comment-text")!;
+      fireEvent.change(field, { target: { value: "Typed late" } });
+      finishRead();
+      await flush();
+      openDialog();
+      expect(viewer.doc()!.annotations[0].contents).toBe("Typed late");
+    });
+
+    it("warns before the page is left, until the text is back to the stored one", async () => {
+      const { field } = await typing();
+      expect(unload()).toBe(true);
+      fireEvent.change(field, { target: { value: "" } });
+      expect(unload()).toBe(false);
+    });
+
+    it("counts as unsaved in an answered comment once Edit anyway is confirmed", async () => {
+      const { viewer, field } = await typing();
+      fireEvent.blur(field);
+      const { commit } = viewer.store.getState();
+      const reply = { id: "r", author: "A", contents: "ok", createdAt: "2026-01-01T00:00:00Z" };
+      act(() => commit((d) => addReply(d, d.annotations[0].id, reply)));
+      act(() => viewer.handle.markSaved());
+      fireEvent.change(field, { target: { value: "Changed" } });
+      expect(unload()).toBe(false);
+      fireEvent.click(within(openDialog()).getByRole("button", { name: t("editAnyway") }));
+      expect(unload()).toBe(true);
+    });
+
+    it("is stored when the panel closes under it", async () => {
+      const { viewer } = await typing();
+      act(() => viewer.store.getState().setRightSidebar({ open: false }));
+      await flush();
+      expect(viewer.doc()!.annotations[0].contents).toBe("Typed");
     });
   });
 

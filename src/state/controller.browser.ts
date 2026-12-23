@@ -491,6 +491,7 @@ export class ViewerController {
       structuralInputs: null,
       history: null,
       savedDoc: null,
+      commentDraft: null,
       textDirty: false,
       selection: null,
       selectedPageIds: [],
@@ -1056,6 +1057,7 @@ export class ViewerController {
    * @returns True when the document stays, for now or for good.
    */
   private askBeforeReplacing(file: File, bytes: Uint8Array, discarded?: ViewerState): boolean {
+    this.store.getState().commentDraft?.commit();
     const state = this.store.getState();
     const agreed =
       discarded?.textFileId === state.textFileId &&
